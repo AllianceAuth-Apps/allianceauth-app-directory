@@ -1,0 +1,10 @@
+{% extends "appdir/base.html" %}
+
+{% block content %}
+    <h2>Deleting app</h2>
+    <form method="post">{% csrf_token %}
+        <p>Are you sure you want to delete "{{ object }}"?</p>
+        <button type="submit" class="btn btn-danger">Confirm</button>
+        <a class="btn btn-primary" href="{% url 'app-detail' object.pk %}" role="button">Cancel</a>
+    </form>
+{% endblock %}

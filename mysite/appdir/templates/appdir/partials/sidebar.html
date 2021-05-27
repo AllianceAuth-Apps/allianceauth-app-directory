@@ -1,0 +1,14 @@
+<h5>Categories</h5>
+<ul class="nav flex-column">
+    {% for category in categories|dictsort:"name" %}
+        <li class="nav-item">
+        <a class="nav-link" aria-current="page" href="{% url 'app-list' category.name %}">{{ category.name }}</a>
+        </li>
+    {% endfor %}
+    <li class="nav-item">
+        <a class="nav-link disabled" aria-current="page" href="#">---</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" aria-current="page" href="{% url 'app-list' %}">All</a>
+    </li>
+</ul>

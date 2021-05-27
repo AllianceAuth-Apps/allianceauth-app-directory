@@ -1,0 +1,20 @@
+from django.urls import path
+
+from . import views
+from .views import (
+    AppCreateView,
+    AppDeleteView,
+    AppDetailView,
+    AppListView,
+    AppUpdateView,
+)
+
+urlpatterns = [
+    path("", views.index, name="index"),
+    path("apps/list", AppListView.as_view(), name="app-list"),
+    path("apps/list/<str:category>", AppListView.as_view(), name="app-list"),
+    path("apps/<int:pk>", AppDetailView.as_view(), name="app-detail"),
+    path("apps/add/", AppCreateView.as_view(), name="app-create"),
+    path("apps/<int:pk>/update", AppUpdateView.as_view(), name="app-update"),
+    path("apps/<int:pk>/delete", AppDeleteView.as_view(), name="app-delete"),
+]

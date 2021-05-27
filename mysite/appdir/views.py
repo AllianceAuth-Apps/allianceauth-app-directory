@@ -1,0 +1,65 @@
+from django.http import HttpResponse
+from django.urls import reverse_lazy
+from django.views.generic.detail import DetailView
+from django.views.generic.edit import CreateView, DeleteView, UpdateView
+from django.views.generic.list import ListView
+
+from .models import App, Category
+
+APP_UPDATE_FIELDS = [
+    "name",
+    "pypi_name",
+    "summary",
+    "description",
+    "category",
+    "homepage_url",
+]
+
+
+def index(request):
+    return HttpResponse("Hello, world. You're at the polls index.")
+
+
+def common_context(request):
+    return {"categories": Category.objects.filter(apps__isnull=False).distinct()}
+
+
+class AppListView(ListView):
+    def get_queryset(self):
+        category = self.kwargs.get("category")
+        if category:
+            return App.objects.filter(category__name=category)
+        return App.objects.all()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        category = self.kwargs.get("category")
+        if category:
+            context["category"] = Category.objects.get(name=category)
+        else:
+            context["category"] = None
+        return context
+
+
+class AppDetailView(DetailView):
+
+    model = App
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return context
+
+
+class AppCreateView(CreateView):
+    model = App
+    fields = APP_UPDATE_FIELDS
+
+
+class AppUpdateView(UpdateView):
+    model = App
+    fields = APP_UPDATE_FIELDS
+
+
+class AppDeleteView(DeleteView):
+    model = App
+    success_url = reverse_lazy("app-list")
