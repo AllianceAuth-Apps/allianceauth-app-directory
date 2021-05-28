@@ -5,10 +5,10 @@ import urllib.parse
 
 import requests
 from jose import jwt
-from jose.exceptions import ExpiredSignatureError, JWTClaimsError, JWTError
 from requests.auth import HTTPBasicAuth
 
 from django.conf import settings
+from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import redirect
 
@@ -62,53 +62,51 @@ def callback(request):
     r.raise_for_status()
     response = r.json()
     jwt_token = validate_eve_jwt(response["access_token"])
-    return HttpResponse(f"Logged in as: {jwt_token}")
+    character_id = character_id_from_jwt(jwt_token)
+    messages.add_message(
+        request, messages.INFO, f"Logged in as: {character_id} - {jwt_token['name']}"
+    )
+    return redirect("app-list")
 
 
-def validate_eve_jwt(jwt_token):
+def validate_eve_jwt(jwt_token: str) -> dict:
     """Validate a JWT token retrieved from the EVE SSO.
+
     Args:
-        jwt_token: A JWT token originating from the EVE SSO
-    Returns
-        dict: The contents of the validated JWT token if there are no
-              validation errors
+    - jwt_token: A JWT token originating from the EVE SSO
+
+    Returns:
+    - The contents of the validated JWT token if there are no validation errors
     """
 
     res = requests.get("https://login.eveonline.com/oauth/jwks")
     res.raise_for_status()
     data = res.json()
-
     try:
         jwk_sets = data["keys"]
     except KeyError as e:
         logger.warning(
             "Something went wrong when retrieving the JWK set. The returned "
-            "payload did not have the expected key %s. Payload returned "
-            "from the SSO looks like: %s",
+            "payload did not have the expected key %s. "
+            "Payload returned from the SSO looks like: %s",
             e,
             data,
         )
         return None
 
     jwk_set = next((item for item in jwk_sets if item["alg"] == "RS256"))
+    return jwt.decode(
+        jwt_token, jwk_set, algorithms=jwk_set["alg"], issuer="login.eveonline.com"
+    )
 
-    try:
-        return jwt.decode(
-            jwt_token, jwk_set, algorithms=jwk_set["alg"], issuer="login.eveonline.com"
-        )
-    except ExpiredSignatureError:
-        logger.warning("The JWT token has expired")
-        return None
-    except JWTError as e:
-        logger.warning("The JWT signature was invalid: %s", e)
-        return None
-    except JWTClaimsError as e:
-        logger.warning(
-            "The issuer claim was not from login.eveonline.com or "
-            "https://login.eveonline.com: %s",
-            e,
-        )
-        return None
+
+def character_id_from_jwt(jwt_data) -> int:
+    """Extract character ID from a JWT token and return it."""
+    parts = jwt_data["sub"].split(":")
+    if parts[0] == "CHARACTER" and parts[1] == "EVE":
+        return int(parts[2])
+    else:
+        raise ValueError("Could not extract character ID from JWT token")
 
 
 def login(request):
@@ -119,7 +117,6 @@ def login(request):
         "response_type": "code",
         "redirect_uri": settings.ESI_SSO_CALLBACK_URL,
         "client_id": settings.ESI_SSO_CLIENT_ID,
-        # "scope": "publicData",
         "state": my_state,
     }
     return redirect(f"{url}?{urllib.parse.urlencode(query)}")

@@ -1,4 +1,5 @@
-from django.http import HttpResponse
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
@@ -17,7 +18,8 @@ APP_UPDATE_FIELDS = [
 
 
 def index(request):
-    return HttpResponse("Hello, world. You're at the polls index.")
+    messages.add_message(request, messages.INFO, "Dummy")
+    return redirect("app-list")
 
 
 def common_context(request):
