@@ -1,18 +1,28 @@
 {% extends "appdir/base.html" %}
 
 {% block content %}
-    {% if category %}
-        <h2>{{ category }}</h2>
-        <p>{{ category.summary }}</p>
-    {% else %}
-        <h2>All apps</h2>
-    {% endif %}
-    <ul>
-        {% for app in app_list|dictsort:"name" %}
-        <li>
-            <a href="{% url 'app-detail' app.pk %}">{{ app.name }}</a><br>
-            {{ app.summary }}
-        </li>
-        {% endfor %}
-    </ul>
+
+    <div class="row">
+        <div class="col-2">
+            {% include 'appdir/partials/sidebar.html' %}
+        </div>
+
+        <div class="col-10">
+            {% if category %}
+                <h2>{{ category }}</h2>
+                <p>{{ category.summary }}</p>
+            {% else %}
+                <h2>All apps</h2>
+            {% endif %}
+            <ul>
+                {% for app in app_list|dictsort:"name" %}
+                <li>
+                    <a href="{% url 'app-detail' app.pk %}">{{ app.name }}</a><br>
+                    {{ app.summary }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
 {% endblock %}

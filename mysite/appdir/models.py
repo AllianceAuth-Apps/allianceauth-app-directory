@@ -9,22 +9,20 @@ from django.urls import reverse
 class App(models.Model):
     """An app for Alliance Auth."""
 
-    author = models.CharField(max_length=255)
     category = models.ForeignKey(
         "Category", on_delete=models.CASCADE, related_name="apps"
     )
-    description = models.TextField(blank=True)
-    homepage_url = models.URLField(default="", blank=True)
-    icon_url = models.URLField(default="", blank=True)
-    name = models.CharField(max_length=255)
-    owner = models.ForeignKey(
+    name = models.CharField(max_length=255, help_text="Verbose name of this app")
+    created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         help_text="User who created this app entry",
     )
-    pypi_name = models.CharField(max_length=255, default="", blank=True)
-    summary = models.CharField(max_length=255, default="", blank=True)
-    topics = models.ManyToManyField("Topics", blank=True)
+    pypi_name = models.CharField(
+        max_length=255, help_text="Name of the related distribution package on PyPI"
+    )
+    created_on = models.DateTimeField(auto_now_add=True, blank=True)
+    updated_on = models.DateTimeField(auto_now=True, blank=True)
 
     def __str__(self) -> str:
         return self.name
@@ -35,7 +33,9 @@ class App(models.Model):
 
 class Category(models.Model):
     name = models.CharField(max_length=255)
+    created_on = models.DateTimeField(auto_now_add=True, blank=True)
     summary = models.CharField(max_length=255, blank=True, default="")
+    updated_on = models.DateTimeField(auto_now_add=True, blank=True)
 
     def __str__(self) -> str:
         return self.name
@@ -46,14 +46,8 @@ class Review(models.Model):
 
     app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="reviews")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    created_on = models.DateTimeField(auto_now_add=True, blank=True)
     details = models.TextField(blank=True)
     rating = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
-
-
-class Topics(models.Model):
-    name = models.CharField(max_length=255)
-
-    def __str__(self) -> str:
-        return self.name

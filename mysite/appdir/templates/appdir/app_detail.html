@@ -1,26 +1,40 @@
 {% extends "appdir/base.html" %}
+{% load humanize %}
 
 {% block content %}
-    <h2>{{ object.name }}</h2>
-    <dl class="row">
-        <dt class="col-sm-2">PyPI Name</dt>
-        <dd class="col-sm-10">{{ object.pypi_name }}</dd>
+    <p>< <a href="{% url 'index' %}">Browse Apps</a></p>
 
-        <dt class="col-sm-2">Summary</dt>
-        <dd class="col-sm-10">{{ pypi.summary }}</dd>
+    <h4>{{ object.name }}</h4>
+    <p>{{ pypi.summary }}</p>
+    <hr>
 
-        <dt class="col-sm-2">Description</dt>
-        <dd class="col-sm-10">{{ object.description }}</dd>
+    <div class="row">
+        <div class="col-8">
+            {{ pypi.description_html }}
+        </div>
 
-        <dt class="col-sm-2">Category</dt>
-        <dd class="col-sm-10">{{ object.category }}</dd>
+        <div class="col-4">
+            <h4>Install</h4><p><code>pip install {{ pypi.name }}</code></p>
+            <div class="row">
+                <div class="col-sm-6"><h4>Version</h4><p>{{ pypi.version }}</p></div>
+                <div class="col-sm-6"><h4>License</h4><p>{{ pypi.license }}</p></div>
+            </div>
+            <h4>Homepage</h4><p><a href="{{ pypi.home_page }}" target="_blank">
+                {{ pypi.home_page }}
+            </a></p>
+            <h4>Last published</h4><p>{{ pypi.last_published|naturaltime }}</p>
+            <h4>Category</h4><p>{{ object.category }}</p>
+            <div class="row">
+                <div class="col-sm-6"><h4>Author</h4><p>{{ pypi.author }}</p></div>
+                <div class="col-sm-6"><h4>Maintainer</h4><p>{{ object.owner }}</p></div>
+            </div>
+            {% if user.is_authenticated and user == object.owner %}
+                <div class="d-grid gap-2">
+                    <a class="btn btn-warning" href="{% url 'app-update' object.pk %}" role="button">Edit</a>
+                    <a class="btn btn-danger" href="{% url 'app-delete' object.pk %}" role="button">Delete</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
 
-        <dt class="col-sm-2">Owner</dt>
-        <dd class="col-sm-10">{{ object.owner }}</dd>
-    </dl>
-
-    {% if user.is_authenticated and user == object.owner %}
-        <a class="btn btn-warning" href="{% url 'app-update' object.pk %}" role="button">Edit</a>
-        <a class="btn btn-danger" href="{% url 'app-delete' object.pk %}" role="button">Delete</a>
-    {% endif %}
 {% endblock %}
