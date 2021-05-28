@@ -28,7 +28,7 @@
                 <div class="col-sm-6"><h4>Author</h4><p>{{ pypi.author }}</p></div>
                 <div class="col-sm-6"><h4>Maintainer</h4><p>{{ object.owner }}</p></div>
             </div>
-            {% if user.is_authenticated and user == object.owner %}
+            {% if user.is_authenticated and user == object.created_by %}
                 <div class="d-grid gap-2">
                     <a class="btn btn-warning" href="{% url 'app-update' object.pk %}" role="button">Edit</a>
                     <a class="btn btn-danger" href="{% url 'app-delete' object.pk %}" role="button">Delete</a>

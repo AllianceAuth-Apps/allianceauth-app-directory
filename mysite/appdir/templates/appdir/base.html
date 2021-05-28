@@ -2,7 +2,7 @@
 {% load bootstrap5 %}
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-100">
     <head>
         <!-- Required meta tags -->
         <meta charset="utf-8">
@@ -17,18 +17,30 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-dark-5@1.0.1/dist/css/bootstrap-dark.min.css" rel="stylesheet">
 
         <title>Alliance Auth App Directory</title>
+
+        <link href="{% static 'appdir/base.css' %}" rel="stylesheet">
     </head>
 
-    <body>
-        {% include 'appdir/partials/menu.html' %}
-    <br>
+    <body class="d-flex flex-column h-100">
+        <header>
+            {% include 'appdir/partials/menu.html' %}
+        </header>
 
-    <div class="container">
-        {% include 'appdir/partials/messages.html' %}
-        {% block content %}
-        {% endblock %}
-    </div>
+        <!-- Begin page content -->
+        <main class="flex-shrink-0">
+            <div class="container">
+                {% include 'appdir/partials/messages.html' %}
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
 
-    {% bootstrap_javascript %}
+        <footer class="footer mt-auto py-3 bg-light">
+            <div class="container">
+                (c) 2021 by Erik Kalkoken
+            </div>
+        </footer>
+
+        {% bootstrap_javascript %}
     </body>
 </html>
