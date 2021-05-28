@@ -4,5 +4,6 @@ from . import views
 
 urlpatterns = [
     path("callback", views.callback, name="callback"),
-    path("login", views.login, name="login"),
+    path("authorize", views.authorize, name="authorize"),
+    path("logout_user", views.logout_user, name="logout_user"),
 ]

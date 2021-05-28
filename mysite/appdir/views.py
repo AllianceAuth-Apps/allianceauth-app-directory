@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
@@ -6,6 +8,8 @@ from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 
 from .models import App, Category
+
+logger = logging.getLogger(__name__)
 
 APP_UPDATE_FIELDS = [
     "name",
@@ -19,6 +23,7 @@ APP_UPDATE_FIELDS = [
 
 def index(request):
     messages.add_message(request, messages.INFO, "Dummy")
+    logger.info("hi")
     return redirect("app-list")
 
 

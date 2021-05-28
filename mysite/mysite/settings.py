@@ -130,6 +130,37 @@ STATIC_URL = "/static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Authentication
+
+AUTHENTICATION_BACKENDS = [
+    "eve_auth.backends.EveSSOBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+
+# Logging
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s",
+            "datefmt": "%d/%b/%Y %H:%M:%S",
+        },
+        "simple": {"format": "%(levelname)s %(message)s"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "DEBUG",
+    },
+}
+
 # EVE SSO
 ESI_SSO_CLIENT_ID = "882b6f0cbd4e44ad93aead900d07219b"
 ESI_SSO_CLIENT_SECRET = "DtCjMrMyoGfqq9TLXCbcJU90aEKEKFCMVWLloYaz"

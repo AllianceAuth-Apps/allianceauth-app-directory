@@ -1,14 +1,13 @@
-# from django.contrib.auth import authenticate, login
 import logging
 import secrets
 import urllib.parse
 
 import requests
-from jose import jwt
 from requests.auth import HTTPBasicAuth
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponse
 from django.shortcuts import redirect
 
@@ -61,43 +60,14 @@ def callback(request):
     )
     r.raise_for_status()
     response = r.json()
-    jwt_token = validate_eve_jwt(response["access_token"])
-    character_id = character_id_from_jwt(jwt_token)
-    messages.add_message(
-        request, messages.INFO, f"Logged in as: {character_id} - {jwt_token['name']}"
-    )
+    user = authenticate(access_token=response["access_token"])
+    if not user or not user.is_active:
+        logger.debug("User authentication failed")
+        messages.add_message(request, messages.WARNING, "SSO login failed")
+    else:
+        login(request, user)
+        messages.add_message(request, messages.INFO, f"Logged in as: {user}")
     return redirect("app-list")
-
-
-def validate_eve_jwt(jwt_token: str) -> dict:
-    """Validate a JWT token retrieved from the EVE SSO.
-
-    Args:
-    - jwt_token: A JWT token originating from the EVE SSO
-
-    Returns:
-    - The contents of the validated JWT token if there are no validation errors
-    """
-
-    res = requests.get("https://login.eveonline.com/oauth/jwks")
-    res.raise_for_status()
-    data = res.json()
-    try:
-        jwk_sets = data["keys"]
-    except KeyError as e:
-        logger.warning(
-            "Something went wrong when retrieving the JWK set. The returned "
-            "payload did not have the expected key %s. "
-            "Payload returned from the SSO looks like: %s",
-            e,
-            data,
-        )
-        return None
-
-    jwk_set = next((item for item in jwk_sets if item["alg"] == "RS256"))
-    return jwt.decode(
-        jwt_token, jwk_set, algorithms=jwk_set["alg"], issuer="login.eveonline.com"
-    )
 
 
 def character_id_from_jwt(jwt_data) -> int:
@@ -109,7 +79,7 @@ def character_id_from_jwt(jwt_data) -> int:
         raise ValueError("Could not extract character ID from JWT token")
 
 
-def login(request):
+def authorize(request):
     url = "https://login.eveonline.com/v2/oauth/authorize/"
     my_state = secrets.token_urlsafe(16)
     request.session["EVE_SSO_STATE"] = my_state
@@ -120,3 +90,8 @@ def login(request):
         "state": my_state,
     }
     return redirect(f"{url}?{urllib.parse.urlencode(query)}")
+
+
+def logout_user(request):
+    logout(request)
+    return redirect("app-list")
