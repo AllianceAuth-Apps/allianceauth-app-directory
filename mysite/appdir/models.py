@@ -1,4 +1,4 @@
-# from django.conf import settings
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -9,17 +9,22 @@ from django.urls import reverse
 class App(models.Model):
     """An app for Alliance Auth."""
 
-    # author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    author = models.CharField(max_length=255)
     category = models.ForeignKey(
         "Category", on_delete=models.CASCADE, related_name="apps"
     )
-    name = models.CharField(max_length=255)
-    pypi_name = models.CharField(max_length=255, default="", blank=True)
-    summary = models.CharField(max_length=255, default="", blank=True)
     description = models.TextField(blank=True)
-    topics = models.ManyToManyField("Topics", blank=True)
     homepage_url = models.URLField(default="", blank=True)
     icon_url = models.URLField(default="", blank=True)
+    name = models.CharField(max_length=255)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        help_text="User who created this app entry",
+    )
+    pypi_name = models.CharField(max_length=255, default="", blank=True)
+    summary = models.CharField(max_length=255, default="", blank=True)
+    topics = models.ManyToManyField("Topics", blank=True)
 
     def __str__(self) -> str:
         return self.name
@@ -40,11 +45,11 @@ class Review(models.Model):
     """Review for an app"""
 
     app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="reviews")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    details = models.TextField(blank=True)
     rating = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
-    author = models.CharField(max_length=255)
-    details = models.TextField(blank=True)
 
 
 class Topics(models.Model):

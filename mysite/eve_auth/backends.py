@@ -4,8 +4,8 @@ import re
 import requests
 from jose import jwt
 
+from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import BaseBackend
-from django.contrib.auth.models import User
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +16,7 @@ class EveSSOBackend(BaseBackend):
             return None
         jwt_token = self._validate_eve_jwt(access_token)
         username = self._clean_username(jwt_token["name"])
+        User = get_user_model()
         try:
             user = User.objects.get(username=username)
         except User.DoesNotExist:
@@ -62,6 +63,7 @@ class EveSSOBackend(BaseBackend):
         )
 
     def get_user(self, user_id):
+        User = get_user_model()
         try:
             return User.objects.get(pk=user_id)
         except User.DoesNotExist:

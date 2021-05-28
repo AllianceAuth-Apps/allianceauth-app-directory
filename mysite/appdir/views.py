@@ -1,6 +1,9 @@
 import logging
 
+import requests
+
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic.detail import DetailView
@@ -53,20 +56,28 @@ class AppDetailView(DetailView):
     model = App
 
     def get_context_data(self, **kwargs):
+        r = requests.get(f"https://pypi.org/pypi/{kwargs['object'].pypi_name}/json")
+        r.raise_for_status()
+        pypi_data = r.json()
         context = super().get_context_data(**kwargs)
+        context["pypi"] = pypi_data["info"]
         return context
 
 
-class AppCreateView(CreateView):
+class AppCreateView(LoginRequiredMixin, CreateView):
+    model = App
+    fields = APP_UPDATE_FIELDS
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
+class AppUpdateView(LoginRequiredMixin, UpdateView):
     model = App
     fields = APP_UPDATE_FIELDS
 
 
-class AppUpdateView(UpdateView):
-    model = App
-    fields = APP_UPDATE_FIELDS
-
-
-class AppDeleteView(DeleteView):
+class AppDeleteView(LoginRequiredMixin, DeleteView):
     model = App
     success_url = reverse_lazy("app-list")
