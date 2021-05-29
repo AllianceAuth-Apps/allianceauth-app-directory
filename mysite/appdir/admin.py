@@ -1,11 +1,12 @@
 from django.contrib import admin
 
 from .models import App, Category, Review
+from .views import APP_UPDATE_FIELDS
 
 
 @admin.register(App)
 class AppAdmin(admin.ModelAdmin):
-    pass
+    fields = APP_UPDATE_FIELDS
 
 
 @admin.register(Category)

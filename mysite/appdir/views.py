@@ -27,6 +27,8 @@ class AppListView(ListView):
     def get_queryset(self):
         category = self.request.GET.get("category")
         if category:
+            if category == "all":
+                return App.objects.all()
             return App.objects.filter(category__name=category)
         search = self.request.GET.get("search")
         if search:
@@ -34,13 +36,24 @@ class AppListView(ListView):
                 App.objects.filter(summary__icontains=search)
                 | App.objects.filter(name__icontains=search)
                 | App.objects.filter(description__icontains=search)
+                | App.objects.filter(author__icontains=search)
             )
-        return App.objects.all()
+        return App.objects.none()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         category = self.request.GET.get("category")
-        context["category"] = Category.objects.get(name=category) if category else None
+        if category:
+            if category == "all":
+                category_context = "all"
+            else:
+                try:
+                    category_context = Category.objects.get(name=category)
+                except Category.DoesNotExist:
+                    category_context = category
+        else:
+            category_context = None
+        context["category"] = category_context
         context["search"] = self.request.GET.get("search")
         return context
 
