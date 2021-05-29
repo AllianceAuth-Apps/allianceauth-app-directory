@@ -1,15 +1,17 @@
 <ul>
-    {% if app_list %}
-        {% for app in app_list|dictsort:"name" %}
-        <div class="list-group">
-            <a href="{% url 'app-detail' app.pk %}" class="list-group-item list-group-item-action">
-                <strong>{{ app.name }}</strong>&nbsp;&nbsp;&nbsp;&nbsp;{{ app.summary }}
-            </a>
-        </div>
-        {% endfor %}
-    {% else %}
+    {% for app in app_list|dictsort:"name" %}
+    <div class="list-group">
+        <a href="{% url 'app-detail' app.pk %}" class="list-group-item list-group-item-action">
+            <strong>{{ app.name }}</strong>&nbsp;&nbsp;&nbsp;&nbsp;
+            {{ app.summary }}
+            <span class="float-end">
+                {% include "appdir/partials/rating_stars.html" with score=app.rating_score %}
+            </span>
+        </a>
+    </div>
+    {% empty %}
         <p class="text-muted">No entries</p>
-    {% endif %}
+    {% endfor %}
 </ul>
 
 <p class="text-muted">Total entries: {{ app_list.count }}</p>

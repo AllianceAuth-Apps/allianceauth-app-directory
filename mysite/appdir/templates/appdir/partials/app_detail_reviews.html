@@ -1,0 +1,16 @@
+{% load humanize %}
+
+{% if object.reviews.all %}
+    {% for review in object.reviews.all %}
+        <p>{{ review.author }}, {{ review.created_on|naturaltime }}</p>
+        <p>
+            {% include "appdir/partials/rating_stars.html" with score=review.rating %}
+            &nbsp;
+            <strong>{{ review.summary }}</strong>
+        </p>
+        <p>{{ review.details }}</p>
+        <br>
+    {% endfor %}
+{% else %}
+    <p class="text-muted">No reviews yet...</p>
+{% endif %}

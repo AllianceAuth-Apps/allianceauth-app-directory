@@ -2,7 +2,9 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Avg
 from django.urls import reverse
+from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
 from .helpers import pypi
@@ -88,6 +90,11 @@ class App(models.Model):
         else:
             return "https://pypi.org/"
 
+    @cached_property
+    def rating_score(self):
+        result = self.reviews.aggregate(score=Avg("rating"))
+        return result["score"]
+
     def update_from_pypi(self, save_model=True) -> bool:
         info = pypi.project_info(self.pypi_name)
         if info:
@@ -130,6 +137,10 @@ class Review(models.Model):
     rating = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
+    summary = models.CharField(max_length=255)
+
+    def __str__(self) -> str:
+        return f"{self.app}-{self.pk}"
 
     def get_absolute_url(self):
         return reverse("app-detail", kwargs={"pk": self.app.pk})

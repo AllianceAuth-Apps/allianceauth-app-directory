@@ -1,3 +1,7 @@
 main>.container {
     padding: 80px 15px 0;
 }
+
+.rating-stars {
+    letter-spacing: -2px;
+}

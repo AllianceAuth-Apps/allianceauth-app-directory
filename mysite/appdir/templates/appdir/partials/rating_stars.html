@@ -1,0 +1,21 @@
+{% load appdir %}
+
+{% if score %}
+    {% with score|star_counts as my_star_counts %}
+        <span title="{{ score|floatformat:1 }}">
+            {% with ''|center:my_star_counts.full_stars as range %}
+                {% for _ in range %}
+                    <i class="fas fa-star rating-stars"></i>
+                {% endfor %}
+            {% endwith %}
+            {% if my_star_counts.has_half_star %}
+                <i class="fas fa-star-half-alt rating-stars"></i>
+            {% endif %}
+            {% with ''|center:my_star_counts.empty_stars as range %}
+                {% for _ in range %}
+                    <i class="far fa-star rating-stars"></i>
+                {% endfor %}
+            {% endwith %}
+        </span>
+    {% endwith %}
+{% endif %}

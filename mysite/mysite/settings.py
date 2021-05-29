@@ -39,7 +39,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "django_extensions",
     "bootstrap5",
+    "django_starfield",
     "eve_auth",
     "appdir",
 ]
