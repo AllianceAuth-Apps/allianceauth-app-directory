@@ -1,7 +1,9 @@
 {% extends "appdir/base.html" %}
 
 {% block content %}
-    <p>< <a href="{% url 'index' %}">Browse Apps</a></p>
+    <p>
+        <i class="fas fa-chevron-left"></i> <a href="{% url 'index' %}">Browse Apps</a>
+    </p>
 
     <h4>{{ object.name }}</h4>
     <p>{{ object.summary }}</p>
@@ -11,7 +13,7 @@
             <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#tab-description" type="button" role="tab" aria-controls="home" aria-selected="true">Description</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button" role="tab" aria-controls="profile" aria-selected="false">Reviews</button>
+            <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button" role="tab" aria-controls="profile" aria-selected="false">{{ object.reviews.count }} Reviews</button>
         </li>
     </ul>
 

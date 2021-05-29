@@ -6,7 +6,10 @@
             {{ app.summary }}
             <span class="float-end">
                 {% include "appdir/partials/rating_stars.html" with score=app.rating_score %}
+                &nbsp;&nbsp;
+                <i class="fas fa-chevron-right"></i>
             </span>
+
         </a>
     </div>
     {% empty %}

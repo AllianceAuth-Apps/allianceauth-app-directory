@@ -8,10 +8,6 @@
         </div>
 
         <div class="col-10">
-            {% if user.is_authenticated %}
-                <a class="btn btn-outline-secondary float-end" href="{% url 'app-create' %}">Add new app</a>
-            {% endif %}
-
             {% if category == "all" %}
                 <h2>All apps</h2>
                 {% include "appdir/partials/app_list_items.html" %}

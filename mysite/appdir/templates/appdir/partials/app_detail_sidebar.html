@@ -1,6 +1,6 @@
 {% load humanize %}
 
-<h4>Install</h4><p><code>pip install {{ object.name }}</code></p>
+<h4>Install</h4><p><code>pip install {{ object.pypi_name }}</code></p>
 <div class="row">
     <div class="col-sm-6"><h4>Version</h4><p>{{ object.version|default:"?" }}</p></div>
     <div class="col-sm-6"><h4>License</h4><p>{{ object.license|default:"?" }}</p></div>
@@ -8,6 +8,7 @@
 {% if object.homepage_url %}
     <h4>Homepage</h4>
     <p>
+        <i class="fas fa-link"></i>
         <a href="{{ object.homepage_url }}" target="_blank">
             {{ object.homepage_url }}
         </a>
@@ -16,6 +17,7 @@
 {% if object.pypi_name %}
     <h4>PyPI</h4>
     <p>
+        <i class="fas fa-link"></i>
         <a href="{{ object.pypi_url }}" target="_blank">
             {{ object.pypi_url }}
         </a>
@@ -27,6 +29,7 @@
     <h4>Rating</h4>
     <p>
         {% include "appdir/partials/rating_stars.html" with score=object.rating_score %}
+        &nbsp;
         {{ object.rating_score|floatformat:1 }}
     </p>
 {% endif %}
