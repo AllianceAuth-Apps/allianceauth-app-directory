@@ -2,17 +2,16 @@ import logging
 
 # from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 
-from .models import App, Category
+from .forms import AppForm, ReviewForm
+from .models import App, Category, Review
 
 logger = logging.getLogger(__name__)
-
-APP_UPDATE_FIELDS = ["name", "pypi_name", "category"]
 
 
 def index(request):
@@ -69,7 +68,7 @@ class AppDetailView(DetailView):
 
 class AppCreateView(LoginRequiredMixin, CreateView):
     model = App
-    fields = APP_UPDATE_FIELDS
+    form_class = AppForm
 
     def get_initial(self):
         default_category = Category.objects.filter(is_default=True).first()
@@ -82,9 +81,22 @@ class AppCreateView(LoginRequiredMixin, CreateView):
 
 class AppUpdateView(LoginRequiredMixin, UpdateView):
     model = App
-    fields = APP_UPDATE_FIELDS
+    form_class = AppForm
 
 
 class AppDeleteView(LoginRequiredMixin, DeleteView):
     model = App
     success_url = reverse_lazy("app-list")
+
+
+class ReviewCreateView(LoginRequiredMixin, CreateView):
+    model = Review
+    form_class = ReviewForm
+
+    def get_initial(self):
+        app = get_object_or_404(App, pk=self.kwargs.get("pk"))
+        return {"app": app}
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        return super().form_valid(form)

@@ -130,3 +130,6 @@ class Review(models.Model):
     rating = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
+
+    def get_absolute_url(self):
+        return reverse("app-detail", kwargs={"pk": self.app.pk})

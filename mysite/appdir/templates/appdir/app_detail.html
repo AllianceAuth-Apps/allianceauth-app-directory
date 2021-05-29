@@ -1,5 +1,4 @@
 {% extends "appdir/base.html" %}
-{% load humanize %}
 
 {% block content %}
     <p>< <a href="{% url 'index' %}">Browse Apps</a></p>
@@ -14,40 +13,7 @@
         </div>
 
         <div class="col-4">
-            <h4>Install</h4><p><code>pip install {{ object.name }}</code></p>
-            <div class="row">
-                <div class="col-sm-6"><h4>Version</h4><p>{{ object.version|default:"?" }}</p></div>
-                <div class="col-sm-6"><h4>License</h4><p>{{ object.license|default:"?" }}</p></div>
-            </div>
-            {% if object.homepage_url %}
-                <h4>Homepage</h4>
-                <p>
-                    <a href="{{ object.homepage_url }}" target="_blank">
-                        {{ object.homepage_url }}
-                    </a>
-                </p>
-            {% endif %}
-            {% if object.pypi_name %}
-                <h4>PyPI</h4>
-                <p>
-                    <a href="{{ object.pypi_url }}" target="_blank">
-                        {{ object.pypi_url }}
-                    </a>
-                </p>
-            {% endif %}
-            </p>
-            <h4>Last published</h4><p>{{ object.last_published|naturaltime|default:"?" }}</p>
-            <h4>Category</h4><p>{{ object.category }}</p>
-            <div class="row">
-                <div class="col-sm-6"><h4>Author</h4><p>{{ object.author|default:"?" }}</p></div>
-                <div class="col-sm-6"><h4>Submitted By</h4><p>{{ object.created_by }}</p></div>
-            </div>
-            {% if user.is_authenticated and user == object.created_by %}
-                <div class="d-grid gap-2">
-                    <a class="btn btn-outline-warning" href="{% url 'app-update' object.pk %}" role="button">Edit</a>
-                    <a class="btn btn-outline-danger" href="{% url 'app-delete' object.pk %}" role="button">Delete</a>
-                </div>
-            {% endif %}
+            {% include "appdir/partials/app_detail_sidebar.html" %}
         </div>
     </div>
 
