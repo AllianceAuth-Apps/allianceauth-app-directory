@@ -30,8 +30,10 @@ class AppListView(ListView):
             return App.objects.filter(category__name=category)
         search = self.request.GET.get("search")
         if search:
-            return App.objects.filter(summary__icontains=search) | App.objects.filter(
-                name__icontains=search
+            return (
+                App.objects.filter(summary__icontains=search)
+                | App.objects.filter(name__icontains=search)
+                | App.objects.filter(description__icontains=search)
             )
         return App.objects.all()
 
