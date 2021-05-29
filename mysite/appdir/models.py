@@ -33,6 +33,7 @@ class App(models.Model):
         on_delete=models.CASCADE,
         help_text="User who created this app entry",
     )
+    keywords = models.JSONField(default=list)
     name = models.CharField(
         max_length=255, unique=True, help_text="Verbose name of this app"
     )

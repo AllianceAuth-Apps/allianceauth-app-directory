@@ -25,18 +25,21 @@ def common_context(request):
 
 class AppListView(ListView):
     def get_queryset(self):
-        category = self.kwargs.get("category")
+        category = self.request.GET.get("category")
         if category:
             return App.objects.filter(category__name=category)
+        search = self.request.GET.get("search")
+        if search:
+            return App.objects.filter(summary__icontains=search) | App.objects.filter(
+                name__icontains=search
+            )
         return App.objects.all()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        category = self.kwargs.get("category")
-        if category:
-            context["category"] = Category.objects.get(name=category)
-        else:
-            context["category"] = None
+        category = self.request.GET.get("category")
+        context["category"] = Category.objects.get(name=category) if category else None
+        context["search"] = self.request.GET.get("search")
         return context
 
 
