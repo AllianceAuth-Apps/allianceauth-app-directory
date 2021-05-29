@@ -8,7 +8,6 @@ from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 
-from .helpers import pypi
 from .models import App, Category
 
 logger = logging.getLogger(__name__)
@@ -47,13 +46,16 @@ class AppDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["pypi"] = pypi.project_info(kwargs["object"].pypi_name)
         return context
 
 
 class AppCreateView(LoginRequiredMixin, CreateView):
     model = App
     fields = APP_UPDATE_FIELDS
+
+    def get_initial(self):
+        default_category = Category.objects.filter(is_default=True).first()
+        return {"category": default_category}
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
