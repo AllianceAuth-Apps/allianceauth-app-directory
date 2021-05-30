@@ -1,7 +1,6 @@
 import datetime as dt
 import json
 from pathlib import Path
-from unittest.mock import patch
 
 import requests_mock
 
@@ -21,10 +20,8 @@ class TestPyPi(TestCase):
             cls.pypi_data = json.load(fp)
 
     @requests_mock.Mocker()
-    @patch(MODULE_PATH + ".cache")
-    def test_should_return_all_infos(self, request_mocker, cache):
+    def test_should_return_all_infos(self, request_mocker):
         # given
-        cache.get.return_value = None
         request_mocker.register_uri(
             "GET", "https://pypi.org/pypi/dummy/json", json=self.pypi_data
         )

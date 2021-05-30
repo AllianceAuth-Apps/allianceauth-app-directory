@@ -1,6 +1,6 @@
 [run]
 branch = True
-source = structures
+source = appdir
 
 [report]
 exclude_lines =
