@@ -5,3 +5,8 @@ main>.container {
 .rating-stars {
     letter-spacing: -2px;
 }
+
+/* .active {
+    color: var(--bs-dark);
+    background-color: var(--bs-light);
+} */

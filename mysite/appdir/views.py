@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def index(request):
-    return redirect("app-list")
+    return redirect("app-list", category="all")
 
 
 def common_context(request):
@@ -24,11 +24,6 @@ def common_context(request):
 
 class AppListView(ListView):
     def get_queryset(self):
-        category = self.request.GET.get("category")
-        if category:
-            if category == "all":
-                return App.objects.all()
-            return App.objects.filter(category__name=category)
         search = self.request.GET.get("search")
         if search:
             return (
@@ -37,11 +32,17 @@ class AppListView(ListView):
                 | App.objects.filter(description__icontains=search)
                 | App.objects.filter(author__icontains=search)
             )
+        category = self.kwargs.get("category")
+        if category:
+            if category == "all":
+                return App.objects.all()
+            return App.objects.filter(category__name=category)
         return App.objects.none()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        category = self.request.GET.get("category")
+        context["search"] = self.request.GET.get("search")
+        category = self.kwargs.get("category")
         if category:
             if category == "all":
                 category_context = "all"
@@ -53,7 +54,7 @@ class AppListView(ListView):
         else:
             category_context = None
         context["category"] = category_context
-        context["search"] = self.request.GET.get("search")
+
         return context
 
 

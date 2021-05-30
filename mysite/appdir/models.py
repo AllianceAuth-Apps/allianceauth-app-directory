@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -114,7 +116,8 @@ class App(models.Model):
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255, unique=True)
+    verbose_name = models.CharField(max_length=255)
     created_on = models.DateTimeField(auto_now_add=True, blank=True)
     is_default = models.BooleanField(
         default=False,
@@ -124,7 +127,11 @@ class Category(models.Model):
     updated_on = models.DateTimeField(auto_now_add=True, blank=True)
 
     def __str__(self) -> str:
-        return self.name
+        return self.verbose_name
+
+    def save(self, *args, **kwargs) -> None:
+        self.name = re.sub(r"[^\w\d@\.\+-]", "_", self.verbose_name.lower())
+        return super().save(*args, **kwargs)
 
 
 class Review(models.Model):

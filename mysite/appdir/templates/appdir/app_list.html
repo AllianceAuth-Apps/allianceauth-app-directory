@@ -19,15 +19,7 @@
                 <h2>Results for "{{ search }}"</h2>
                 {% include "appdir/partials/app_list_items.html" %}
             {% else %}
-                <div class="px-4 py-5 my-5 text-center">
-                    <h1 class="display-5 fw-bold">Get apps for Alliance Auth</h1>
-                    <div class="col-lg-6 mx-auto">
-                        <p class="lead mb-4">Quickly find the app you are looking for or discover new apps for your Alliance Auth installation.</p>
-                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-                            <a type="button" class="btn btn-primary btn-lg px-4 gap-3" href="{% url 'app-list' %}?category=all">Browse apps</a>
-                        </div>
-                    </div>
-                </div>
+                <p>Welcome to the Alliance Auth App Directory!</p>
             {% endif %}
         </div>
     </div>

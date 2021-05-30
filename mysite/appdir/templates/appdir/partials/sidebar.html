@@ -1,9 +1,9 @@
 <h5>Categories</h5>
-<ul class="nav flex-column">
+<ul class="nav flex-column nav-pills">
     {% for category in categories|dictsort:"name" %}
         <li class="nav-item">
-            <a class="nav-link" aria-current="page" href="{% url 'app-list' %}?category={{ category.name }}">
-                {{ category.name }}
+            <a class="nav-link {% if category.name in request.get_full_path %}active{% endif %}" aria-current="page" href="{% url 'app-list' category.name %}">
+                {{ category.verbose_name }}
             </a>
         </li>
     {% endfor %}
@@ -11,6 +11,6 @@
         <a class="nav-link disabled" aria-current="page" href="#">---</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" aria-current="page" href="{% url 'app-list' %}?category=all">All</a>
+        <a class="nav-link {% if 'all' in request.get_full_path %}active{% endif %}" aria-current="page" href="{% url 'app-list' 'all' %}">All</a>
     </li>
 </ul>
