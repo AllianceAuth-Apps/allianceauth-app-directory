@@ -2,7 +2,9 @@
 
 {% if object.reviews.all %}
     {% for review in object.reviews.all %}
-        <p>{{ review.author }}, {{ review.created_on|naturaltime }}</p>
+        <p><img class="rounded" src="{{ review.author.eve_profile.portrait_url }}" width="24" height="24">
+        &nbsp;
+        {{ review.author.eve_profile }}, {{ review.created_on|naturaltime }}</p>
         <p>
             {% include "appdir/partials/rating_stars.html" with score=review.rating %}
             &nbsp;

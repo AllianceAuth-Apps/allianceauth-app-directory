@@ -13,4 +13,11 @@ class UserEveProfile(models.Model):
     owner_hash = models.CharField(max_length=255, unique=True)
 
     def __str__(self) -> str:
-        return f"{self.user}-{self.character_name}"
+        return self.character_name
+
+    def portrait_url(self, size=32) -> str:
+        """Return the image URL of the character's portrait"""
+        return (
+            f"https://images.evetech.net/characters/{self.character_id}/portrait"
+            f"?size={int(size)}"
+        )

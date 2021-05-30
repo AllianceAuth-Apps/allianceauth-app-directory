@@ -5,15 +5,15 @@
         <span title="{{ score|floatformat:1 }}">
             {% with ''|center:my_star_counts.full_stars as range %}
                 {% for _ in range %}
-                    <i class="fas fa-star rating-stars"></i>
+                    <i class="fas fa-star rating-stars text-warning"></i>
                 {% endfor %}
             {% endwith %}
             {% if my_star_counts.has_half_star %}
-                <i class="fas fa-star-half-alt rating-stars"></i>
+                <i class="fas fa-star-half-alt rating-stars text-warning"></i>
             {% endif %}
             {% with ''|center:my_star_counts.empty_stars as range %}
                 {% for _ in range %}
-                    <i class="far fa-star rating-stars"></i>
+                    <i class="far fa-star rating-stars text-warning"></i>
                 {% endfor %}
             {% endwith %}
         </span>

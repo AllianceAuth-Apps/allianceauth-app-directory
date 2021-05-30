@@ -8,7 +8,7 @@
 {% if object.homepage_url %}
     <h4>Homepage</h4>
     <p>
-        <i class="fas fa-link"></i>
+        <i class="fas fa-link"></i>&nbsp;
         <a href="{{ object.homepage_url }}" target="_blank">
             {{ object.homepage_url }}
         </a>
@@ -17,7 +17,7 @@
 {% if object.pypi_name %}
     <h4>PyPI</h4>
     <p>
-        <i class="fas fa-link"></i>
+        <i class="fas fa-link"></i>&nbsp;
         <a href="{{ object.pypi_url }}" target="_blank">
             {{ object.pypi_url }}
         </a>
@@ -36,7 +36,13 @@
 <h4>Category</h4><p>{{ object.category }}</p>
 <div class="row">
     <div class="col-sm-6"><h4>Author</h4><p>{{ object.author|default:"?" }}</p></div>
-    <div class="col-sm-6"><h4>Submitted By</h4><p>{{ object.created_by }}</p></div>
+    <div class="col-sm-6">
+        <h4>Submitted By</h4>
+        <p>
+            <img class="rounded" src="{{ user.eve_profile.portrait_url }}" alt="" width="20" height="20">
+            {{ object.created_by.eve_profile }}
+        </p>
+    </div>
 </div>
 {% if user.is_authenticated %}
     <div class="d-grid gap-2">

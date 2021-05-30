@@ -66,7 +66,6 @@ def callback(request):
         messages.add_message(request, messages.WARNING, "SSO login failed")
     else:
         login(request, user)
-        messages.add_message(request, messages.INFO, f"Logged in as: {user}")
     return redirect("app-list")
 
 
