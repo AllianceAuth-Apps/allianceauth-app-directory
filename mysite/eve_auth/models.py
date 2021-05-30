@@ -1,3 +1,16 @@
+from django.conf import settings
 from django.db import models
 
-# Create your models here.
+
+class UserEveProfile(models.Model):
+    """Eve profile for a user."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="eve_profile"
+    )
+    character_id = models.PositiveIntegerField(db_index=True)
+    character_name = models.CharField(max_length=255, db_index=True)
+    owner_hash = models.CharField(max_length=255, unique=True)
+
+    def __str__(self) -> str:
+        return f"{self.user}-{self.character_name}"

@@ -9,7 +9,7 @@ class ReviewInline(admin.TabularInline):
 
 @admin.register(App)
 class AppAdmin(admin.ModelAdmin):
-    fields = ("name", "pypi_name", "category")
+    fields = ("name", "pypi_name", "category", "created_by")
     inlines = [ReviewInline]
 
 

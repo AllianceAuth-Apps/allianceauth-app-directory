@@ -7,6 +7,8 @@ from jose import jwt
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import BaseBackend
 
+from .models import UserEveProfile
+
 logger = logging.getLogger(__name__)
 
 
@@ -18,15 +20,44 @@ class EveSSOBackend(BaseBackend):
         username = self._clean_username(jwt_token["name"])
         User = get_user_model()
         try:
-            user = User.objects.get(username=username)
+            user = User.objects.get(eve_profile__owner_hash=jwt_token["owner"])
         except User.DoesNotExist:
-            user = User.objects.create(username=username)
+            first_name, last_name = self._first_and_last_name(jwt_token)
+            user = User.objects.create(
+                username=self._generate_username(username),
+                first_name=first_name,
+                last_name=last_name,
+            )
+            UserEveProfile.objects.create(
+                user=user,
+                character_id=self._character_id_from_jwt_token(jwt_token),
+                character_name=jwt_token["name"],
+                owner_hash=jwt_token["owner"],
+            )
         return user
 
     @staticmethod
     def _clean_username(name: str) -> str:
         """Return cleaned name containing only valid character for a username."""
         return re.sub(r"[^\w\d@\.\+-]", "_", name)
+
+    @staticmethod
+    def _generate_username(username) -> str:
+        """Generate and return unique username from given username."""
+        User = get_user_model()
+        username_2 = username
+        n = 0
+        while User.objects.filter(username=username_2).exists():
+            n += 1
+            username_2 = f"{username}_{n}"
+        return username_2
+
+    @staticmethod
+    def _first_and_last_name(jwt_token):
+        parts = jwt_token["name"].split(" ")
+        last_name = parts.pop()
+        first_name = " ".join(parts)
+        return first_name, last_name
 
     @staticmethod
     def _validate_eve_jwt(access_token: str) -> dict:
@@ -61,6 +92,13 @@ class EveSSOBackend(BaseBackend):
             algorithms=jwk_set["alg"],
             issuer="login.eveonline.com",
         )
+
+    @staticmethod
+    def _character_id_from_jwt_token(jwt_token) -> int:
+        parts = jwt_token["sub"].split(":")
+        if len(parts) == 3 and parts[0] == "CHARACTER" and parts[1] == "EVE":
+            return int(parts[2])
+        raise ValueError("Token does not relate to an EVE character")
 
     def get_user(self, user_id):
         User = get_user_model()

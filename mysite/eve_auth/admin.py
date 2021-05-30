@@ -1,3 +1,8 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import UserEveProfile
+
+
+@admin.register(UserEveProfile)
+class UserEveProfileAdmin(admin.ModelAdmin):
+    pass
