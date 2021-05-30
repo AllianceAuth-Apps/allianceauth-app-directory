@@ -9,22 +9,27 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse">
-            <form class="d-flex mx-auto" action="{% url 'app-list' %}">
+            {% comment %} <form class="d-flex mx-auto" action="{% url 'app-list' %}">
                 <input class="form-control me-2" type="search" name="search" placeholder="Search" aria-label="Search">
                 <button class="btn btn-outline-success" type="submit">Search</button>
-            </form>
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            </form> {% endcomment %}
+
+            <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'app-list' %}">Home</a>
+                </li>
                 {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="btn btn-outline-secondary" href="{% url 'app-create' %}">Add new app</a>
+                        <a class="nav-link" href="{% url 'app-create' %}">Add new app</a>
                     </li>
                 {% endif %}
-
                 {% if user.is_authenticated and user.is_staff %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
                     </li>
                 {% endif %}
+            </ul>
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                 <li class="nav-item">
                     {% if not user.is_authenticated %}
                         <a class="nav-link" href="{% url 'authorize' %}">Login</a>

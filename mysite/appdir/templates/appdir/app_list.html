@@ -11,10 +11,6 @@
             {% if category == "all" %}
                 <h2>All apps</h2>
                 {% include "appdir/partials/app_list_items.html" %}
-            {% elif category == "home" %}
-                <h1>Welcome to the Alliance Auth App Directory!</h1>
-                <p>Your place to quickly find the app you are looking for or discover new and intersting apps for your Alliance Auth installation.</p>
-                <p>You can search apps by keywords or browser by category.</p>
             {% elif category %}
                 <h2>{{ category }}</h2>
                 <p>{{ category.summary }}</p>
@@ -22,6 +18,14 @@
             {% elif search %}
                 <h2>Results for "{{ search }}"</h2>
                 {% include "appdir/partials/app_list_items.html" %}
+            {% else %}
+                <h1>Welcome to the Alliance Auth App Directory!</h1>
+                <p>Your place to quickly find the app you are looking for or discover new and intersting apps for your Alliance Auth installation.</p>
+                <p>You can search apps by keywords or browser by category.</p>
+                <form class="d-flex mx-auto" action="{% url 'app-list' %}">
+                    <input class="form-control me-2" type="search" name="search" placeholder="Search" aria-label="Search">
+                    <button class="btn btn-outline-success" type="submit">Search</button>
+                </form>
             {% endif %}
         </div>
     </div>

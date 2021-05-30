@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def index(request):
-    return redirect("app-list", category="home")
+    return redirect("app-list")
 
 
 def common_context(request):

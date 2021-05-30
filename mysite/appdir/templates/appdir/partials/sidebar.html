@@ -1,17 +1,6 @@
-<h5>Start</h5>
-<ul class="nav flex-column nav-pills">
-    <li class="nav-item">
-        <a class="nav-link {% if 'home' in request.get_full_path %}active{% endif %}" aria-current="page" href="{% url 'app-list' 'home' %}">Home</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if 'all' in request.get_full_path %}active{% endif %}" aria-current="page" href="{% url 'app-list' 'all' %}">All Apps</a>
-    </li>
-</ul>
 <h5>Categories</h5>
 <ul class="nav flex-column nav-pills">
-    {% comment %} <li class="nav-item">
-        <a class="nav-link disabled" aria-current="page" href="#">---</a>
-    </li> {% endcomment %}
+
     {% for category in categories|dictsort:"name" %}
         <li class="nav-item">
             <a class="nav-link {% if category.name in request.get_full_path %}active{% endif %}" aria-current="page" href="{% url 'app-list' category.name %}">
@@ -19,4 +8,10 @@
             </a>
         </li>
     {% endfor %}
+    <li class="nav-item">
+        <a class="nav-link disabled" aria-current="page" href="#">---</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if 'all' in request.get_full_path %}active{% endif %}" aria-current="page" href="{% url 'app-list' 'all' %}">All Apps</a>
+    </li>
 </ul>
