@@ -1,3 +1,5 @@
+{% load appdir %}
+
 <ul>
     {% for app in app_list|dictsort:"name" %}
     <div class="list-group">
@@ -5,7 +7,7 @@
             <strong>{{ app.name }}</strong>&nbsp;&nbsp;&nbsp;&nbsp;
             {{ app.summary }}
             <span class="float-end">
-                {% include "appdir/partials/rating_stars.html" with score=app.rating_score %}
+                {% rating_stars app.rating_score %}
                 &nbsp;&nbsp;
                 <i class="fas fa-chevron-right"></i>
             </span>

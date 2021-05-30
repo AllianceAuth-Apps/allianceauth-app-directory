@@ -1,4 +1,5 @@
 {% load humanize %}
+{% load appdir %}
 
 <h4>Install</h4><p><code>pip install {{ object.pypi_name }}</code></p>
 <div class="row">
@@ -28,7 +29,7 @@
 {% if object.rating_score %}
     <h4>Rating</h4>
     <p>
-        {% include "appdir/partials/rating_stars.html" with score=object.rating_score %}
+        {% rating_stars object.rating_score %}
         &nbsp;
         {{ object.rating_score|floatformat:1 }}
     </p>
