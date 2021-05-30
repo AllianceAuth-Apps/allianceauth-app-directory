@@ -139,3 +139,42 @@ class TestUserIcon(TestCase):
         result = appdir.user_icon(user)
         # then
         self.assertEqual(result, "")
+
+
+class FakeRequest:
+    def __init__(self, path) -> None:
+        self.path = path
+
+
+class TestNavActive(TestCase):
+    def test_should_return_active_when_key_in_path(self):
+        # given
+        context = {"request": FakeRequest(path="alpha")}
+        # when
+        result = appdir.nav_active(context, "alpha")
+        # then
+        self.assertEqual(result, "active")
+
+    def test_should_return_empty_string_when_key_not_in_path(self):
+        # given
+        context = {"request": FakeRequest(path="bravo")}
+        # when
+        result = appdir.nav_active(context, "alpha")
+        # then
+        self.assertEqual(result, "")
+
+    def test_should_return_empty_string_when_request_object_is_missing(self):
+        # given
+        context = {}
+        # when
+        result = appdir.nav_active(context, "alpha")
+        # then
+        self.assertEqual(result, "")
+
+    def test_should_return_empty_string_when_request_object_has_no_path(self):
+        # given
+        context = {"request": "abc"}
+        # when
+        result = appdir.nav_active(context, "alpha")
+        # then
+        self.assertEqual(result, "")

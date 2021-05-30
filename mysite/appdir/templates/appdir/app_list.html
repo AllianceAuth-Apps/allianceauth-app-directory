@@ -11,6 +11,10 @@
             {% if category == "all" %}
                 <h2>All apps</h2>
                 {% include "appdir/partials/app_list_items.html" %}
+            {% elif category == "my_apps" %}
+                <h2>My apps</h2>
+                <p>Apps maintained by {{ user.eve_profile }}.</p>
+                {% include "appdir/partials/app_list_items.html" %}
             {% elif category %}
                 <h2>{{ category }}</h2>
                 <p>{{ category.summary }}</p>

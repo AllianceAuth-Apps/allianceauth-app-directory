@@ -1,9 +1,11 @@
+{% load appdir %}
+
 <h5>Categories</h5>
 <ul class="nav flex-column nav-pills">
 
     {% for category in categories|dictsort:"name" %}
         <li class="nav-item">
-            <a class="nav-link {% if category.name in request.get_full_path %}active{% endif %}" aria-current="page" href="{% url 'app-list' category.name %}">
+            <a class="nav-link {% nav_active category.name %}" aria-current="page" href="{% url 'app-list' category.name %}">
                 {{ category.verbose_name }}
             </a>
         </li>
@@ -12,6 +14,11 @@
         <a class="nav-link disabled" aria-current="page" href="#">---</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {% if 'all' in request.get_full_path %}active{% endif %}" aria-current="page" href="{% url 'app-list' 'all' %}">All Apps</a>
+        <a class="nav-link {% nav_active 'all' %}" aria-current="page" href="{% url 'app-list' 'all' %}">All Apps</a>
     </li>
+    {% if user.is_authenticated %}
+        <li class="nav-item">
+            <a class="nav-link {% nav_active 'my_apps' %}" aria-current="page" href="{% url 'app-list' 'my_apps' %}">My Apps</a>
+        </li>
+    {% endif %}
 </ul>

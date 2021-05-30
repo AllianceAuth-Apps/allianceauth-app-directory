@@ -32,3 +32,14 @@ def user_icon(user: User, size=None) -> str:
         return {"url": user.eve_profile.portrait_url(size)}
     except AttributeError:
         return ""
+
+
+@register.simple_tag(takes_context=True)
+def nav_active(context, key: str) -> str:
+    """Return 'active' when key work is in current URL"""
+    try:
+        if key in context["request"].path:
+            return "active"
+    except (KeyError, AttributeError):
+        pass
+    return ""

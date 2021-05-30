@@ -36,6 +36,8 @@ class AppListView(ListView):
         if category:
             if category == "all":
                 return App.objects.all()
+            if category == "my_apps":
+                return App.objects.filter(created_by=self.request.user)
             return App.objects.filter(category__name=category)
         return App.objects.none()
 

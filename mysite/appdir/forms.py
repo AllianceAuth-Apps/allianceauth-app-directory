@@ -2,10 +2,14 @@ from django_starfield import Stars
 
 from django import forms
 
-from .models import App, Review
+from .models import App, Category, Review
 
 
 class AppForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["category"].queryset = Category.objects.order_by("verbose_name")
+
     class Meta:
         model = App
         fields = ("name", "pypi_name", "category")
