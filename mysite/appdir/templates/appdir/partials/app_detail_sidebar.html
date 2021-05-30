@@ -53,5 +53,7 @@
             <a class="btn btn-outline-danger" href="{% url 'app-delete' object.pk %}" role="button">Delete</a>
         {% endif %}
     </div>
+{% else %}
+    <p class="text-muted">Please login to review this app.</p>
 {% endif %}
 <br>

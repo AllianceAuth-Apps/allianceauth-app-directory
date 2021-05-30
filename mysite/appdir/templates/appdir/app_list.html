@@ -21,11 +21,21 @@
             {% else %}
                 <h1>Welcome to the Alliance Auth App Directory!</h1>
                 <p>Your place to quickly find the app you are looking for or discover new and intersting apps for your Alliance Auth installation.</p>
+                <br>
+                <h2>Find an app</h2>
                 <p>You can search apps by keywords or browser by category.</p>
                 <form class="d-flex mx-auto" action="{% url 'app-list' %}">
                     <input class="form-control me-2" type="search" name="search" placeholder="Search" aria-label="Search">
                     <button class="btn btn-outline-success" type="submit">Search</button>
                 </form>
+                <br>
+                <h2>Add new apps</h2>
+                <p>Or you can add new apps.</p>
+                {% if user.is_authenticated %}
+                    <a class="btn btn-outline-success" href="{% url 'app-create' %}">Add new app</a>
+                {% else %}
+                    <p class="text-muted">Please login to add a new app.</p>
+                {% endif %}
             {% endif %}
         </div>
     </div>

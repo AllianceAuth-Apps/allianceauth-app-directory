@@ -3,7 +3,7 @@ import logging
 # from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
@@ -54,6 +54,7 @@ class AppListView(ListView):
         else:
             category_context = None
         context["category"] = category_context
+        context["is_home"] = reverse("app-list") == self.request.get_full_path()
 
         return context
 
