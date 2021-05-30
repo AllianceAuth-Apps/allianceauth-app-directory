@@ -12,6 +12,10 @@
             <strong>{{ review.summary }}</strong>
         </p>
         <p>{{ review.details }}</p>
+        {% if user.is_authenticated and user == review.author %}
+            <a class="btn btn-outline-danger" href="{% url 'review-delete' review.pk %}" role="button">Delete</a>
+            <br>
+        {% endif%}
         <br>
     {% endfor %}
 {% else %}

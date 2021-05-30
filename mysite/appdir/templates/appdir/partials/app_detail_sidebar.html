@@ -38,22 +38,25 @@
 <div class="row">
     <div class="col-sm-6"><h4>Author</h4><p>{{ object.author|default:"?" }}</p></div>
     <div class="col-sm-6">
-        <h4>Submitted By</h4>
-        <p>
-            {% user_icon object.created_by %}
-            {{ object.created_by.eve_profile }}
-        </p>
+        <h4>Maintainer</h4>
+        <p>{% user_icon object.created_by %} {{ object.created_by.eve_profile }}</p>
     </div>
 </div>
 {% if user.is_authenticated %}
     <div class="d-grid gap-2">
-        <a class="btn btn-outline-primary" href="{% url 'review-create' object.pk %}" role="button">Add review</a>
+        {% if user != object.created_by %}
+            {% if user_has_review %}
+                <p class="text-muted">Thank you for your feedback!</p>
+            {% else %}
+                <a class="btn btn-outline-primary" href="{% url 'review-create' object.pk %}" role="button">Add review</a>
+            {% endif %}
+        {% endif %}
         {% if user == object.created_by %}
             <a class="btn btn-outline-warning" href="{% url 'app-update' object.pk %}" role="button">Edit</a>
             <a class="btn btn-outline-danger" href="{% url 'app-delete' object.pk %}" role="button">Delete</a>
         {% endif %}
     </div>
 {% else %}
-    <p class="text-muted">Please login to review this app.</p>
+    <p class="text-muted">Please login to see more options.</p>
 {% endif %}
 <br>

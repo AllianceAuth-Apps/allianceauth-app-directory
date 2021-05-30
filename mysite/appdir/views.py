@@ -65,6 +65,10 @@ class AppDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["user_has_review"] = (
+            self.request.user.is_authenticated
+            and self.get_object().reviews.filter(author=self.request.user).exists()
+        )
         return context
 
 
@@ -107,3 +111,8 @@ class ReviewCreateView(LoginRequiredMixin, CreateView):
         context = super().get_context_data(**kwargs)
         context["app"] = get_object_or_404(App, pk=self.kwargs.get("pk"))
         return context
+
+
+class ReviewDeleteView(LoginRequiredMixin, DeleteView):
+    model = Review
+    success_url = "/appdir/apps/{app_id}"
