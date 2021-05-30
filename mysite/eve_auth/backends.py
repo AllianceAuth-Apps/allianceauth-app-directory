@@ -13,27 +13,40 @@ logger = logging.getLogger(__name__)
 
 
 class EveSSOBackend(BaseBackend):
-    def authenticate(self, request, access_token=None):
+    def authenticate(self, request, access_token=None) -> object:
+        """Authenticate user with Eve SSO access token."""
         if not access_token:
             return None
         jwt_token = self._validate_eve_jwt(access_token)
-        username = self._clean_username(jwt_token["name"])
         User = get_user_model()
         try:
             user = User.objects.get(eve_profile__owner_hash=jwt_token["owner"])
         except User.DoesNotExist:
-            first_name, last_name = self._first_and_last_name(jwt_token)
-            user = User.objects.create(
-                username=self._generate_username(username),
-                first_name=first_name,
-                last_name=last_name,
-            )
-            UserEveProfile.objects.create(
-                user=user,
+            user = self.create_user_from_eve_character(
                 character_id=self._character_id_from_jwt_token(jwt_token),
-                character_name=jwt_token["name"],
+                charater_name=jwt_token["name"],
                 owner_hash=jwt_token["owner"],
             )
+        return user
+
+    @classmethod
+    def create_user_from_eve_character(
+        cls, character_id: int, charater_name: str, owner_hash: str
+    ) -> object:
+        """Create new user object with eve profile from an eve character."""
+        username = cls._clean_username(charater_name)
+        first_name, last_name = cls._first_and_last_name(charater_name)
+        user = get_user_model().objects.create(
+            username=cls._generate_username(username),
+            first_name=first_name,
+            last_name=last_name,
+        )
+        UserEveProfile.objects.create(
+            user=user,
+            character_id=character_id,
+            character_name=charater_name,
+            owner_hash=owner_hash,
+        )
         return user
 
     @staticmethod
@@ -53,8 +66,8 @@ class EveSSOBackend(BaseBackend):
         return username_2
 
     @staticmethod
-    def _first_and_last_name(jwt_token):
-        parts = jwt_token["name"].split(" ")
+    def _first_and_last_name(fullname: str) -> tuple:
+        parts = fullname.split(" ")
         last_name = parts.pop()
         first_name = " ".join(parts)
         return first_name, last_name

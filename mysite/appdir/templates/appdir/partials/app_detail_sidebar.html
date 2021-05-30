@@ -40,7 +40,7 @@
     <div class="col-sm-6">
         <h4>Submitted By</h4>
         <p>
-            <img class="rounded" src="{{ user.eve_profile.portrait_url }}" alt="" width="20" height="20">
+            {% user_icon object.created_by %}
             {{ object.created_by.eve_profile }}
         </p>
     </div>

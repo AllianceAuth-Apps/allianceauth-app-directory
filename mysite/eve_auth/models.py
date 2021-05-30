@@ -17,7 +17,11 @@ class UserEveProfile(models.Model):
 
     def portrait_url(self, size=32) -> str:
         """Return the image URL of the character's portrait"""
+        try:
+            size = int(size)
+        except TypeError:
+            size = 32
         return (
             f"https://images.evetech.net/characters/{self.character_id}/portrait"
-            f"?size={int(size)}"
+            f"?size={size}"
         )

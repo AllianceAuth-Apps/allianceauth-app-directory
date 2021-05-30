@@ -1,4 +1,6 @@
 {% load static %}
+{% load appdir %}
+
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
     <div class="container">
         <a class="navbar-brand" href="{% url 'index' %}">
@@ -27,14 +29,24 @@
                 {% endif %}
                 {% if not user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'authorize' %}">Login</a>
+                        <a class="btn btn-outline-success" href="{% url 'authorize' %}">Login</a>
                     </li>
                 {% else %}
-                    <li class="nav-item">
+                    {% comment %} <li class="nav-item">
                         <a class="nav-link" href="{% url 'logout_user' %}" title="{{ user.eve_profile }}">
                             <img class="rounded" src="{{ user.eve_profile.portrait_url }}" alt="" width="20" height="20">
                             Logout
                         </a>
+                    </li> {% endcomment %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {% user_icon user %}
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item disabled" href="#">{{ user.eve_profile.character_name }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout_user' %}">Logout</a></li>
+                        </ul>
                     </li>
                 {% endif %}
 

@@ -11,6 +11,11 @@ class ReviewInline(admin.TabularInline):
 class AppAdmin(admin.ModelAdmin):
     fields = ("name", "pypi_name", "category", "created_by")
     inlines = [ReviewInline]
+    ordering = ("name",)
+    list_display = ("name", "category")
+    list_filter = ("category",)
+    list_select_related = True
+    search_fields = ("name",)
 
 
 @admin.register(Category)
