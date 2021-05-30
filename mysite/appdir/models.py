@@ -130,8 +130,11 @@ class Category(models.Model):
         return self.verbose_name
 
     def save(self, *args, **kwargs) -> None:
-        self.name = re.sub(r"[^\w\d@\.\+-]", "_", self.verbose_name.lower())
+        self.name = self.sanitize_name(self.verbose_name)
         return super().save(*args, **kwargs)
+
+    def sanitize_name(name: str) -> str:
+        return re.sub(r"[^\w\d@\.\+-]", "_", name.lower())
 
 
 class Review(models.Model):
