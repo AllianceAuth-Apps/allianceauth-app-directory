@@ -9,37 +9,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.core.handlers.wsgi import WSGIRequest
-from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
-
-# def sso_login(request, token):
-#     user = authenticate(token=token)
-#     if user:
-#         token.user = user
-#         if (
-#             Token.objects.exclude(pk=token.pk)
-#             .equivalent_to(token)
-#             .require_valid()
-#             .exists()
-#         ):
-#             token.delete()
-#         else:
-#             token.save()
-#         if user.is_active:
-#             login(request, user)
-#             return redirect(
-#                 request.POST.get(
-#                     "next", request.GET.get("next", "authentication:dashboard")
-#                 )
-#             )
-#         elif not user.email:
-#             # Store the new user PK in the session to enable us to identify the registering user in Step 2
-#             request.session["registration_uid"] = user.pk
-#             # Go to Step 2
-#             return redirect("registration_register")
-
-#     messages.error(request, _("Unable to authenticate as the selected character."))
-#     return redirect(settings.LOGIN_URL)
 
 logger = logging.getLogger(__name__)
 
@@ -49,27 +19,43 @@ def callback(request: WSGIRequest):
         "EVE_SSO_STATE" not in request.session
         or request.GET.get("state") != request.session["EVE_SSO_STATE"]
     ):
-        return HttpResponseForbidden("WRONG STATE")
-    headers = {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Host": "login.eveonline.com",
-    }
-    data = {"grant_type": "authorization_code", "code": request.GET.get("code")}
-    r = requests.post(
-        "https://login.eveonline.com/v2/oauth/token",
-        auth=HTTPBasicAuth(settings.ESI_SSO_CLIENT_ID, settings.ESI_SSO_CLIENT_SECRET),
-        headers=headers,
-        data=data,
-    )
-    r.raise_for_status()
-    response = r.json()
-    user = authenticate(access_token=response["access_token"])
-    if not user or not user.is_active:
-        logger.debug("User authentication failed")
-        messages.add_message(request, messages.WARNING, "SSO login failed")
+        logger.warning("Called with incorrect state")
+        messages.add_message(
+            request, messages.ERROR, "Eve SSO login failed. Please try agin."
+        )
     else:
-        login(request, user)
-    return redirect("app-list")
+        headers = {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Host": "login.eveonline.com",
+        }
+        data = {"grant_type": "authorization_code", "code": request.GET.get("code")}
+        r = requests.post(
+            "https://login.eveonline.com/v2/oauth/token",
+            auth=HTTPBasicAuth(
+                settings.ESI_SSO_CLIENT_ID, settings.ESI_SSO_CLIENT_SECRET
+            ),
+            headers=headers,
+            data=data,
+        )
+        r.raise_for_status()
+        response = r.json()
+        user = authenticate(access_token=response["access_token"])
+        if not user:
+            logger.warning("User authentication failed")
+            messages.add_message(
+                request, messages.ERROR, "Eve SSO login failed. Please try agin."
+            )
+        elif not user.is_active:
+            messages.add_message(
+                request, messages.WARNING, "Your have been banned from this website."
+            )
+        else:
+            login(request, user)
+    try:
+        login_url = settings.LOGIN_REDIRECT_URL
+    except KeyError:
+        login_url = "/"
+    return redirect(login_url)
 
 
 def authorize(request):
@@ -87,4 +73,8 @@ def authorize(request):
 
 def logout_user(request):
     logout(request)
-    return redirect("app-list")
+    try:
+        logout_url = settings.LOGOUT_REDIRECT_URL
+    except KeyError:
+        logout_url = "/"
+    return redirect(logout_url)

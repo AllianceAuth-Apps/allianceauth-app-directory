@@ -173,7 +173,9 @@ LOGGING = {
     },
 }
 
-# EVE SSO
+# EVE AUTH
 ESI_SSO_CLIENT_ID = "882b6f0cbd4e44ad93aead900d07219b"
 ESI_SSO_CLIENT_SECRET = "DtCjMrMyoGfqq9TLXCbcJU90aEKEKFCMVWLloYaz"
 ESI_SSO_CALLBACK_URL = "http://localhost:8000/sso/callback"
+LOGIN_REDIRECT_URL = "app-list"
+LOGOUT_REDIRECT_URL = "app-list"

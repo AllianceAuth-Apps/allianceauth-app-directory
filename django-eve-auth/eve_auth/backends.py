@@ -1,8 +1,10 @@
 import logging
 import re
+from typing import Optional
 
 import requests
 from jose import jwt
+from jose.exceptions import JOSEError
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import BaseBackend
@@ -21,6 +23,8 @@ class EveSSOBackend(BaseBackend):
         if not access_token:
             return None
         jwt_token = self._validate_eve_jwt(access_token)
+        if not jwt_token:
+            return None
         User = get_user_model()
         try:
             user = User.objects.get(eve_profile__owner_hash=jwt_token["owner"])
@@ -76,19 +80,25 @@ class EveSSOBackend(BaseBackend):
         return first_name, last_name
 
     @classmethod
-    def _validate_eve_jwt(cls, access_token: str) -> dict:
+    def _validate_eve_jwt(cls, access_token: str) -> Optional[dict]:
         """Validate a JWT token retrieved from the EVE SSO.
 
         Args:
         - access_token: An encoded JWT token originating from the EVE SSO
 
         Returns:
-        - The contents of the validated JWT token if there are no validation errors
+        - The contents of the validated JWT token or none if validation failed
         """
 
         res = requests.get(cls.EVE_SSO_JWK_INFOS_URL)
-        res.raise_for_status()
-        data = res.json()
+        try:
+            res.raise_for_status()
+        except OSError:
+            return None
+        try:
+            data = res.json()
+        except ValueError:
+            return None
         try:
             jwk_sets = data["keys"]
         except KeyError as e:
@@ -102,12 +112,16 @@ class EveSSOBackend(BaseBackend):
             return None
 
         jwk_set = next((item for item in jwk_sets if item["alg"] == "RS256"))
-        return jwt.decode(
-            access_token,
-            jwk_set,
-            algorithms=jwk_set["alg"],
-            issuer="login.eveonline.com",
-        )
+        try:
+            return jwt.decode(
+                access_token,
+                jwk_set,
+                algorithms=jwk_set["alg"],
+                issuer="login.eveonline.com",
+            )
+        except JOSEError:
+            logger.warning("Failed to decode JWT token", exc_info=True)
+            return None
 
     @staticmethod
     def _character_id_from_jwt_token(jwt_token) -> int:
