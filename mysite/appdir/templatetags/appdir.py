@@ -31,7 +31,7 @@ def user_icon(user: User, size=None) -> str:
     try:
         return {"url": user.eve_profile.portrait_url(size)}
     except AttributeError:
-        return ""
+        return {}
 
 
 @register.simple_tag(takes_context=True)

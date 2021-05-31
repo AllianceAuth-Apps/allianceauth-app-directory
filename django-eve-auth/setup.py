@@ -40,5 +40,5 @@ setup(
         "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
     ],
     python_requires="~=3.6",
-    install_requires=["Django>=3", "requests", "python-jose"],
+    install_requires=["Django>=3", "django-esi"],
 )

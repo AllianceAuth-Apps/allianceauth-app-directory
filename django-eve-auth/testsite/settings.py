@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "esi",
     "eve_auth",
 ]
 
@@ -127,3 +128,4 @@ AUTHENTICATION_BACKENDS = [
 ESI_SSO_CLIENT_ID = "ESI_SSO_CLIENT_ID"
 ESI_SSO_CLIENT_SECRET = "ESI_SSO_CLIENT_SECRET"
 ESI_SSO_CALLBACK_URL = "http://localhost:8000/sso/callback"
+LOGIN_TOKEN_SCOPES = "publicData"
