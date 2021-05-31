@@ -3,7 +3,7 @@ import string
 
 from django.contrib.auth.models import User
 
-from .backends import EveSSOBackend
+from ..backends import EveSSOBackend
 
 
 def create_fake_user(character_id: int, character_name: str) -> "User":

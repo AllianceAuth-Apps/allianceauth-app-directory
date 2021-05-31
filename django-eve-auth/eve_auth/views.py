@@ -8,7 +8,8 @@ from requests.auth import HTTPBasicAuth
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.http import HttpResponse
+from django.core.handlers.wsgi import WSGIRequest
+from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 
 # def sso_login(request, token):
@@ -43,10 +44,12 @@ from django.shortcuts import redirect
 logger = logging.getLogger(__name__)
 
 
-def callback(request):
-    if request.GET.get("state") != request.session["EVE_SSO_STATE"]:
-        return HttpResponse("WRONG STATE")
-
+def callback(request: WSGIRequest):
+    if (
+        "EVE_SSO_STATE" not in request.session
+        or request.GET.get("state") != request.session["EVE_SSO_STATE"]
+    ):
+        return HttpResponseForbidden("WRONG STATE")
     headers = {
         "Content-Type": "application/x-www-form-urlencoded",
         "Host": "login.eveonline.com",
@@ -67,15 +70,6 @@ def callback(request):
     else:
         login(request, user)
     return redirect("app-list")
-
-
-def character_id_from_jwt(jwt_data) -> int:
-    """Extract character ID from a JWT token and return it."""
-    parts = jwt_data["sub"].split(":")
-    if parts[0] == "CHARACTER" and parts[1] == "EVE":
-        return int(parts[2])
-    else:
-        raise ValueError("Could not extract character ID from JWT token")
 
 
 def authorize(request):

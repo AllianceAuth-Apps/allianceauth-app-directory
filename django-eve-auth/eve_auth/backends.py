@@ -13,6 +13,9 @@ logger = logging.getLogger(__name__)
 
 
 class EveSSOBackend(BaseBackend):
+
+    EVE_SSO_JWK_INFOS_URL = "https://login.eveonline.com/oauth/jwks"
+
     def authenticate(self, request, access_token=None) -> object:
         """Authenticate user with Eve SSO access token."""
         if not access_token:
@@ -72,8 +75,8 @@ class EveSSOBackend(BaseBackend):
         first_name = " ".join(parts)
         return first_name, last_name
 
-    @staticmethod
-    def _validate_eve_jwt(access_token: str) -> dict:
+    @classmethod
+    def _validate_eve_jwt(cls, access_token: str) -> dict:
         """Validate a JWT token retrieved from the EVE SSO.
 
         Args:
@@ -83,7 +86,7 @@ class EveSSOBackend(BaseBackend):
         - The contents of the validated JWT token if there are no validation errors
         """
 
-        res = requests.get("https://login.eveonline.com/oauth/jwks")
+        res = requests.get(cls.EVE_SSO_JWK_INFOS_URL)
         res.raise_for_status()
         data = res.json()
         try:
