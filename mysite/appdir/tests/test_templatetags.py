@@ -1,4 +1,4 @@
-from eve_auth.utils import create_fake_user
+from eve_auth.tests.utils import create_fake_user
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase

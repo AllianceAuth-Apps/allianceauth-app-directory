@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "django_starfield",
     "eve_auth",
     "appdir",
+    "esi",
 ]
 
 MIDDLEWARE = [
@@ -173,9 +174,10 @@ LOGGING = {
     },
 }
 
-# EVE AUTH
+# ESI / EVE AUTH
 ESI_SSO_CLIENT_ID = "882b6f0cbd4e44ad93aead900d07219b"
 ESI_SSO_CLIENT_SECRET = "DtCjMrMyoGfqq9TLXCbcJU90aEKEKFCMVWLloYaz"
 ESI_SSO_CALLBACK_URL = "http://localhost:8000/sso/callback"
-LOGIN_REDIRECT_URL = "app-list"
-LOGOUT_REDIRECT_URL = "app-list"
+LOGIN_TOKEN_SCOPES = "publicData"
+LOGIN_URL = "/appdir"
+LOGIN_SUCCESS_URL = "/appdir"
