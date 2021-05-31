@@ -180,3 +180,29 @@ class TestCallback(TestCase):
         self.assertEqual(response.url, LOGIN_REDIRECT_URL)
         user = auth.get_user(self.client)
         self.assertFalse(user.is_authenticated)
+
+
+@override_settings(ESI_SSO_CALLBACK_URL="my-redirect-uri", ESI_SSO_CLIENT_ID=12345)
+class TestAuthorize(TestCase):
+    def test_should_return_valid_eve_sso_url(self):
+        # when
+        response = self.client.get(reverse("authorize"))
+        # then
+        expected_url = (
+            "https://login.eveonline.com/v2/oauth/authorize/"
+            "?response_type=code&redirect_uri=my-redirect-uri&client_id=12345&state="
+        )
+        self.assertEqual(response.url[: len(expected_url)], expected_url)
+
+
+@override_settings(ESI_SSO_CALLBACK_URL="my-redirect-uri", ESI_SSO_CLIENT_ID=12345)
+class TestLogoutUser(TestCase):
+    def test_should_return_valid_eve_sso_url(self):
+        # when
+        response = self.client.get(reverse("authorize"))
+        # then
+        expected_url = (
+            "https://login.eveonline.com/v2/oauth/authorize/"
+            "?response_type=code&redirect_uri=my-redirect-uri&client_id=12345&state="
+        )
+        self.assertEqual(response.url[: len(expected_url)], expected_url)

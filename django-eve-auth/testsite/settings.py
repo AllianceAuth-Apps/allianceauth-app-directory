@@ -8,8 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-with (Path(__file__).parent / "secret_key.txt").open("r") as f:
-    SECRET_KEY = f.read().strip()
+SECRET_KEY = "RIq7u4z0js8xPMbkitnVpG6WwZ93C1fFZkA6DS1hVFO5scr9WiuIhZOKF7nJT5y1e6kq"
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -40,7 +39,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "mysite.urls"
+ROOT_URLCONF = "testsite.urls"
 
 TEMPLATES = [
     {
@@ -59,7 +58,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "mysite.wsgi.application"
+WSGI_APPLICATION = "testsite.wsgi.application"
 
 
 # Database

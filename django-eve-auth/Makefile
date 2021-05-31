@@ -1,5 +1,5 @@
-appname = aa-eveuniverse
-package = eveuniverse
+appname = django-eve-auth
+package = eve_auth
 
 help:
 	@echo "Makefile for $(appname)"
@@ -29,7 +29,7 @@ compilemessages:
 	django-admin compilemessages -l zh_Hans
 
 coverage:
-	coverage run ../myauth/manage.py test $(package).tests --keepdb --failfast --debug-mode && coverage html && coverage report
+	coverage run ../mysite/manage.py test $(package).tests --keepdb --failfast --debug-mode && coverage html && coverage report
 
 test:
 	# runs a full test incl. re-creating of the test DB

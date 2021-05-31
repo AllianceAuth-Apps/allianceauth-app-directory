@@ -1,6 +1,6 @@
 [run]
 branch = True
-source = eveuniverse
+source = eve_auth
 
 [report]
 exclude_lines =

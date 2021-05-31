@@ -9,12 +9,36 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.core.handlers.wsgi import WSGIRequest
+from django.http import HttpResponse
 from django.shortcuts import redirect
 
 logger = logging.getLogger(__name__)
 
 
+def authorize(request):
+    """Request EVE SSO authorization for logging in a user."""
+    url = "https://login.eveonline.com/v2/oauth/authorize/"
+    my_state = secrets.token_urlsafe(16)
+    request.session["EVE_SSO_STATE"] = my_state
+    try:
+        query = {
+            "response_type": "code",
+            "redirect_uri": str(settings.ESI_SSO_CALLBACK_URL),
+            "client_id": str(settings.ESI_SSO_CLIENT_ID),
+            "state": my_state,
+        }
+        return redirect(f"{url}?{urllib.parse.urlencode(query)}")
+    except KeyError:
+        msg = "Settings not properly configured for django-eve-auth!"
+        logger.error(msg)
+        return HttpResponse(f"ERROR: {msg}")
+
+
 def callback(request: WSGIRequest):
+    """Process callback from EVE SSO and login user.
+
+    Will automatically create new user if required.
+    """
     if (
         "EVE_SSO_STATE" not in request.session
         or request.GET.get("state") != request.session["EVE_SSO_STATE"]
@@ -54,27 +78,17 @@ def callback(request: WSGIRequest):
     try:
         login_url = settings.LOGIN_REDIRECT_URL
     except KeyError:
+        logger.warning("Settings not properly configured for django-eve-auth.")
         login_url = "/"
     return redirect(login_url)
 
 
-def authorize(request):
-    url = "https://login.eveonline.com/v2/oauth/authorize/"
-    my_state = secrets.token_urlsafe(16)
-    request.session["EVE_SSO_STATE"] = my_state
-    query = {
-        "response_type": "code",
-        "redirect_uri": settings.ESI_SSO_CALLBACK_URL,
-        "client_id": settings.ESI_SSO_CLIENT_ID,
-        "state": my_state,
-    }
-    return redirect(f"{url}?{urllib.parse.urlencode(query)}")
-
-
 def logout_user(request):
+    """Logout current user."""
     logout(request)
     try:
         logout_url = settings.LOGOUT_REDIRECT_URL
     except KeyError:
+        logger.warning("Settings not properly configured for django-eve-auth.")
         logout_url = "/"
     return redirect(logout_url)
