@@ -31,7 +31,7 @@ def fake_token(owner_hash):
     LOGIN_URL="/login-failed",
     LOGIN_SUCCESS_URL="/login-success",
 )
-class TestSsoLogin(TestCase):
+class TestLogin(TestCase):
     def setUp(self) -> None:
         self.factory = RequestFactory()
 
@@ -121,3 +121,24 @@ class TestSsoLogin(TestCase):
         self.assertEqual(response.url, "/login-failed")
         self.assertNotIn("_auth_user_id", request.session)
         self.assertTrue(messages.error.called)
+
+
+@override_settings(LOGIN_URL="/logged-out")
+class TestLogout(TestCase):
+    def setUp(self) -> None:
+        self.factory = RequestFactory()
+
+    def test_should_logout_user(self):
+        # given
+        user = create_fake_user(1001, "Bruce Wayne", OWNER_HASH)
+        request = self.factory.get(reverse("eve_auth:login"))
+        request.user = user
+        middleware = SessionMiddleware()
+        middleware.process_request(request)
+        request.session.save()
+        # when
+        response = views.logout(request)
+        # then
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/logged-out")
+        self.assertFalse(request.user.is_authenticated)
