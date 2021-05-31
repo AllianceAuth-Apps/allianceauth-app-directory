@@ -1,8 +1,7 @@
 import logging
 
 from django.conf import settings
-from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib import auth, messages
 from django.shortcuts import redirect
 from django.utils.translation import gettext_lazy as _
 from esi.decorators import token_required
@@ -12,8 +11,9 @@ logger = logging.getLogger("__name__")
 
 
 @token_required(new=True, scopes=settings.LOGIN_TOKEN_SCOPES)
-def sso_login(request, token):
-    user = authenticate(token=token)
+def login(request, token):
+    """Login user with authorization from EVE SSO."""
+    user = auth.authenticate(token=token)
     if user:
         token.user = user
         if (
@@ -26,7 +26,7 @@ def sso_login(request, token):
         else:
             token.save()
         if user.is_active:
-            login(request, user)
+            auth.login(request, user)
             try:
                 login_url = settings.LOGIN_SUCCESS_URL
             except KeyError:
@@ -40,9 +40,9 @@ def sso_login(request, token):
     return redirect(settings.LOGIN_URL)
 
 
-def logout_user(request):
+def logout(request):
     """Logout current user."""
-    logout(request)
+    auth.logout(request)
     try:
         logout_url = settings.LOGIN_URL
     except KeyError:

@@ -2,7 +2,9 @@ from django.urls import path
 
 from . import views
 
+app_name = "eve_auth"
+
 urlpatterns = [
-    path("sso_login", views.sso_login, name="sso_login"),
-    path("logout_user", views.logout_user, name="logout_user"),
+    path("login", views.login, name="login"),
+    path("logout", views.logout, name="logout"),
 ]

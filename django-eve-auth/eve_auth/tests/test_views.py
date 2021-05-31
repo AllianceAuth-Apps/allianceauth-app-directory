@@ -35,19 +35,19 @@ class TestSsoLogin(TestCase):
     def setUp(self) -> None:
         self.factory = RequestFactory()
 
-    def sso_login(self, token):
-        request = self.factory.get(reverse("sso_login"))
+    def login(self, token):
+        request = self.factory.get(reverse("eve_auth:login"))
         middleware = SessionMiddleware()
         middleware.process_request(request)
         request.session.save()
-        orig_view = views.sso_login.__wrapped__
+        orig_view = views.login.__wrapped__
         return request, orig_view(request, token)
 
     def test_should_create_and_login_new_user(self):
         # given
         token = fake_token(OWNER_HASH)
         # when
-        request, response = self.sso_login(token)
+        request, response = self.login(token)
         # then
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/login-success")
@@ -64,7 +64,7 @@ class TestSsoLogin(TestCase):
         token = fake_token(OWNER_HASH)
         my_user = create_fake_user(1001, "Bruce Wayne", OWNER_HASH)
         # when
-        request, response = self.sso_login(token)
+        request, response = self.login(token)
         # then
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/login-success")
@@ -77,7 +77,7 @@ class TestSsoLogin(TestCase):
         token = fake_token("new-owner-hash")
         my_user = create_fake_user(1001, "Bruce Wayne", OWNER_HASH)
         # when
-        request, response = self.sso_login(token)
+        request, response = self.login(token)
         # then
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/login-success")
@@ -98,7 +98,7 @@ class TestSsoLogin(TestCase):
         my_user.is_active = False
         my_user.save()
         # when
-        request, response = self.sso_login(token)
+        request, response = self.login(token)
         # then
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/login-failed")
@@ -106,7 +106,7 @@ class TestSsoLogin(TestCase):
         self.assertTrue(messages.warning.called)
 
     @patch(MODULE_VIEWS + ".messages")
-    @patch(MODULE_VIEWS + ".authenticate")
+    @patch(MODULE_VIEWS + ".auth.authenticate")
     def test_should_not_login_when_authentication_failed(self, authenticate, messages):
         # given
         authenticate.return_value = None
@@ -115,7 +115,7 @@ class TestSsoLogin(TestCase):
         my_user.is_active = False
         my_user.save()
         # when
-        request, response = self.sso_login(token)
+        request, response = self.login(token)
         # then
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/login-failed")
