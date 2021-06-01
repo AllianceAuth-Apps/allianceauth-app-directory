@@ -1,5 +1,4 @@
 from django import template
-from django.contrib.auth.models import User
 
 register = template.Library()
 
@@ -23,15 +22,6 @@ def rating_stars(score) -> str:
             5 - int(score_rounded) - (1 if has_half_star else 0)
         ),
     }
-
-
-@register.inclusion_tag("appdir/templatetags/user_icon.html")
-def user_icon(user: User, size=None) -> str:
-    """Render an icon for the given user with his/her Eve portrait."""
-    try:
-        return {"url": user.eve_profile.portrait_url(size)}
-    except AttributeError:
-        return {}
 
 
 @register.simple_tag(takes_context=True)

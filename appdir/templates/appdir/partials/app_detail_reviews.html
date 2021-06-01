@@ -1,5 +1,6 @@
 {% load humanize %}
 {% load appdir %}
+{% load eve_auth %}
 
 {% if object.reviews.all %}
     {% for review in object.reviews.all %}
