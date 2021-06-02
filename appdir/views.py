@@ -2,6 +2,7 @@ import logging
 
 # from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Avg
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
@@ -25,21 +26,24 @@ def common_context(request):
 class AppListView(ListView):
     def get_queryset(self):
         search = self.request.GET.get("search")
+        category = self.kwargs.get("category")
         if search:
-            return (
+            apps_qs = (
                 App.objects.filter(summary__icontains=search)
                 | App.objects.filter(name__icontains=search)
                 | App.objects.filter(description__icontains=search)
                 | App.objects.filter(author__icontains=search)
             )
-        category = self.kwargs.get("category")
-        if category:
+        elif category:
             if category == "all":
-                return App.objects.all()
-            if self.request.user.is_authenticated and category == "my_apps":
-                return App.objects.filter(created_by=self.request.user)
-            return App.objects.filter(category__name=category)
-        return App.objects.none()
+                apps_qs = App.objects.all()
+            elif self.request.user.is_authenticated and category == "my_apps":
+                apps_qs = App.objects.filter(created_by=self.request.user)
+            else:
+                apps_qs = App.objects.filter(category__name=category)
+        else:
+            apps_qs = App.objects.none()
+        return apps_qs.annotate(rating_avg=Avg("reviews__rating"))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
