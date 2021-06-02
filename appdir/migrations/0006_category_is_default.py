@@ -6,13 +6,16 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0005_auto_20210528_2325'),
+        ("appdir", "0005_auto_20210528_2325"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='category',
-            name='is_default',
-            field=models.BooleanField(default=False, help_text='The default category will be preselected when adding apps'),
+            model_name="category",
+            name="is_default",
+            field=models.BooleanField(
+                default=False,
+                help_text="The default category will be preselected when adding apps",
+            ),
         ),
     ]

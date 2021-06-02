@@ -6,44 +6,52 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0002_alter_app_updated_on'),
+        ("appdir", "0002_alter_app_updated_on"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='app',
-            name='author',
-            field=models.CharField(default='', max_length=255),
+            model_name="app",
+            name="author",
+            field=models.CharField(default="", max_length=255),
         ),
         migrations.AddField(
-            model_name='app',
-            name='description',
-            field=models.TextField(default=''),
+            model_name="app",
+            name="description",
+            field=models.TextField(default=""),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='app',
-            name='description_content_type',
-            field=models.CharField(choices=[('UN', 'unknown'), ('MD', 'text/markdown'), ('PL', 'text/plain')], default='UN', max_length=2),
+            model_name="app",
+            name="description_content_type",
+            field=models.CharField(
+                choices=[
+                    ("UN", "unknown"),
+                    ("MD", "text/markdown"),
+                    ("PL", "text/plain"),
+                ],
+                default="UN",
+                max_length=2,
+            ),
         ),
         migrations.AddField(
-            model_name='app',
-            name='homepage_url',
-            field=models.URLField(default='', max_length=1024),
+            model_name="app",
+            name="homepage_url",
+            field=models.URLField(default="", max_length=1024),
         ),
         migrations.AddField(
-            model_name='app',
-            name='last_published',
+            model_name="app",
+            name="last_published",
             field=models.DateTimeField(default=None, null=True),
         ),
         migrations.AddField(
-            model_name='app',
-            name='license',
-            field=models.CharField(default='', max_length=255),
+            model_name="app",
+            name="license",
+            field=models.CharField(default="", max_length=255),
         ),
         migrations.AddField(
-            model_name='app',
-            name='version',
+            model_name="app",
+            name="version",
             field=models.CharField(default=None, max_length=255, null=True),
         ),
     ]

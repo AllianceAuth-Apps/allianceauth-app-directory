@@ -6,14 +6,14 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0008_remove_app_keywords'),
+        ("appdir", "0008_remove_app_keywords"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='review',
-            name='summary',
-            field=models.CharField(default='', max_length=255),
+            model_name="review",
+            name="summary",
+            field=models.CharField(default="", max_length=255),
             preserve_default=False,
         ),
     ]

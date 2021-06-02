@@ -6,13 +6,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0001_initial'),
+        ("appdir", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='app',
-            name='updated_on',
+            model_name="app",
+            name="updated_on",
             field=models.DateTimeField(auto_now=True),
         ),
     ]

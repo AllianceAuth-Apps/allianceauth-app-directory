@@ -6,13 +6,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0006_category_is_default'),
+        ("appdir", "0006_category_is_default"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='app',
-            name='keywords',
+            model_name="app",
+            name="keywords",
             field=models.JSONField(default=list),
         ),
     ]

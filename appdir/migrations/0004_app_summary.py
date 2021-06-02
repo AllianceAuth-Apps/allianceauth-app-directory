@@ -6,14 +6,14 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0003_auto_20210528_2244'),
+        ("appdir", "0003_auto_20210528_2244"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='app',
-            name='summary',
-            field=models.TextField(default=''),
+            model_name="app",
+            name="summary",
+            field=models.TextField(default=""),
             preserve_default=False,
         ),
     ]

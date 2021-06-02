@@ -6,19 +6,19 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0009_review_summary'),
+        ("appdir", "0009_review_summary"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='category',
-            name='verbose_name',
-            field=models.CharField(default='', max_length=255),
+            model_name="category",
+            name="verbose_name",
+            field=models.CharField(default="", max_length=255),
             preserve_default=False,
         ),
         migrations.AlterField(
-            model_name='category',
-            name='name',
+            model_name="category",
+            name="name",
             field=models.CharField(max_length=255, unique=True),
         ),
     ]

@@ -6,18 +6,24 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0004_app_summary'),
+        ("appdir", "0004_app_summary"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='app',
-            name='name',
-            field=models.CharField(help_text='Verbose name of this app', max_length=255, unique=True),
+            model_name="app",
+            name="name",
+            field=models.CharField(
+                help_text="Verbose name of this app", max_length=255, unique=True
+            ),
         ),
         migrations.AlterField(
-            model_name='app',
-            name='pypi_name',
-            field=models.CharField(help_text='Name of the related distribution package on PyPI', max_length=255, unique=True),
+            model_name="app",
+            name="pypi_name",
+            field=models.CharField(
+                help_text="Name of the related distribution package on PyPI",
+                max_length=255,
+                unique=True,
+            ),
         ),
     ]

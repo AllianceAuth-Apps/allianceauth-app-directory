@@ -6,12 +6,12 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('appdir', '0007_app_keywords'),
+        ("appdir", "0007_app_keywords"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='app',
-            name='keywords',
+            model_name="app",
+            name="keywords",
         ),
     ]
