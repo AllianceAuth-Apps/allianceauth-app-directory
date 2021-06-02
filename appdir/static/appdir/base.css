@@ -6,7 +6,6 @@ main>.container {
     letter-spacing: -2px;
 }
 
-/* .active {
-    color: var(--bs-dark);
-    background-color: var(--bs-light);
-} */
+.eve-auth-user-icon {
+    border-radius: 50%;
+}
