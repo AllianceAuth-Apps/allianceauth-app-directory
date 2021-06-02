@@ -1,5 +1,5 @@
 appname = allianceauth-app-directory
-package = moonmining
+package = appdir
 
 help:
 	@echo "Makefile for $(appname)"
@@ -33,7 +33,7 @@ coverage:
 
 test:
 	# runs a full test incl. re-creating of the test DB
-	python ../myauth/manage.py test $(package) --failfast --debug-mode -v 2
+	python manage.py test $(package) --failfast --debug-mode -v 2
 
 pylint:
 	pylint --load-plugins pylint_django $(package)
@@ -50,7 +50,7 @@ flake8:
 	flake8 $(package) --count
 
 graph_models:
-	python ../myauth/manage.py graph_models $(package) --arrow-shape normal -o $(appname)_models.png
+	python manage.py graph_models appdir eve_auth esi -g -X CallbackRedirect,Scope --arrow-shape normal -o $(appname)_models.png
 
 create_testdata:
-	python ../myauth/manage.py test $(package).tests.testdata.create_eveuniverse --keepdb -v 2
+	python manage.py test $(package).tests.testdata.create_eveuniverse --keepdb -v 2

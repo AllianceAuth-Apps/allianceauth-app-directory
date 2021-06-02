@@ -7,5 +7,4 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("sso/", include("esi.urls", namespace="esi")),
     path("eve_auth/", include("eve_auth.urls")),
-    path("playground/", include("playground.urls")),
 ]

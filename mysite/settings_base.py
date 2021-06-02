@@ -29,7 +29,6 @@ INSTALLED_APPS = [
     "eve_auth",
     "appdir",
     "esi",
-    "playground",
 ]
 
 MIDDLEWARE = [
@@ -163,3 +162,6 @@ LOGGING = {
 EVE_AUTH_LOGIN_SCOPES = []
 EVE_AUTH_LOGIN_URL = "/appdir"
 EVE_AUTH_LOGIN_SUCCESS_URL = "/appdir"
+
+# ESI
+ESI_USER_CONTACT_EMAIL = "erik.kalkoken@gmail.com"
