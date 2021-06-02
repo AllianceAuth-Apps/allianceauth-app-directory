@@ -4,12 +4,11 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import Avg
 from django.urls import reverse
-from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
 from .helpers import pypi
+from .managers import AppManager
 
 
 class App(models.Model):
@@ -59,6 +58,8 @@ class App(models.Model):
     summary = models.TextField()
     version = models.CharField(max_length=255, default=None, null=True)
 
+    objects = AppManager()
+
     def __str__(self) -> str:
         return self.name
 
@@ -91,11 +92,6 @@ class App(models.Model):
             return f"https://pypi.org/project/{self.pypi_name}/"
         else:
             return "https://pypi.org/"
-
-    @cached_property
-    def rating_score(self):
-        result = self.reviews.aggregate(score=Avg("rating"))
-        return result["score"]
 
     def update_from_pypi(self, save_model=True) -> bool:
         info = pypi.project_info(self.pypi_name)

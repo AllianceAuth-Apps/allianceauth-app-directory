@@ -2,23 +2,22 @@
 {% load appdir %}
 {% load eve_auth %}
 
-{% if object.reviews.all %}
-    {% for review in object.reviews.all %}
-        {% user_icon review.author %}
+
+{% for review in reviews %}
+    {% user_icon review.author %}
+    &nbsp;
+    {{ review.author.eve_profile }}, {{ review.created_on|naturaltime }}</p>
+    <p>
+        {% rating_stars review.rating %}
         &nbsp;
-        {{ review.author.eve_profile }}, {{ review.created_on|naturaltime }}</p>
-        <p>
-            {% rating_stars object.rating_score %}
-            &nbsp;
-            <strong>{{ review.summary }}</strong>
-        </p>
-        <p>{{ review.details }}</p>
-        {% if user.is_authenticated and user == review.author %}
-            <a class="btn btn-outline-danger" href="{% url 'review-delete' review.pk %}" role="button">Delete</a>
-            <br>
-        {% endif%}
+        <strong>{{ review.summary }}</strong>
+    </p>
+    <p>{{ review.details }}</p>
+    {% if user.is_authenticated and user == review.author %}
+        <a class="btn btn-outline-danger" href="{% url 'review-delete' review.pk %}" role="button">Delete</a>
         <br>
-    {% endfor %}
-{% else %}
+    {% endif%}
+    <br>
+{% empty %}
     <p class="text-muted">No reviews yet...</p>
-{% endif %}
+{% endfor %}

@@ -27,12 +27,12 @@
 {% endif %}
 </p>
 <h4>Last published</h4><p>{{ object.last_published|naturaltime|default:"?" }}</p>
-{% if object.rating_score %}
+{% if object.rating_avg %}
     <h4>Rating</h4>
     <p>
-        {% rating_stars object.rating_score %}
+        {% rating_stars object.rating_avg %}
         &nbsp;
-        {{ object.rating_score|floatformat:1 }}
+        {{ object.rating_avg|floatformat:1 }}
     </p>
 {% endif %}
 <h4>Category</h4><p>{{ object.category }}</p>

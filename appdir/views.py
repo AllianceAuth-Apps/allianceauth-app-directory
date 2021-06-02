@@ -2,7 +2,6 @@ import logging
 
 # from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Avg
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
@@ -43,7 +42,7 @@ class AppListView(ListView):
                 apps_qs = App.objects.filter(category__name=category)
         else:
             apps_qs = App.objects.none()
-        return apps_qs.annotate(rating_avg=Avg("reviews__rating"))
+        return apps_qs.annotate_rating_avg()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -69,11 +68,23 @@ class AppDetailView(DetailView):
 
     model = App
 
+    def get_queryset(self):
+        qs = (
+            super()
+            .get_queryset()
+            .select_related("created_by", "created_by__eve_profile", "category")
+            .annotate_rating_avg()
+        )
+        return qs
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["reviews"] = self.object.reviews.select_related(
+            "author", "author__eve_profile"
+        )
         context["user_has_review"] = (
             self.request.user.is_authenticated
-            and self.get_object().reviews.filter(author=self.request.user).exists()
+            and self.object.reviews.filter(author=self.request.user).exists()
         )
         return context
 
