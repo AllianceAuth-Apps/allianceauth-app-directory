@@ -40,7 +40,7 @@
     <div class="col-sm-6"><h4>Author</h4><p>{{ object.author|default:"?" }}</p></div>
     <div class="col-sm-6">
         <h4>Maintainer</h4>
-        <p>{% user_icon object.created_by %} {{ object.created_by.eve_profile }}</p>
+        <p>{% user_icon object.created_by %} {{ object.created_by.eve_character }}</p>
     </div>
 </div>
 {% if user.is_authenticated %}

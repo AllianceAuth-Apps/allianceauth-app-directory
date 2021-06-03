@@ -133,7 +133,7 @@ class TestUserIcon(TestCase):
         # then
         self.assertEqual(result, "")
 
-    def test_should_return_empty_string_when_user_has_not_eve_profile(self):
+    def test_should_return_empty_string_when_user_has_not_eve_character(self):
         user = get_user_model().objects.create(username="Dummy user")
         # when
         result = appdir.user_icon(user)

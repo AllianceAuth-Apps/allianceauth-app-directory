@@ -6,7 +6,7 @@
 {% for review in reviews %}
     {% user_icon review.author %}
     &nbsp;
-    {{ review.author.eve_profile }}, {{ review.created_on|naturaltime }}</p>
+    {{ review.author.eve_character }}, {{ review.created_on|naturaltime }}</p>
     <p>
         {% rating_stars review.rating %}
         &nbsp;

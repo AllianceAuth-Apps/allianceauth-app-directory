@@ -72,7 +72,7 @@ class AppDetailView(DetailView):
         qs = (
             super()
             .get_queryset()
-            .select_related("created_by", "created_by__eve_profile", "category")
+            .select_related("created_by", "created_by__eve_character", "category")
             .annotate_rating_avg()
         )
         return qs
@@ -80,7 +80,7 @@ class AppDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["reviews"] = self.object.reviews.select_related(
-            "author", "author__eve_profile"
+            "author", "author__eve_character"
         )
         context["user_has_review"] = (
             self.request.user.is_authenticated

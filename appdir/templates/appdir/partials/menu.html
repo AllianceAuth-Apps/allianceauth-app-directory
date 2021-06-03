@@ -39,8 +39,8 @@
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item disabled" href="#">
-                                {% if user.eve_profile %}
-                                    {{ user.eve_profile.character_name }}
+                                {% if user.eve_character %}
+                                    {{ user.eve_character.character_name }}
                                 {% else %}
                                     {{ user }}
                                 {% endif %}
