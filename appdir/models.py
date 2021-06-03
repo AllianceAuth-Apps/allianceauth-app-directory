@@ -113,7 +113,7 @@ class App(models.Model):
 
 class Category(models.Model):
     name = models.CharField(max_length=255, unique=True)
-    verbose_name = models.CharField(max_length=255)
+    verbose_name = models.CharField(max_length=255, db_index=True)
     created_on = models.DateTimeField(auto_now_add=True, blank=True)
     is_default = models.BooleanField(
         default=False,

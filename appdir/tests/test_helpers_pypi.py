@@ -30,4 +30,4 @@ class TestPyPi(TestCase):
         # then
         self.assertEqual(result["name"], "aa-structures")
         self.assertEqual(result["last_published"], dt.datetime(2021, 5, 22, 16, 31, 12))
-        self.assertEqual(result["description_html"][:19], "<h1>Structures</h1>")
+        self.assertEqual(result["description"][:12], "# Structures")
