@@ -1,0 +1,28 @@
+from io import StringIO
+from unittest.mock import patch
+
+from django.core.management import call_command
+from django.test import TestCase
+from eve_auth.tests.utils import create_fake_user
+
+from ..models import App, Category
+
+
+@patch("catalog.management.commands.run_batch.App.update_from_pypi")
+class TestRunBatch(TestCase):
+    def test_should_run_update_of_all_apps(self, App_update_from_pypi):
+        # given
+        App_update_from_pypi.return_value = None
+        category = Category.objects.create(verbose_name="Test")
+        user = create_fake_user(1001, "Bruce Wayne")
+        App.objects.create(
+            name="Dummy 1", pypi_name="dummy_1", category=category, created_by=user
+        )
+        App.objects.create(
+            name="Dummy 2", pypi_name="dummy_2", category=category, created_by=user
+        )
+        # when
+        out = StringIO()
+        call_command("run_batch", stdout=out)
+        # then
+        self.assertEqual(App_update_from_pypi.call_count, 2)

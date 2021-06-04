@@ -19,6 +19,7 @@ def index(request):
 
 
 def common_context(request):
+    """Set context shared by all views."""
     return {"categories": Category.objects.filter(apps__isnull=False).distinct()}
 
 
