@@ -2,14 +2,31 @@ import datetime as dt
 import logging
 from typing import Optional
 
+import bleach
 import markdown
 import requests
 
 from django.utils.dateparse import parse_datetime
-from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 
 logger = logging.getLogger(__name__)
+
+BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "img",
+    "p",
+    "pre",
+    "table",
+    "tbody",
+    "thead",
+    "td",
+    "th",
+    "tr",
+]
 
 
 def project_info(name: str) -> dict:
@@ -46,6 +63,7 @@ def _calc_last_published(data: dict) -> Optional[dt.datetime]:
 def markdown_to_html(markdown_text: str) -> str:
     """Convert markdown into HTML and return it."""
     html = markdown.markdown(markdown_text, extensions=["tables", "fenced_code"])
+    html = bleach.clean(html, tags=BLEACH_ALLOWED_TAGS)
     html = html.replace("<img ", '<img class="img-fluid" ')
     html = html.replace("<table>", '<table class="table">')
     html = html.replace("<a href=", '<a target="_blank" href=')
@@ -53,4 +71,5 @@ def markdown_to_html(markdown_text: str) -> str:
 
 
 def unknown_to_html(text: str) -> str:
-    return strip_tags(text)
+    html = bleach.clean(text, tags=BLEACH_ALLOWED_TAGS)
+    return html

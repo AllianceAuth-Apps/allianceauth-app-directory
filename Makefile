@@ -1,4 +1,4 @@
-appname = allianceauth-app-directory
+appname = appdir
 package = catalog
 
 help:
@@ -29,7 +29,7 @@ compilemessages:
 	django-admin compilemessages -l zh_Hans
 
 coverage:
-	coverage run manage.py test catalog.tests eve_auth.tests --keepdb --failfast --debug-mode && coverage html && coverage report
+	coverage run manage.py test catalog.tests --keepdb --failfast --debug-mode && coverage html && coverage report
 
 test:
 	# runs a full test incl. re-creating of the test DB

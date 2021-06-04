@@ -18,8 +18,8 @@
 <br>
 <h2>Add new apps</h2>
 <p>App developers please add your apps!</p>
-{% if user.is_authenticated %}
+{% if user.is_authenticated and user.eve_character %}
     <a class="btn btn-outline-success" href="{% url 'app-create' %}">Add new app</a>
 {% else %}
-    <p class="text-muted">Please login to add a new app.</p>
+    <p class="text-muted">Please login with your Eve character to add a new app.</p>
 {% endif %}

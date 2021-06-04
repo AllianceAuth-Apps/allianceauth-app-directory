@@ -1,0 +1,136 @@
+from unittest.mock import patch
+
+from django.core.exceptions import ValidationError
+from django.test import TestCase
+from django.utils.timezone import now
+from eve_auth.tests.utils import create_fake_user
+
+from ..models import App, Category
+from .fixtures.load_pypi import _pypi_data
+
+MODULE_PATH = "catalog.models"
+
+
+class TestAppContentType(TestCase):
+    def test_should_create_from_pypi_markdown(self):
+        # when
+        result = App.ContentType.from_pypi_type("text/markdown")
+        # then
+        self.assertEqual(result, App.ContentType.MARKDOWN)
+
+    def test_should_create_from_pypi_text(self):
+        # when
+        result = App.ContentType.from_pypi_type("text/plain")
+        # then
+        self.assertEqual(result, App.ContentType.PLAIN)
+
+    def test_should_create_from_pypi_other(self):
+        # when
+        result = App.ContentType.from_pypi_type("unknown-type")
+        # then
+        self.assertEqual(result, App.ContentType.UNKNOWN)
+
+
+class TestApp(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category = Category.objects.create(verbose_name="Test")
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+
+    def test_should_return_name(self):
+        # given
+        app = App.objects.create(
+            name="Dummy",
+            pypi_name="dummy",
+            category=self.category,
+            created_by=self.user,
+        )
+        # when
+        result = str(app)
+        # then
+        self.assertEqual(result, "Dummy")
+
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_raise_error_when_pypi_name_not_found(self, pypi_project_info):
+        # given
+        pypi_project_info.return_value = False
+        app = App.objects.create(
+            name="Dummy",
+            pypi_name="dummy",
+            category=self.category,
+            created_by=self.user,
+        )
+        # when
+        with self.assertRaises(ValidationError):
+            app.clean()
+
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_update_from_pypi_project(self, pypi_project_info):
+        # given
+        _pypi_data["info"]["last_published"] = now()
+        pypi_project_info.return_value = _pypi_data["info"]
+        app = App.objects.create(
+            name="Dummy",
+            pypi_name="dummy",
+            category=self.category,
+            created_by=self.user,
+        )
+        # when
+        app.update_from_pypi()
+        # then
+        self.assertEqual(app.author, "Erik Kalkoken")
+        self.assertEqual(app.description_content_type, App.ContentType.MARKDOWN)
+        self.assertEqual(
+            app.homepage_url, "https://gitlab.com/ErikKalkoken/aa-structures"
+        )
+        self.assertEqual(app.license, "MIT")
+        self.assertEqual(
+            app.summary, "App for managing Eve Online structures with Alliance Auth"
+        )
+        self.assertEqual(app.version, "1.12.0")
+
+    def test_should_return_description_in_html_from_markdown(self):
+        # given
+        app = App.objects.create(
+            name="Dummy",
+            pypi_name="dummy",
+            category=self.category,
+            created_by=self.user,
+            description="# Structures",
+            description_content_type=App.ContentType.MARKDOWN,
+        )
+        # when
+        result = app.description_html
+        # then
+        self.assertEqual(result, "<h1>Structures</h1>")
+
+    def test_should_return_description_in_plan_from_plain(self):
+        # given
+        app = App.objects.create(
+            name="Dummy",
+            pypi_name="dummy",
+            category=self.category,
+            created_by=self.user,
+            description="# Structures",
+            description_content_type=App.ContentType.PLAIN,
+        )
+        # when
+        result = app.description_html
+        # then
+        self.assertEqual(result, "# Structures")
+
+
+class TestCategory(TestCase):
+    def test_should_generate_and_sanitize_name(self):
+        # when
+        category = Category.objects.create(verbose_name="Test öäü yo")
+        # then
+        self.assertEqual(category.name, "test_____yo")
+        self.assertEqual(category.verbose_name, "Test öäü yo")
+
+    def test_should_return_verbose_name(self):
+        # when
+        category = Category.objects.create(verbose_name="Test")
+        # then
+        self.assertEqual(str(category), "Test")

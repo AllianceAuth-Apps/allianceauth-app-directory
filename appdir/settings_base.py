@@ -23,7 +23,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
-    "django_extensions",
     "bootstrap5",
     "esi",
     "django_starfield",
@@ -160,8 +159,8 @@ LOGGING = {
 
 # EVE AUTH
 EVE_AUTH_LOGIN_SCOPES = []
-EVE_AUTH_LOGIN_URL = "/catalog"
-EVE_AUTH_LOGIN_SUCCESS_URL = "/catalog"
+EVE_AUTH_LOGIN_URL = "/"
+EVE_AUTH_LOGIN_SUCCESS_URL = "/"
 
 # ESI
 ESI_USER_CONTACT_EMAIL = "erik.kalkoken@gmail.com"

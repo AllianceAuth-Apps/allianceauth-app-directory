@@ -1,12 +1,11 @@
 import datetime as dt
-import json
-from pathlib import Path
 
 import requests_mock
 
 from django.test import TestCase
 
 from ..helpers import pypi
+from .fixtures.load_pypi import _pypi_data
 
 MODULE_PATH = "catalog.helpers.pypi"
 
@@ -15,9 +14,7 @@ class TestPyPi(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        pypi_file = Path(__file__).parent / "fixtures" / "pypi_project.json"
-        with pypi_file.open("r", encoding="utf-8") as fp:
-            cls.pypi_data = json.load(fp)
+        cls.pypi_data = _pypi_data
 
     @requests_mock.Mocker()
     def test_should_return_all_infos(self, request_mocker):
@@ -31,3 +28,15 @@ class TestPyPi(TestCase):
         self.assertEqual(result["name"], "aa-structures")
         self.assertEqual(result["last_published"], dt.datetime(2021, 5, 22, 16, 31, 12))
         self.assertEqual(result["description"][:12], "# Structures")
+
+    def test_should_convert_markdown_to_html(self):
+        # when
+        result = pypi.markdown_to_html("# Structures")
+        # then
+        self.assertEqual(result, "<h1>Structures</h1>")
+
+    def test_should_convert_markdown_to_html_with_xss_protection(self):
+        # when
+        result = pypi.markdown_to_html("<script>evil()</script>")
+        # then
+        self.assertEqual(result, "&lt;script&gt;evil()&lt;/script&gt;")

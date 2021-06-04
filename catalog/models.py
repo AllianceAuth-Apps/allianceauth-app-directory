@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
+from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
 from .helpers import pypi
@@ -80,7 +81,7 @@ class App(models.Model):
                     }
                 )
 
-    @property
+    @cached_property
     def description_html(self):
         if self.description_content_type == self.ContentType.MARKDOWN:
             return pypi.markdown_to_html(self.description)
@@ -122,15 +123,18 @@ class Category(models.Model):
     summary = models.CharField(max_length=255, blank=True, default="")
     updated_on = models.DateTimeField(auto_now_add=True, blank=True)
 
+    class Meta:
+        verbose_name_plural = "categories"
+
     def __str__(self) -> str:
         return self.verbose_name
 
     def save(self, *args, **kwargs) -> None:
-        self.name = self.sanitize_name(self.verbose_name)
+        self.name = self._sanitize_name(self.verbose_name)
         return super().save(*args, **kwargs)
 
-    def sanitize_name(name: str) -> str:
-        return re.sub(r"[^\w\d@\.\+-]", "_", name.lower())
+    def _sanitize_name(self, name: str) -> str:
+        return re.sub(r"[^a-zA-Z0-9_@\.\+-]", "_", name.lower())
 
 
 class Review(models.Model):
