@@ -15,6 +15,6 @@ htmlcov/
 db.sqlite3
 secret_key.txt
 venv/
-mysite/settings.py
-mysite/urls.py
+appdir/settings.py
+appdir/urls.py
 *.pyc
