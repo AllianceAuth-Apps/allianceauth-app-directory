@@ -8,7 +8,7 @@ from django.test import TestCase
 
 from ..helpers import pypi
 
-MODULE_PATH = "appdir.helpers.pypi"
+MODULE_PATH = "catalog.helpers.pypi"
 
 
 class TestPyPi(TestCase):

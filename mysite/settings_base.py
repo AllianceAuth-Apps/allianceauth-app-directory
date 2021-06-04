@@ -25,10 +25,10 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     "django_extensions",
     "bootstrap5",
+    "esi",
     "django_starfield",
     "eve_auth",
-    "appdir",
-    "esi",
+    "catalog",
 ]
 
 MIDDLEWARE = [
@@ -54,7 +54,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "appdir.views.common_context",
+                "catalog.views.common_context",
             ],
         },
     },
@@ -160,8 +160,8 @@ LOGGING = {
 
 # EVE AUTH
 EVE_AUTH_LOGIN_SCOPES = []
-EVE_AUTH_LOGIN_URL = "/appdir"
-EVE_AUTH_LOGIN_SUCCESS_URL = "/appdir"
+EVE_AUTH_LOGIN_URL = "/catalog"
+EVE_AUTH_LOGIN_SUCCESS_URL = "/catalog"
 
 # ESI
 ESI_USER_CONTACT_EMAIL = "erik.kalkoken@gmail.com"

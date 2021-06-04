@@ -7,7 +7,7 @@
         <!-- Required meta tags -->
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" type="image/png" href="{% static 'appdir/logo.png' %}"/>
+        <link rel="icon" type="image/png" href="{% static 'catalog/logo.png' %}"/>
 
         <!-- The page supports both dark and light color schemes,
             and the page author prefers / default is light. -->
@@ -21,18 +21,18 @@
 
         <title>Alliance Auth App Directory</title>
 
-        <link href="{% static 'appdir/base.css' %}" rel="stylesheet">
+        <link href="{% static 'catalog/base.css' %}" rel="stylesheet">
     </head>
 
     <body class="d-flex flex-column h-100">
         <header>
-            {% include 'appdir/partials/menu.html' %}
+            {% include 'catalog/partials/menu.html' %}
         </header>
 
         <!-- Begin page content -->
         <main class="flex-shrink-0">
             <div class="container">
-                {% include 'appdir/partials/messages.html' %}
+                {% include 'catalog/partials/messages.html' %}
                 {% block content %}
                 {% endblock %}
             </div>

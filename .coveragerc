@@ -1,6 +1,6 @@
 [run]
 branch = True
-source = appdir
+source = catalog
 
 [report]
 exclude_lines =

@@ -3,7 +3,7 @@ from django import template
 register = template.Library()
 
 
-@register.inclusion_tag("appdir/templatetags/rating_stars.html")
+@register.inclusion_tag("catalog/templatetags/rating_stars.html")
 def rating_stars(score) -> str:
     """Renders a star field with 5 stars based on given score."""
     if score is None:

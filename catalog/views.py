@@ -132,4 +132,4 @@ class ReviewCreateView(LoginRequiredMixin, CreateView):
 
 class ReviewDeleteView(LoginRequiredMixin, DeleteView):
     model = Review
-    success_url = "/appdir/apps/{app_id}"
+    success_url = "/catalog/apps/{app_id}"

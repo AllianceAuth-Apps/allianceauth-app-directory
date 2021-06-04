@@ -1,12 +1,12 @@
 from django.test import TestCase
 
-from ..templatetags import appdir
+from ..templatetags import catalog
 
 
 class TestRatingStars(TestCase):
     def test_should_return_correct_numbers_1(self):
         # when
-        result = appdir.rating_stars(1)
+        result = catalog.rating_stars(1)
         # then
         self.assertDictEqual(
             result,
@@ -20,7 +20,7 @@ class TestRatingStars(TestCase):
 
     def test_should_return_correct_numbers_2(self):
         # when
-        result = appdir.rating_stars(3.6)
+        result = catalog.rating_stars(3.6)
         # then
         self.assertDictEqual(
             result,
@@ -34,7 +34,7 @@ class TestRatingStars(TestCase):
 
     def test_should_return_correct_numbers_3(self):
         # when
-        result = appdir.rating_stars(0)
+        result = catalog.rating_stars(0)
         # then
         self.assertDictEqual(
             result,
@@ -48,7 +48,7 @@ class TestRatingStars(TestCase):
 
     def test_should_return_correct_numbers_4(self):
         # when
-        result = appdir.rating_stars(5)
+        result = catalog.rating_stars(5)
         # then
         self.assertDictEqual(
             result,
@@ -62,7 +62,7 @@ class TestRatingStars(TestCase):
 
     def test_should_handle_too_high_score(self):
         # when
-        result = appdir.rating_stars(10)
+        result = catalog.rating_stars(10)
         # then
         self.assertDictEqual(
             result,
@@ -76,7 +76,7 @@ class TestRatingStars(TestCase):
 
     def test_should_handle_too_small_score(self):
         # when
-        result = appdir.rating_stars(-5)
+        result = catalog.rating_stars(-5)
         # then
         self.assertDictEqual(
             result,
@@ -90,13 +90,13 @@ class TestRatingStars(TestCase):
 
     def test_should_handle_none(self):
         # when
-        result = appdir.rating_stars(None)
+        result = catalog.rating_stars(None)
         # then
         self.assertIsNone(result)
 
     def test_should_handle_non_numeric_input(self):
         # when
-        result = appdir.rating_stars("wrong")
+        result = catalog.rating_stars("wrong")
         # then
         self.assertIsNone(result)
 
@@ -111,7 +111,7 @@ class TestNavActive(TestCase):
         # given
         context = {"request": FakeRequest(path="alpha")}
         # when
-        result = appdir.nav_active(context, "alpha")
+        result = catalog.nav_active(context, "alpha")
         # then
         self.assertEqual(result, "active")
 
@@ -119,7 +119,7 @@ class TestNavActive(TestCase):
         # given
         context = {"request": FakeRequest(path="bravo")}
         # when
-        result = appdir.nav_active(context, "alpha")
+        result = catalog.nav_active(context, "alpha")
         # then
         self.assertEqual(result, "")
 
@@ -127,7 +127,7 @@ class TestNavActive(TestCase):
         # given
         context = {}
         # when
-        result = appdir.nav_active(context, "alpha")
+        result = catalog.nav_active(context, "alpha")
         # then
         self.assertEqual(result, "")
 
@@ -135,6 +135,6 @@ class TestNavActive(TestCase):
         # given
         context = {"request": "abc"}
         # when
-        result = appdir.nav_active(context, "alpha")
+        result = catalog.nav_active(context, "alpha")
         # then
         self.assertEqual(result, "")

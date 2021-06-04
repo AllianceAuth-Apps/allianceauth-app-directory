@@ -1,4 +1,4 @@
-{% extends "appdir/base.html" %}
+{% extends "catalog/base.html" %}
 
 {% block content %}
     <p>
@@ -25,14 +25,14 @@
                     {{ object.description_html }}
                 </div>
                 <div class="tab-pane" id="tab-reviews" role="tabpanel" aria-labelledby="reviews-tab">
-                    {% include "appdir/partials/app_detail_reviews.html" %}
+                    {% include "catalog/partials/app_detail_reviews.html" %}
                 </div>
             </div>
 
         </div>
 
         <div class="col-4">
-            {% include "appdir/partials/app_detail_sidebar.html" %}
+            {% include "catalog/partials/app_detail_sidebar.html" %}
         </div>
     </div>
 

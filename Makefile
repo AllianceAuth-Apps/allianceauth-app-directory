@@ -1,5 +1,5 @@
 appname = allianceauth-app-directory
-package = appdir
+package = catalog
 
 help:
 	@echo "Makefile for $(appname)"
@@ -29,7 +29,7 @@ compilemessages:
 	django-admin compilemessages -l zh_Hans
 
 coverage:
-	coverage run manage.py test appdir.tests eve_auth.tests --keepdb --failfast --debug-mode && coverage html && coverage report
+	coverage run manage.py test catalog.tests eve_auth.tests --keepdb --failfast --debug-mode && coverage html && coverage report
 
 test:
 	# runs a full test incl. re-creating of the test DB
@@ -50,7 +50,7 @@ flake8:
 	flake8 $(package) --count
 
 graph_models:
-	python manage.py graph_models appdir eve_auth esi -g -X CallbackRedirect,Scope --arrow-shape normal -o $(appname)_models.png
+	python manage.py graph_models catalog eve_auth esi -g -X CallbackRedirect,Scope --arrow-shape normal -o $(appname)_models.png
 
 create_testdata:
 	python manage.py test $(package).tests.testdata.create_eveuniverse --keepdb -v 2
