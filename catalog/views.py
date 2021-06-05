@@ -26,6 +26,8 @@ def common_context(request):
 
 
 class AppListView(ListView):
+    """Render list of apps with different filters applied."""
+
     def get_queryset(self):
         search = self.request.GET.get("search")
         category = self.kwargs.get("category")
@@ -70,6 +72,7 @@ class AppListView(ListView):
 
 
 class AppDetailView(DetailView):
+    """Render detail view of an app."""
 
     model = App
 
@@ -91,11 +94,13 @@ class AppDetailView(DetailView):
             self.request.user.is_authenticated
             and self.object.reviews.filter(author=self.request.user).exists()
         )
-        context["last_list_page_path"] = self.request.session[LAST_LIST_PAGE]
+        context["last_list_page_path"] = self.request.session.get(LAST_LIST_PAGE)
         return context
 
 
 class AppCreateView(LoginRequiredMixin, CreateView):
+    """Render view for create a new app."""
+
     model = App
     form_class = AppForm
 
@@ -109,16 +114,22 @@ class AppCreateView(LoginRequiredMixin, CreateView):
 
 
 class AppUpdateView(LoginRequiredMixin, UpdateView):
+    """Render view for updating an existing app."""
+
     model = App
     form_class = AppForm
 
 
 class AppDeleteView(LoginRequiredMixin, DeleteView):
+    """Render view for deleting an app after confirmation."""
+
     model = App
     success_url = reverse_lazy("app-list")
 
 
 class ReviewCreateView(LoginRequiredMixin, CreateView):
+    """Render view create a new review for an app."""
+
     model = Review
     form_class = ReviewForm
 
@@ -137,5 +148,7 @@ class ReviewCreateView(LoginRequiredMixin, CreateView):
 
 
 class ReviewDeleteView(LoginRequiredMixin, DeleteView):
+    """Render view for deleting a review after confirmation."""
+
     model = Review
     success_url = "/catalog/apps/{app_id}"

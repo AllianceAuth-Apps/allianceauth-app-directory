@@ -30,7 +30,7 @@
                 {% endif %}
                 {% if not user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="btn btn-outline-success" href="{% url 'eve_auth:login' %}">Login</a>
+                        <a class="btn btn-outline-success" href="{% url 'eve_auth:login' %}?next={{ request.path }}">Login</a>
                     </li>
                 {% else %}
                     <li class="nav-item dropdown">
@@ -40,13 +40,13 @@
                         <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item disabled" href="#">
                                 {% if user.eve_character %}
-                                    {{ user.eve_character.character_name }}
+                                    Signed in as<br><strong>{{ user.eve_character.character_name }}</strong>
                                 {% else %}
                                     {{ user }}
                                 {% endif %}
                                 </a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{% url 'eve_auth:logout' %}">Logout</a></li>
+                            <li><a class="dropdown-item" href="{% url 'eve_auth:logout' %}?next={{ request.path }}">Logout</a></li>
                         </ul>
                     </li>
                 {% endif %}

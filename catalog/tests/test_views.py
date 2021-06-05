@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from django.test import TestCase
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
@@ -29,3 +31,119 @@ class TestIndex(TestCase):
         # then
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("app-list"))
+
+
+class TestAppListView(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category_1 = Category.objects.create(verbose_name="Category 1")
+        cls.category_2 = Category.objects.create(verbose_name="Category 2")
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+        cls.app_1 = App.objects.create(
+            name="App 1",
+            pypi_name="app_1",
+            category=cls.category_1,
+            created_by=cls.user_1001,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        cls.app_2 = App.objects.create(
+            name="App 2",
+            pypi_name="app_2",
+            category=cls.category_2,
+            created_by=cls.user_1002,
+            author="Lex Luthor",
+            summary="bravo",
+            description="tau",
+        )
+
+    def test_should_welcome_page(self):
+        # when
+        response = self.client.get(reverse("app-list"))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("to the Alliance Auth App Directory", response.rendered_content)
+
+    def test_should_show_all_apps(self):
+        # when
+        response = self.client.get(reverse("app-list", args=["all"]))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("App 1", response.rendered_content)
+        self.assertIn("App 2", response.rendered_content)
+
+    def test_should_show_users_apps(self):
+        # given
+        self.client.force_login(self.user_1001)
+        # when
+        response = self.client.get(reverse("app-list", args=["my_apps"]))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("App 1", response.rendered_content)
+        self.assertNotIn("App 2", response.rendered_content)
+
+    def test_should_show_apps_with_category(self):
+        # when
+        response = self.client.get(reverse("app-list", args=[self.category_1.name]))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("App 1", response.rendered_content)
+        self.assertNotIn("App 2", response.rendered_content)
+
+    def test_should_show_apps_with_search_by_name(self):
+        # when
+        response = self.client.get(reverse("app-list") + "?search=" + quote("App 1"))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("App 1", response.rendered_content)
+        self.assertNotIn("App 2", response.rendered_content)
+
+    def test_should_show_apps_with_search_by_author(self):
+        # when
+        response = self.client.get(reverse("app-list") + "?search=" + quote("Batman"))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("App 1", response.rendered_content)
+        self.assertNotIn("App 2", response.rendered_content)
+
+    def test_should_show_apps_with_search_by_summary(self):
+        # when
+        response = self.client.get(reverse("app-list") + "?search=" + quote("alpha"))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("App 1", response.rendered_content)
+        self.assertNotIn("App 2", response.rendered_content)
+
+    def test_should_show_apps_with_search_by_description(self):
+        # when
+        response = self.client.get(reverse("app-list") + "?search=" + quote("omega"))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("App 1", response.rendered_content)
+        self.assertNotIn("App 2", response.rendered_content)
+
+
+class TestAppCreateView(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category_1 = Category.objects.create(
+            verbose_name="Category 1", is_default=True
+        )
+        cls.category_2 = Category.objects.create(verbose_name="Category 2")
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+
+    def test_should_create_new_app_and_show_it(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        response = self.client.post(
+            reverse("app-create"),
+            {"name": "My App", "pypi_name": "my_app", "category": "1"},
+        )
+        # then
+        app = App.objects.get(name="My App")
+        self.assertEqual(response.url, reverse("app-detail", kwargs={"pk": app.pk}))
