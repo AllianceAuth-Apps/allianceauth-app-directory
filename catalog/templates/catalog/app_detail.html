@@ -2,7 +2,7 @@
 
 {% block content %}
     <p>
-        <i class="fas fa-chevron-left"></i> <a href="{% url 'index' %}">Browse Apps</a>
+        <i class="fas fa-chevron-left"></i> <a href="{{ last_list_page_path }}">Browse Apps</a>
     </p>
 
     <h4>{{ object.name }}</h4>

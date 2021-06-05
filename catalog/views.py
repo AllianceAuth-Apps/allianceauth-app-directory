@@ -13,6 +13,8 @@ from .models import App, Category, Review
 
 logger = logging.getLogger(__name__)
 
+LAST_LIST_PAGE = "last-list-page"
+
 
 def index(request):
     return redirect("app-list")
@@ -62,6 +64,8 @@ class AppListView(ListView):
         context["category"] = category_context
         context["is_home"] = reverse("app-list") == self.request.get_full_path()
 
+        self.request.session[LAST_LIST_PAGE] = self.request.path
+
         return context
 
 
@@ -87,6 +91,7 @@ class AppDetailView(DetailView):
             self.request.user.is_authenticated
             and self.object.reviews.filter(author=self.request.user).exists()
         )
+        context["last_list_page_path"] = self.request.session[LAST_LIST_PAGE]
         return context
 
 

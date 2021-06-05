@@ -3,7 +3,7 @@ from unittest.mock import patch
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils.timezone import now
-from eve_auth.tests.utils import create_fake_user
+from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category
 from .fixtures.load_pypi import _pypi_data

@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
-from eve_auth.tests.utils import create_fake_user
+from eve_auth.tools.test_tools import create_fake_user
 
 from .. import views
 from ..models import App, Category

@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from django.core.management import call_command
 from django.test import TestCase
-from eve_auth.tests.utils import create_fake_user
+from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category
 
