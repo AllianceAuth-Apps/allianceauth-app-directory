@@ -26,5 +26,4 @@ test-38-django32:
   stage: test
   image: python:3.8-buster
   script:
-  - tox -e py38-django32
-  - bash <(curl -s https://codecov.io/bash)
+  - tox
