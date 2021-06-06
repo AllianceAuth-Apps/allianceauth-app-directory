@@ -1,10 +1,10 @@
 # flake8: noqa
 from .base import *
 
-SECRET_KEY = "this is the test environment"
+SECRET_KEY = "this is the test environment for tox"
 
 
-ROOT_URLCONF = "appdir.urls.test"
+ROOT_URLCONF = "appdir.urls.tox"
 
 # ESI
 ESI_SSO_CLIENT_ID = "dummy"
