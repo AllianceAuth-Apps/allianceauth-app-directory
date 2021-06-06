@@ -40,7 +40,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "appdir.urls"
+ROOT_URLCONF = "appdir.urls.local"
 
 TEMPLATES = [
     {

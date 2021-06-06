@@ -3,7 +3,8 @@ from .base import *
 
 SECRET_KEY = "this is the test environment"
 
-ROOT_URLCONF = "appdir.urls_test"
+
+ROOT_URLCONF = "appdir.urls.test"
 
 # ESI
 ESI_SSO_CLIENT_ID = "dummy"
