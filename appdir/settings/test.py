@@ -1,5 +1,5 @@
 # flake8: noqa
-from .settings_base import *
+from .base import *
 
 SECRET_KEY = "this is the test environment"
 
