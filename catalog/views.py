@@ -1,6 +1,7 @@
 import logging
 
 # from django.contrib import messages
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -22,7 +23,10 @@ def index(request):
 
 def common_context(request):
     """Set context shared by all views."""
-    return {"categories": Category.objects.filter(apps__isnull=False).distinct()}
+    return {
+        "settings": settings,
+        "categories": Category.objects.filter(apps__isnull=False).distinct(),
+    }
 
 
 class AppListView(ListView):

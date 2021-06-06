@@ -28,6 +28,75 @@ The purpose of this website is:
 - Users can submit reviews for apps (required login)
 - Users can submit their apps to the catalog (requires login)
 
+## Installation guide (DRAFT)
+
+This guide is for installing this website on a Ubuntu 16.04+.
+
+Create a Eve app on developer.eveonline.com. This app needs authentication only.
+
+On your Ubuntu system
+
+Install Python 3.8:
+
+```bash
+sudo apt install python3.8 python3.8-dev python3.8-venv
+```
+
+Create a dedicated user for the website:
+
+```bash
+sudo adduser --disabled-login appdir
+```
+
+Create a database for the app on mysql:
+
+```sql
+CREATE USER 'allianceauth_appdir'@'localhost' IDENTIFIED BY 'PASSWORD';
+CREATE DATABASE allianceauth_appdir CHARACTER SET utf8mb4;
+GRANT ALL PRIVILEGES ON allianceauth_appdir . * TO 'allianceauth_appdir'@'localhost';
+```
+
+Switch to the new user and create a venv in the home folder:
+
+```bash
+sudo su appdir
+cd ~
+python3.8 -m venv venv
+source venv/bin/activate
+pip install -U pip setuptools
+pip install wheel
+git clone https://gitlab.com/ErikKalkoken/allianceauth-app-directory.git appdir
+cd appdir
+pip install -r requirements.txt
+```
+
+Create the local settings by copying and modifying the example file:
+
+```bash
+cd appdir/settings
+cp local_example.py local.py
+```
+
+Create the local urls file by copying and modifying the example file:
+
+```bash
+cd ../urls
+cp local_example.py local.py
+```
+
+Install additional packages for production:
+
+```bash
+pip install mysqlclient
+pip install gunicorn
+```
+
+Run migrations
+```bash
+python manage.py migrate
+```
+[...]
+
 ## Contributions
 
 This app is open source. Contributions and feedback are very welcome!

@@ -19,3 +19,4 @@ appdir/urls.py
 *.pyc
 appdir/settings/local.py
 appdir/urls/local.py
+appdir_supervisor.conf
