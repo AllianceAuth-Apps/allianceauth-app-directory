@@ -28,6 +28,8 @@ BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
     "tr",
 ]
 
+BLEACH_ALLOWED_ATTRIBUTES = {**bleach.ALLOWED_ATTRIBUTES, **{"*": ["src", "alt"]}}
+
 
 def project_info(name: str) -> dict:
     """Fetch project info from PyPI and return in."""
@@ -63,7 +65,9 @@ def _calc_last_published(data: dict) -> Optional[dt.datetime]:
 def markdown_to_html(markdown_text: str) -> str:
     """Convert markdown into HTML and return it."""
     html = markdown.markdown(markdown_text, extensions=["tables", "fenced_code"])
-    html = bleach.clean(html, tags=BLEACH_ALLOWED_TAGS)
+    html = bleach.clean(
+        html, tags=BLEACH_ALLOWED_TAGS, attributes=BLEACH_ALLOWED_ATTRIBUTES
+    )
     html = html.replace("<img ", '<img class="img-fluid" ')
     html = html.replace("<table>", '<table class="table">')
     html = html.replace("<a href=", '<a target="_blank" href=')

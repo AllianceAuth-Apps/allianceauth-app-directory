@@ -31,9 +31,17 @@ class TestPyPi(TestCase):
 
     def test_should_convert_markdown_to_html(self):
         # when
-        result = pypi.markdown_to_html("# Structures")
+        result = pypi.markdown_to_html(
+            "# Structures\n![picture](https://www.example.com/dog.jpg)"
+        )
         # then
-        self.assertEqual(result, "<h1>Structures</h1>")
+        self.assertEqual(
+            result,
+            (
+                '<h1>Structures</h1>\n<p><img class="img-fluid" alt="picture" '
+                'src="https://www.example.com/dog.jpg"></p>'
+            ),
+        )
 
     def test_should_convert_markdown_to_html_with_xss_protection(self):
         # when
