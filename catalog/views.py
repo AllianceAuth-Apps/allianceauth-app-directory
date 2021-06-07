@@ -3,7 +3,7 @@ import logging
 # from django.contrib import messages
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
@@ -35,6 +35,16 @@ def faq(request):
 
 class AppListView(ListView):
     """Render list of apps with different filters applied."""
+
+    def dispatch(self, request, *args, **kwargs):
+        """Redirect to default category if nothing else is specified."""
+        search = self.request.GET.get("search")
+        category = self.kwargs.get("category")
+        if not search and not category:
+            default_category = Category.objects.filter(is_default=True).first()
+            if default_category:
+                return redirect(reverse("app-list", args=[default_category.name]))
+        return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
         search = self.request.GET.get("search")
@@ -70,7 +80,7 @@ class AppListView(ListView):
                 except Category.DoesNotExist:
                     category_context = category
         else:
-            category_context = Category.objects.filter(is_default=True).first()
+            category_context = None
         context["category"] = category_context
         context["is_home"] = reverse("app-list") == self.request.get_full_path()
 

@@ -42,7 +42,9 @@ class TestAppListView(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category_1 = Category.objects.create(verbose_name="Category 1")
+        cls.category_1 = Category.objects.create(
+            verbose_name="Category 1", is_default=True
+        )
         cls.category_2 = Category.objects.create(verbose_name="Category 2")
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
@@ -122,6 +124,15 @@ class TestAppListView(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("App 1", response.rendered_content)
         self.assertNotIn("App 2", response.rendered_content)
+
+    def test_should_redirect_to_default_category_by_default(self):
+        # given
+        self.client.force_login(self.user_1001)
+        # when
+        response = self.client.get(reverse("app-list"))
+        # then
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("app-list", args=[self.category_1.name]))
 
 
 class TestAppCreateView(TestCase):
