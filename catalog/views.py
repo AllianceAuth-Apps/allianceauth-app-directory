@@ -1,8 +1,10 @@
 import logging
 
-# from django.contrib import messages
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
+
+# from django.contrib import messages
+from django.db.models import TextChoices
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
@@ -15,6 +17,17 @@ from .models import App, Category, Review
 logger = logging.getLogger(__name__)
 
 LAST_LIST_PAGE = "last-list-page"
+
+
+class SpecialCategory(TextChoices):
+    ALL_APPS = "all", "All Apps"
+    MY_APPS = "my_apps", "My Apps"
+    TOP_RATED = "top", "Top Rated"
+
+    @property
+    def subtitle(self) -> str:
+        my_map = {self.TOP_RATED: "Top 5 rated apps"}
+        return my_map[self] if self in my_map else ""
 
 
 def common_context(request):
@@ -49,43 +62,61 @@ class AppListView(ListView):
     def get_queryset(self):
         search = self.request.GET.get("search")
         category = self.kwargs.get("category")
+        apps_qs = App.objects.annotate_rating_avg()
         if search:
             apps_qs = (
-                App.objects.filter(summary__icontains=search)
-                | App.objects.filter(name__icontains=search)
-                | App.objects.filter(description__icontains=search)
-                | App.objects.filter(author__icontains=search)
+                apps_qs.filter(summary__icontains=search)
+                | apps_qs.filter(name__icontains=search)
+                | apps_qs.filter(description__icontains=search)
+                | apps_qs.filter(author__icontains=search)
             )
         elif category:
-            if category == "all":
-                apps_qs = App.objects.all()
-            elif self.request.user.is_authenticated and category == "my_apps":
-                apps_qs = App.objects.filter(created_by=self.request.user)
+            if category == SpecialCategory.ALL_APPS:
+                apps_qs = apps_qs.all()
+            elif category == SpecialCategory.TOP_RATED:
+                apps_qs = apps_qs.filter(rating_avg__gt=1).order_by("-rating_avg")[:5]
+            elif (
+                self.request.user.is_authenticated
+                and category == SpecialCategory.MY_APPS
+            ):
+                apps_qs = apps_qs.filter(created_by=self.request.user)
             else:
-                apps_qs = App.objects.filter(category__name=category)
+                apps_qs = apps_qs.filter(category__name=category)
         else:
-            apps_qs = App.objects.none()
-        return apps_qs.annotate_rating_avg()
+            apps_qs = apps_qs.none()
+        return apps_qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["search"] = self.request.GET.get("search")
-        category = self.kwargs.get("category")
-        if category:
-            if category == "all":
-                category_context = "all"
-            else:
-                try:
-                    category_context = Category.objects.get(name=category)
-                except Category.DoesNotExist:
-                    category_context = category
+        title = None
+        subtitle = None
+        search = self.request.GET.get("search")
+        if search:
+            title = ""
         else:
-            category_context = None
-        context["category"] = category_context
-        context["is_home"] = reverse("app-list") == self.request.get_full_path()
-
+            category = self.kwargs.get("category")
+            context["search"] = f'Results for "{search}"'
+            if category:
+                if category in SpecialCategory.values:
+                    special_category = SpecialCategory(category)
+                    title = special_category.label
+                    subtitle = special_category.subtitle
+                    if special_category is SpecialCategory.MY_APPS:
+                        subtitle = (
+                            f"Apps maintained by {self.request.user.eve_character}"
+                        )
+                else:
+                    try:
+                        category_obj = Category.objects.get(name=category)
+                    except Category.DoesNotExist:
+                        pass
+                    else:
+                        title = category_obj.verbose_name
+                        subtitle = category_obj.summary
+        context["page_title"] = title
+        context["page_subtitle"] = subtitle
+        context["SpecialCategory"] = SpecialCategory
         self.request.session[LAST_LIST_PAGE] = self.request.path
-
         return context
 
 

@@ -1,5 +1,26 @@
 {% load catalog %}
 
+<h5>Filter</h5>
+<ul class="nav flex-column nav-pills">
+    <li class="nav-item">
+        <a class="nav-link {% nav_active 'list/all' %}" aria-current="page" href="{% url 'app-list' SpecialCategory.ALL_APPS %}">
+            {{ SpecialCategory.ALL_APPS.label }}
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% nav_active 'top' %}" aria-current="page" href="{% url 'app-list' SpecialCategory.TOP_RATED %}">
+            {{ SpecialCategory.TOP_RATED.label }}
+        </a>
+    </li>
+    {% if user.is_authenticated and user.eve_character %}
+        <li class="nav-item">
+            <a class="nav-link {% nav_active 'my_apps' %}" aria-current="page" href="{% url 'app-list' SpecialCategory.MY_APPS %}">
+                {{ SpecialCategory.MY_APPS.label }}
+            </a>
+        </li>
+    {% endif %}
+</ul>
+<br>
 <h5>Categories</h5>
 <ul class="nav flex-column nav-pills">
 
@@ -10,17 +31,6 @@
             </a>
         </li>
     {% endfor %}
-    <li class="nav-item">
-        <a class="nav-link disabled" aria-current="page" href="#">---</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% nav_active 'all' %}" aria-current="page" href="{% url 'app-list' 'all' %}">All Apps</a>
-    </li>
-    {% if user.is_authenticated and user.eve_character %}
-        <li class="nav-item">
-            <a class="nav-link {% nav_active 'my_apps' %}" aria-current="page" href="{% url 'app-list' 'my_apps' %}">My Apps</a>
-        </li>
-    {% endif %}
 </ul>
 <hr>
 {% if user.is_authenticated and user.eve_character %}
