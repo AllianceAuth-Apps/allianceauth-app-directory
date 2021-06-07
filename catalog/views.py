@@ -3,7 +3,7 @@ import logging
 # from django.contrib import messages
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
@@ -17,16 +17,20 @@ logger = logging.getLogger(__name__)
 LAST_LIST_PAGE = "last-list-page"
 
 
-def index(request):
-    return redirect("app-list")
-
-
 def common_context(request):
     """Set context shared by all views."""
     return {
         "settings": settings,
         "categories": Category.objects.filter(apps__isnull=False).distinct(),
     }
+
+
+def index(request):
+    return render(request, "catalog/index.html")
+
+
+def faq(request):
+    return render(request, "catalog/faq.html")
 
 
 class AppListView(ListView):
@@ -66,7 +70,7 @@ class AppListView(ListView):
                 except Category.DoesNotExist:
                     category_context = category
         else:
-            category_context = None
+            category_context = Category.objects.filter(is_default=True).first()
         context["category"] = category_context
         context["is_home"] = reverse("app-list") == self.request.get_full_path()
 

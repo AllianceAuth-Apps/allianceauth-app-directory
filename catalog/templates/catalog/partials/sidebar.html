@@ -16,9 +16,13 @@
     <li class="nav-item">
         <a class="nav-link {% nav_active 'all' %}" aria-current="page" href="{% url 'app-list' 'all' %}">All Apps</a>
     </li>
-    {% if user.is_authenticated %}
+    {% if user.is_authenticated and user.eve_character %}
         <li class="nav-item">
             <a class="nav-link {% nav_active 'my_apps' %}" aria-current="page" href="{% url 'app-list' 'my_apps' %}">My Apps</a>
         </li>
     {% endif %}
 </ul>
+<hr>
+{% if user.is_authenticated and user.eve_character %}
+    <a class="btn btn-outline-success" href="{% url 'app-create' %}">Add new app</a>
+{% endif %}

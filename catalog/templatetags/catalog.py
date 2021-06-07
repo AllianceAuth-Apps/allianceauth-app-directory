@@ -1,4 +1,5 @@
 from django import template
+from django.urls import reverse
 
 register = template.Library()
 
@@ -26,9 +27,20 @@ def rating_stars(score) -> str:
 
 @register.simple_tag(takes_context=True)
 def nav_active(context, key: str) -> str:
-    """Return 'active' when key work is in current URL"""
+    """Return 'active' when key is in current path."""
     try:
         if key in context["request"].path:
+            return "active"
+    except (KeyError, AttributeError):
+        pass
+    return ""
+
+
+@register.simple_tag(takes_context=True)
+def nav_active_url(context, url) -> str:
+    """Return 'active' when url is the current path."""
+    try:
+        if reverse(url) == context["request"].path:
             return "active"
     except (KeyError, AttributeError):
         pass

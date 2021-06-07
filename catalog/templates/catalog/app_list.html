@@ -8,6 +8,8 @@
         </div>
 
         <div class="col-10">
+            {% include 'catalog/partials/searchbar.html' %}
+            <br>
             {% if category == "all" %}
                 <h2>All apps</h2>
                 {% include "catalog/partials/app_list_items.html" %}
@@ -15,15 +17,18 @@
                 <h2>My apps</h2>
                 <p>Apps maintained by {{ user.eve_character }}.</p>
                 {% include "catalog/partials/app_list_items.html" %}
+            {% elif search %}
+                <h2>Results for "{{ search }}"</h2>
+                {% include "catalog/partials/app_list_items.html" %}
             {% elif category %}
                 <h2>{{ category }}</h2>
                 <p>{{ category.summary }}</p>
                 {% include "catalog/partials/app_list_items.html" %}
-            {% elif search %}
-                <h2>Results for "{{ search }}"</h2>
-                {% include "catalog/partials/app_list_items.html" %}
             {% else %}
-                {% include "catalog/partials/welcome_page.html" %}
+                <p>tbd</p>
+                {% comment %} <h2>{{ category }}</h2>
+                <p>{{ category.summary }}</p>
+                {% include "catalog/partials/app_list_items.html" %}         {% endcomment %}
             {% endif %}
         </div>
     </div>

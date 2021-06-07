@@ -24,13 +24,18 @@ class TestFunctions(TestCase):
         self.assertNotIn(category_2, result["categories"])
 
 
-class TestIndex(TestCase):
-    def test_should_redirect_to_list(self):
+class TestBasicViews(TestCase):
+    def test_should_open_index(self):
         # when
-        response = self.client.get("/")
+        response = self.client.get(reverse("index"))
         # then
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("app-list"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_should_open_faw(self):
+        # when
+        response = self.client.get(reverse("faq"))
+        # then
+        self.assertEqual(response.status_code, 200)
 
 
 class TestAppListView(TestCase):
@@ -59,13 +64,6 @@ class TestAppListView(TestCase):
             summary="bravo",
             description="tau",
         )
-
-    def test_should_welcome_page(self):
-        # when
-        response = self.client.get(reverse("app-list"))
-        # then
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("to the Alliance Auth App Directory", response.rendered_content)
 
     def test_should_show_all_apps(self):
         # when
