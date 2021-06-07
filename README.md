@@ -1,6 +1,6 @@
-# Allianceauth App Directory
+# Alliance Auth Apps
 
-This is the repository for the website "Allianceauth App Directory".
+This is the repository for the website "Alliance Auth Apps".
 
 [![release](https://img.shields.io/badge/release-0.1.0dev1-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![python](https://img.shields.io/badge/python-3.8-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)

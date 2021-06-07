@@ -5,7 +5,7 @@
     <div class="list-group">
         <a href="{% url 'app-detail' app.pk %}" class="list-group-item list-group-item-action">
             <strong>{{ app.name }}</strong>&nbsp;&nbsp;&nbsp;&nbsp;
-            {{ app.summary }}
+            {{ app.summary|truncatechars:100 }}
             <span class="float-end">
                 {% rating_stars app.rating_avg %}
                 &nbsp;&nbsp;

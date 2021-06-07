@@ -92,10 +92,9 @@ class AppListView(ListView):
         subtitle = None
         search = self.request.GET.get("search")
         if search:
-            title = ""
+            title = f'Results for "{search}"'
         else:
             category = self.kwargs.get("category")
-            context["search"] = f'Results for "{search}"'
             if category:
                 if category in SpecialCategory.values:
                     special_category = SpecialCategory(category)
