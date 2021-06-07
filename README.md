@@ -30,11 +30,26 @@ The purpose of this website is:
 
 ## Installation guide (DRAFT)
 
-This guide is for installing this website on a Ubuntu 16.04+.
+This guide is for installing this website for production use on Ubuntu 16.04+.
 
-Create a Eve app on developer.eveonline.com. This app needs authentication only.
+### Eve Online app
 
-On your Ubuntu system
+Create a Eve app on developer.eveonline.com.
+
+- Type: Authentication only
+- Callback: `https://my-app.example.com/sso/callback`
+
+### Database
+
+Create a database for the app on mysql:
+
+```sql
+CREATE USER 'allianceauth_appdir'@'localhost' IDENTIFIED BY 'PASSWORD';
+CREATE DATABASE allianceauth_appdir CHARACTER SET utf8mb4;
+GRANT ALL PRIVILEGES ON allianceauth_appdir . * TO 'allianceauth_appdir'@'localhost';
+```
+
+### OS
 
 Install Python 3.8:
 
@@ -48,13 +63,7 @@ Create a dedicated user for the website:
 sudo adduser --disabled-login appdir
 ```
 
-Create a database for the app on mysql:
-
-```sql
-CREATE USER 'allianceauth_appdir'@'localhost' IDENTIFIED BY 'PASSWORD';
-CREATE DATABASE allianceauth_appdir CHARACTER SET utf8mb4;
-GRANT ALL PRIVILEGES ON allianceauth_appdir . * TO 'allianceauth_appdir'@'localhost';
-```
+### Django server
 
 Switch to the new user and create a venv in the home folder:
 
@@ -91,11 +100,33 @@ pip install mysqlclient
 pip install gunicorn
 ```
 
-Run migrations
+Run migrations & collectstatic
+
 ```bash
 python manage.py migrate
+python manage.py collectstatic
 ```
-[...]
+
+### NGINX
+
+Appdir specific configuration:
+
+```plain
+# Ignore missing favicon
+location = /favicon.ico { access_log off; log_not_found off; }
+
+# Alias for static files
+location /static {
+    alias /var/www/myapp/static;
+    autoindex off;
+}
+
+# Set gunicorn as proxy
+location / {
+    include proxy_params;
+    proxy_pass http://127.0.0.1:8000;
+}
+```
 
 ## Contributions
 
