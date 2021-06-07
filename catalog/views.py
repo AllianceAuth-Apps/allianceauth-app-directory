@@ -49,6 +49,8 @@ def faq(request):
 class AppListView(ListView):
     """Render list of apps with different filters applied."""
 
+    paginate_by = 5
+
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
         search = self.request.GET.get("search")
