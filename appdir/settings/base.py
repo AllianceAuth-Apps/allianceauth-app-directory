@@ -148,12 +148,21 @@ LOGGING = {
     },
     "handlers": {
         "console": {
+            "level": "CRITICAL",
             "class": "logging.StreamHandler",
             "formatter": "verbose",
         },
+        "log_file": {
+            "level": "INFO",
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": BASE_DIR / "log/appdir.log",
+            "formatter": "verbose",
+            "maxBytes": 1024 * 1024 * 5,
+            "backupCount": 5,
+        },
     },
     "root": {
-        "handlers": ["console"],
+        "handlers": ["console", "log_file"],
         "level": "DEBUG",
     },
 }
