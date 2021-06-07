@@ -149,14 +149,16 @@ class TestAppListView(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertSetEqual(self.apps_in_response(response), {"App 1"})
 
-    def test_should_redirect_to_default_category_by_default(self):
+    def test_should_redirect_to_all_by_default(self):
         # given
         self.client.force_login(self.user_1001)
         # when
         response = self.client.get(reverse("app-list"))
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("app-list", args=[self.category_1.name]))
+        self.assertEqual(
+            response.url, reverse("app-list", args=[SpecialCategory.ALL_APPS])
+        )
 
 
 class TestAppCreateView(TestCase):

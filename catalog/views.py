@@ -54,9 +54,7 @@ class AppListView(ListView):
         search = self.request.GET.get("search")
         category = self.kwargs.get("category")
         if not search and not category:
-            default_category = Category.objects.filter(is_default=True).first()
-            if default_category:
-                return redirect(reverse("app-list", args=[default_category.name]))
+            return redirect(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
