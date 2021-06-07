@@ -12,6 +12,7 @@ DEBUG = False
 
 ALLOWED_HOSTS = []
 
+SITE_NAME = "Alliance Auth Apps"
 
 # Application definition
 
