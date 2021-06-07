@@ -5,7 +5,8 @@ from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
 from .. import views
-from ..models import App, Category
+from ..models import App, Category, Review
+from ..views import SpecialCategory
 
 
 class TestFunctions(TestCase):
@@ -66,64 +67,87 @@ class TestAppListView(TestCase):
             summary="bravo",
             description="tau",
         )
+        cls.app_3 = App.objects.create(
+            name="App 3",
+            pypi_name="app_3",
+            category=cls.category_2,
+            created_by=cls.user_1002,
+            author="Lex Luthor",
+            summary="charlie",
+            description="psi",
+        )
+        Review.objects.create(app=cls.app_2, author=cls.user_1001, rating=3)
+        Review.objects.create(app=cls.app_3, author=cls.user_1001, rating=4)
+
+    @staticmethod
+    def apps_in_response(response) -> set:
+        return {
+            app.name
+            for app in App.objects.all()
+            if app.name in response.rendered_content
+        }
 
     def test_should_show_all_apps(self):
         # when
-        response = self.client.get(reverse("app-list", args=["all"]))
+        response = self.client.get(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertIn("App 1", response.rendered_content)
-        self.assertIn("App 2", response.rendered_content)
+        self.assertSetEqual(
+            self.apps_in_response(response), {"App 1", "App 2", "App 3"}
+        )
 
     def test_should_show_users_apps(self):
         # given
         self.client.force_login(self.user_1001)
         # when
-        response = self.client.get(reverse("app-list", args=["my_apps"]))
+        response = self.client.get(reverse("app-list", args=[SpecialCategory.MY_APPS]))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertIn("App 1", response.rendered_content)
-        self.assertNotIn("App 2", response.rendered_content)
+        self.assertSetEqual(self.apps_in_response(response), {"App 1"})
+
+    def test_should_show_top_rated(self):
+        # when
+        response = self.client.get(
+            reverse("app-list", args=[SpecialCategory.TOP_RATED])
+        )
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertSetEqual(self.apps_in_response(response), {"App 2", "App 3"})
 
     def test_should_show_apps_with_category(self):
         # when
         response = self.client.get(reverse("app-list", args=[self.category_1.name]))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertIn("App 1", response.rendered_content)
-        self.assertNotIn("App 2", response.rendered_content)
+        self.assertSetEqual(self.apps_in_response(response), {"App 1"})
 
     def test_should_show_apps_with_search_by_name(self):
         # when
         response = self.client.get(reverse("app-list") + "?search=" + quote("App 1"))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertIn("App 1", response.rendered_content)
-        self.assertNotIn("App 2", response.rendered_content)
+        self.assertSetEqual(self.apps_in_response(response), {"App 1"})
 
     def test_should_show_apps_with_search_by_author(self):
         # when
         response = self.client.get(reverse("app-list") + "?search=" + quote("Batman"))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertIn("App 1", response.rendered_content)
-        self.assertNotIn("App 2", response.rendered_content)
+        self.assertSetEqual(self.apps_in_response(response), {"App 1"})
 
     def test_should_show_apps_with_search_by_summary(self):
         # when
         response = self.client.get(reverse("app-list") + "?search=" + quote("alpha"))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertIn("App 1", response.rendered_content)
-        self.assertNotIn("App 2", response.rendered_content)
+        self.assertSetEqual(self.apps_in_response(response), {"App 1"})
 
     def test_should_show_apps_with_search_by_description(self):
         # when
         response = self.client.get(reverse("app-list") + "?search=" + quote("omega"))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertIn("App 1", response.rendered_content)
-        self.assertNotIn("App 2", response.rendered_content)
+        self.assertSetEqual(self.apps_in_response(response), {"App 1"})
 
     def test_should_redirect_to_default_category_by_default(self):
         # given
