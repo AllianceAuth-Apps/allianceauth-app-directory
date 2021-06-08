@@ -3,6 +3,15 @@ from django.test import TestCase
 from ..templatetags import catalog
 
 
+class FakeRequest:
+    def __init__(self, path="", full_path="") -> None:
+        self.path = path
+        self._full_path = full_path
+
+    def get_full_path(self):
+        return self._full_path
+
+
 class TestRatingStars(TestCase):
     def test_should_return_correct_numbers_1(self):
         # when
@@ -101,11 +110,6 @@ class TestRatingStars(TestCase):
         self.assertIsNone(result)
 
 
-class FakeRequest:
-    def __init__(self, path) -> None:
-        self.path = path
-
-
 class TestNavActive(TestCase):
     def test_should_return_active_when_key_in_path(self):
         # given
@@ -138,3 +142,45 @@ class TestNavActive(TestCase):
         result = catalog.nav_active(context, "alpha")
         # then
         self.assertEqual(result, "")
+
+
+class TestPagingUrl(TestCase):
+    def test_should_handle_url_without_query(self):
+        # given
+        context = {"request": FakeRequest(full_path="/mysite/alpha")}
+        # when
+        result = catalog.paging_url(context, "3")
+        # then
+        self.assertEqual(result, "/mysite/alpha?page=3")
+
+    def test_should_handle_url_with_other_query(self):
+        # given
+        context = {"request": FakeRequest(full_path="/mysite/alpha?search=xxx")}
+        # when
+        result = catalog.paging_url(context, "3")
+        # then
+        self.assertEqual(result, "/mysite/alpha?search=xxx&page=3")
+
+    def test_should_handle_url_with_page_query(self):
+        # given
+        context = {"request": FakeRequest(full_path="/mysite/alpha?page=1")}
+        # when
+        result = catalog.paging_url(context, "3")
+        # then
+        self.assertEqual(result, "/mysite/alpha?page=3")
+
+    def test_should_handle_url_with_mixed_query(self):
+        # given
+        context = {"request": FakeRequest(full_path="/mysite/alpha?search=xxx&page=1")}
+        # when
+        result = catalog.paging_url(context, "3")
+        # then
+        self.assertEqual(result, "/mysite/alpha?search=xxx&page=3")
+
+    def test_should_handle_missing_page(self):
+        # given
+        context = {"request": FakeRequest(full_path="/mysite/alpha")}
+        # when
+        result = catalog.paging_url(context, None)
+        # then
+        self.assertEqual(result, "/mysite/alpha")

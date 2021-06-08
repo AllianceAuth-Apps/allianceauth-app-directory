@@ -1,3 +1,5 @@
+from urllib.parse import parse_qs, urlencode, urlparse
+
 from django import template
 from django.urls import reverse
 
@@ -45,3 +47,15 @@ def nav_active_url(context, url) -> str:
     except (KeyError, AttributeError):
         pass
     return ""
+
+
+@register.simple_tag(takes_context=True)
+def paging_url(context, page) -> str:
+    """Returns url with page query."""
+    if page is None:
+        return context["request"].get_full_path()
+    result = urlparse(context["request"].get_full_path())
+    query = parse_qs(result.query)
+    query["page"] = [int(page)]
+    new_query = urlencode(query, doseq=True)
+    return f"{result.path}?{new_query}" if new_query else result.path
