@@ -3,7 +3,7 @@
 <ul>
     {% for app in page_obj %}
     <div class="list-group">
-        <a href="{% url 'app-detail' app.pk %}" class="list-group-item list-group-item-action">
+        <a href="{% url 'app-detail' app.pypi_name %}" class="list-group-item list-group-item-action">
             <strong>{{ app.name }}</strong>&nbsp;&nbsp;&nbsp;&nbsp;
             {{ app.summary|truncatechars:100 }}
             <span class="float-end">

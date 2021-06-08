@@ -1,12 +1,15 @@
+from unittest.mock import patch
 from urllib.parse import quote
 
 from django.test import TestCase
 from django.urls import reverse
+from django_webtest import WebTest
 from eve_auth.tools.test_tools import create_fake_user
 
 from .. import views
 from ..models import App, Category, Review
 from ..views import SpecialCategory
+from .fixtures.load_pypi import _pypi_data
 
 
 class TestFunctions(TestCase):
@@ -32,7 +35,7 @@ class TestBasicViews(TestCase):
         # then
         self.assertEqual(response.status_code, 200)
 
-    def test_should_open_faw(self):
+    def test_should_open_faq(self):
         # when
         response = self.client.get(reverse("faq"))
         # then
@@ -161,7 +164,7 @@ class TestAppListView(TestCase):
         )
 
 
-class TestAppCreateView(TestCase):
+class TestAppCreateView(WebTest):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
@@ -171,14 +174,117 @@ class TestAppCreateView(TestCase):
         cls.category_2 = Category.objects.create(verbose_name="Category 2")
         cls.user = create_fake_user(1001, "Bruce Wayne")
 
+    @patch("catalog.core.pypi.project_info", lambda x: _pypi_data["info"])
     def test_should_create_new_app_and_show_it(self):
         # given
-        self.client.force_login(self.user)
+        pypi_name = "app-1"
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-create"))
         # when
-        response = self.client.post(
-            reverse("app-create"),
-            {"name": "My App", "pypi_name": "my_app", "category": "1"},
-        )
+        form = res.form
+        form["name"] = "My App"
+        form["pypi_name"] = pypi_name
+        res = form.submit()
         # then
-        app = App.objects.get(name="My App")
-        self.assertEqual(response.url, reverse("app-detail", kwargs={"pk": app.pk}))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
+        self.assertTrue(App.objects.filter(pypi_name=pypi_name).exists())
+
+
+class TestAppUpdateView(WebTest):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        category = Category.objects.create(verbose_name="Category 1")
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=category,
+            created_by=cls.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+
+    @patch("catalog.core.pypi.project_info", lambda x: _pypi_data["info"])
+    def test_should_update_app(self):
+        # given
+        pypi_name = "app-1"
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-update", args=[pypi_name]))
+        # when
+        form = res.form
+        form["name"] = "App 2"
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
+        my_app = App.objects.get(pypi_name=pypi_name)
+        self.assertEqual(my_app.name, "App 2")
+
+
+class TestAppDeleteView(WebTest):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        category = Category.objects.create(verbose_name="Category 1")
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=category,
+            created_by=cls.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+
+    def test_should_delete_app(self):
+        # given
+        pypi_name = "app-1"
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-delete", args=[pypi_name]))
+        # when
+        form = res.form
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-list"))
+        self.assertFalse(App.objects.filter(pypi_name=pypi_name).exists())
+
+    def test_should_not_delete_app(self):
+        # given
+        pypi_name = "app-1"
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-delete", args=[pypi_name]))
+        # when
+        res = res.click(linkid="btnCancel")
+        # then
+        self.assertEqual(res.status_code, 200)
+        res.mustcontain("App 1")
+        self.assertTrue(App.objects.filter(pypi_name=pypi_name).exists())
+
+
+class TestAppDetailView(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        category = Category.objects.create(verbose_name="Category 1")
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+        cls.app = App.objects.create(
+            name="App 1",
+            pypi_name="app_1",
+            category=category,
+            created_by=cls.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+
+    def test_should_show_app(self):
+        # when
+        response = self.client.get(reverse("app-detail", args=[self.app.pypi_name]))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("App 1", response.rendered_content)

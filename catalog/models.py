@@ -65,7 +65,7 @@ class App(models.Model):
         return self.name
 
     def get_absolute_url(self):
-        return reverse("app-detail", kwargs={"pk": self.pk})
+        return reverse("app-detail", kwargs={"slug": self.pypi_name})
 
     def clean(self):
         if self.pypi_name:
@@ -103,7 +103,7 @@ class App(models.Model):
                 info["description_content_type"]
             )
             self.homepage_url = info["home_page"]
-            self.last_published = info["last_published"]
+            # self.last_published = info["last_published"]
             self.license = info["license"]
             self.summary = info["summary"]
             self.version = info["version"]
@@ -153,4 +153,4 @@ class Review(models.Model):
         return f"{self.app}-{self.pk}"
 
     def get_absolute_url(self):
-        return reverse("app-detail", kwargs={"pk": self.app.pk})
+        return reverse("app-detail", kwargs={"slug": self.app.pypi_name})

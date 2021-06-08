@@ -53,8 +53,8 @@
             {% endif %}
         {% endif %}
         {% if user == object.created_by %}
-            <a class="btn btn-outline-warning" href="{% url 'app-update' object.pk %}" role="button">Edit</a>
-            <a class="btn btn-outline-danger" href="{% url 'app-delete' object.pk %}" role="button">Delete</a>
+            <a class="btn btn-outline-warning" href="{% url 'app-update' object.pypi_name %}" role="button">Edit</a>
+            <a class="btn btn-outline-danger" href="{% url 'app-delete' object.pypi_name %}" role="button">Delete</a>
         {% endif %}
     </div>
 {% else %}

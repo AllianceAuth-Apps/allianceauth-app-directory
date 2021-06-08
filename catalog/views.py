@@ -128,6 +128,7 @@ class AppDetailView(DetailView):
     """Render detail view of an app."""
 
     model = App
+    slug_field = "pypi_name"
 
     def get_queryset(self):
         qs = (
@@ -171,12 +172,14 @@ class AppUpdateView(LoginRequiredMixin, UpdateView):
 
     model = App
     form_class = AppForm
+    slug_field = "pypi_name"
 
 
 class AppDeleteView(LoginRequiredMixin, DeleteView):
     """Render view for deleting an app after confirmation."""
 
     model = App
+    slug_field = "pypi_name"
     success_url = reverse_lazy("app-list")
 
 
@@ -187,7 +190,7 @@ class ReviewCreateView(LoginRequiredMixin, CreateView):
     form_class = ReviewForm
 
     def get_initial(self):
-        app = get_object_or_404(App, pk=self.kwargs.get("pk"))
+        app = get_object_or_404(App, pypi_name=self.kwargs.get("slug"))
         return {"app": app}
 
     def form_valid(self, form):
@@ -196,7 +199,7 @@ class ReviewCreateView(LoginRequiredMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["app"] = get_object_or_404(App, pk=self.kwargs.get("pk"))
+        context["app"] = get_object_or_404(App, pypi_name=self.kwargs.get("slug"))
         return context
 
 

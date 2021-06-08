@@ -16,7 +16,7 @@
         <button type="submit" class="btn btn-primary">Save</button>
         <a
             class="btn btn-secondary"
-            href="{% if object.pk %}{% url 'app-detail' object.pk %}{% else %}{% url 'app-list' %}{% endif %}"
+            href="{% if object.pk %}{% url 'app-detail' object.pypi_name %}{% else %}{% url 'app-list' %}{% endif %}"
             role="button">
             Cancel
         </a>
