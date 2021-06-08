@@ -74,7 +74,7 @@ class AppListView(ListView):
             if category == SpecialCategory.ALL_APPS:
                 apps_qs = apps_qs.all()
             elif category == SpecialCategory.TOP_RATED:
-                apps_qs = apps_qs.filter(rating_avg__gt=1).order_by("-rating_avg")[:5]
+                apps_qs = apps_qs.filter(rating_avg__gt=1)
             elif (
                 self.request.user.is_authenticated
                 and category == SpecialCategory.MY_APPS
@@ -84,6 +84,11 @@ class AppListView(ListView):
                 apps_qs = apps_qs.filter(category__name=category)
         else:
             apps_qs = apps_qs.none()
+
+        if category and category == SpecialCategory.TOP_RATED:
+            apps_qs = apps_qs.order_by("-rating_avg")[:5]
+        else:
+            apps_qs = apps_qs.order_by("name")
         return apps_qs
 
     def get_context_data(self, **kwargs):
@@ -115,7 +120,7 @@ class AppListView(ListView):
         context["page_title"] = title
         context["page_subtitle"] = subtitle
         context["SpecialCategory"] = SpecialCategory
-        self.request.session[LAST_LIST_PAGE] = self.request.path
+        self.request.session[LAST_LIST_PAGE] = self.request.get_full_path()
         return context
 
 

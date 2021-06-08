@@ -1,5 +1,4 @@
 {% extends "catalog/base.html" %}
-{% load catalog %}
 
 {% block content %}
 
@@ -14,21 +13,6 @@
             <h2>{{ page_title|default:"?" }}</h2>
             <p>{{ page_subtitle|default:"" }}</p>
             {% include "catalog/partials/app_list_items.html" %}
-
-            {% if page_obj.paginator.num_pages > 1 %}
-
-            {% if page_obj.has_previous %}
-                <a href="{% paging_url page_obj.previous_page_number %}">previous</a>
-            {% endif %}
-
-            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-
-            {% if page_obj.has_next %}
-                <a href="{% paging_url page_obj.next_page_number %}">next</a>
-            {% endif %}
-
-        {% endif %}
-
         </div>
     </div>
 

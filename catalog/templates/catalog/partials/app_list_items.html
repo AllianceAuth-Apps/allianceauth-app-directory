@@ -1,7 +1,7 @@
 {% load catalog %}
 
 <ul>
-    {% for app in app_list|dictsort:"name" %}
+    {% for app in page_obj %}
     <div class="list-group">
         <a href="{% url 'app-detail' app.pk %}" class="list-group-item list-group-item-action">
             <strong>{{ app.name }}</strong>&nbsp;&nbsp;&nbsp;&nbsp;
@@ -16,4 +16,45 @@
     {% endfor %}
 </ul>
 
-<p class="text-muted">Total entries: {{ app_list.count }}</p>
+<div class="row">
+    <div class="col">
+        <p class="text-muted">Total entries: {{ paginator.count }}</p>
+    </div>
+    <div class="col">
+        <div class="pagination">
+            <span class="step-links">
+                {% if page_obj.has_previous %}
+                    <a href="{% paging_url 1 %}">&laquo; first</a>
+                    <a href="{% paging_url page_obj.previous_page_number %}">previous</a>
+                {% endif %}
+
+                <span class="current">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="{% paging_url page_obj.next_page_number %}">next</a>
+                    <a href="{% paging_url page_obj.paginator.num_pages %}">last &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+{% comment %} <nav aria-label="Page navigation example">
+    <ul class="pagination">
+        <li class="page-item">
+            <a class="page-link" href="#" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        <li class="page-item"><a class="page-link" href="#">1</a></li>
+        <li class="page-item"><a class="page-link" href="#">2</a></li>
+        <li class="page-item"><a class="page-link" href="#">3</a></li>
+        <li class="page-item">
+            <a class="page-link" href="#" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+</nav> {% endcomment %}
