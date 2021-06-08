@@ -7,6 +7,6 @@
         <p><strong>{{ object.summary }}</strong></p>
         <p>{{ object.details }}</p>
         <button type="submit" class="btn btn-outline-danger">Confirm</button>
-        <a class="btn btn-outline-secondary" href="{% url 'app-detail' object.app.pypi_name %}" role="button">Cancel</a>
+        <a id="btnCancel" class="btn btn-outline-secondary" href="{% url 'app-detail' object.app.pypi_name %}" role="button">Cancel</a>
     </form>
 {% endblock %}

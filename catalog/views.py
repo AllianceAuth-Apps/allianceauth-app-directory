@@ -21,8 +21,8 @@ LAST_LIST_PAGE = "last-list-page"
 
 class SpecialCategory(TextChoices):
     ALL_APPS = "all", "All Apps"
-    MY_APPS = "my_apps", "My Apps"
-    TOP_RATED = "top", "Top Rated"
+    MY_APPS = "my-apps", "My Apps"
+    TOP_RATED = "top-rated", "Top Rated"
 
     @property
     def subtitle(self) -> str:
@@ -207,4 +207,6 @@ class ReviewDeleteView(LoginRequiredMixin, DeleteView):
     """Render view for deleting a review after confirmation."""
 
     model = Review
-    success_url = "/catalog/apps/{app_id}"
+
+    def get_success_url(self) -> str:
+        return reverse("app-detail", args=[self.object.app.pypi_name])

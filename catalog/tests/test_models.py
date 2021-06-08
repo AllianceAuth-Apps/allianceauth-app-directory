@@ -126,7 +126,7 @@ class TestCategory(TestCase):
         # when
         category = Category.objects.create(verbose_name="Test öäü yo")
         # then
-        self.assertEqual(category.name, "test_____yo")
+        self.assertEqual(category.name, "test-oau-yo")
         self.assertEqual(category.verbose_name, "Test öäü yo")
 
     def test_should_return_verbose_name(self):

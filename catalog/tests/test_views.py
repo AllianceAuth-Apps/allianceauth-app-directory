@@ -272,9 +272,9 @@ class TestAppDetailView(TestCase):
         super().setUpClass()
         category = Category.objects.create(verbose_name="Category 1")
         cls.user = create_fake_user(1001, "Bruce Wayne")
-        cls.app = App.objects.create(
+        App.objects.create(
             name="App 1",
-            pypi_name="app_1",
+            pypi_name="app-1",
             category=category,
             created_by=cls.user,
             author="Batman",
@@ -284,7 +284,88 @@ class TestAppDetailView(TestCase):
 
     def test_should_show_app(self):
         # when
-        response = self.client.get(reverse("app-detail", args=[self.app.pypi_name]))
+        response = self.client.get(reverse("app-detail", args=["app-1"]))
         # then
         self.assertEqual(response.status_code, 200)
         self.assertIn("App 1", response.rendered_content)
+
+
+class TestReviewCreateView(WebTest):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        category = Category.objects.create(verbose_name="Category 1")
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.app_slug = "app-1"
+        App.objects.create(
+            name="App 1",
+            pypi_name=cls.app_slug,
+            category=category,
+            created_by=cls.user_1001,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+
+    def test_should_create_new_review(self):
+        # given
+        self.app.set_user(self.user_1002)
+        res = self.app.get(reverse("review-create", args=[self.app_slug]))
+        # when
+        form = res.form
+        form["summary"] = "Great app"
+        form["rating"] = 3
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
+        review = App.objects.get(pypi_name=self.app_slug).reviews.first()
+        self.assertEqual(review.summary, "Great app")
+        self.assertEqual(review.rating, 3)
+        self.assertEqual(review.author, self.user_1002)
+
+
+class TestReviewDeleteView(WebTest):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        category = Category.objects.create(verbose_name="Category 1")
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.app_slug = "app-1"
+        my_app = App.objects.create(
+            name="App 1",
+            pypi_name=cls.app_slug,
+            category=category,
+            created_by=cls.user_1001,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+        cls.review = Review.objects.create(
+            app=my_app, author=cls.user_1002, summary="summary", rating=3
+        )
+
+    def test_should_delete_app(self):
+        # given
+        self.app.set_user(self.user_1002)
+        res = self.app.get(reverse("review-delete", args=[self.review.pk]))
+        # when
+        form = res.form
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
+        self.assertFalse(Review.objects.filter(pk=self.review.pk).exists())
+
+    def test_should_not_delete_app(self):
+        # given
+        self.app.set_user(self.user_1002)
+        res = self.app.get(reverse("review-delete", args=[self.review.pk]))
+        # when
+        res = res.click(linkid="btnCancel")
+        # then
+        self.assertEqual(res.status_code, 200)
+        res.mustcontain("App 1")
+        self.assertTrue(Review.objects.filter(pk=self.review.pk).exists())

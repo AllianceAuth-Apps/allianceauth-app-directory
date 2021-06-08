@@ -1,11 +1,10 @@
-import re
-
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.functional import cached_property
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from .core import pypi
@@ -69,6 +68,7 @@ class App(models.Model):
 
     def clean(self):
         if self.pypi_name:
+            self.pypi_name = slugify(self.pypi_name)
             if not self.update_from_pypi(save_model=False):
                 raise ValidationError(
                     {
@@ -130,11 +130,8 @@ class Category(models.Model):
         return self.verbose_name
 
     def save(self, *args, **kwargs) -> None:
-        self.name = self._sanitize_name(self.verbose_name)
+        self.name = slugify(self.verbose_name)
         return super().save(*args, **kwargs)
-
-    def _sanitize_name(self, name: str) -> str:
-        return re.sub(r"[^a-zA-Z0-9_@\.\+-]", "_", name.lower())
 
 
 class Review(models.Model):
