@@ -4,10 +4,10 @@ import requests_mock
 
 from django.test import TestCase
 
-from ..helpers import pypi
+from ..core import pypi
 from .fixtures.load_pypi import _pypi_data
 
-MODULE_PATH = "catalog.helpers.pypi"
+MODULE_PATH = "catalog.core.pypi"
 
 
 class TestPyPi(TestCase):
