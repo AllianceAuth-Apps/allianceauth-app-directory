@@ -16,14 +16,14 @@ def rating_stars(score):
     except ValueError:
         return None
     score_rounded = round(2 * score_normalized) / 2
-    has_half_star = int(score_normalized) < score_normalized
+    has_half_star = int(score_rounded) < score_rounded
+    full_stars_range = range(int(score_rounded))
+    empty_stars_range = range(5 - int(score_rounded) - (1 if has_half_star else 0))
     return {
         "score": score_normalized,
-        "full_stars_range": range(int(score_rounded)),
+        "full_stars_range": full_stars_range,
         "has_half_star": has_half_star,
-        "empty_stars_range": range(
-            5 - int(score_rounded) - (1 if has_half_star else 0)
-        ),
+        "empty_stars_range": empty_stars_range,
     }
 
 

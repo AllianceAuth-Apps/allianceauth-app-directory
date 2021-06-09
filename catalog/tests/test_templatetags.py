@@ -69,6 +69,20 @@ class TestRatingStars(TestCase):
             },
         )
 
+    def test_should_return_correct_numbers_5(self):
+        # when
+        result = catalog.rating_stars(3.9)
+        # then
+        self.assertDictEqual(
+            result,
+            {
+                "score": 3.9,
+                "full_stars_range": range(4),
+                "has_half_star": False,
+                "empty_stars_range": range(1),
+            },
+        )
+
     def test_should_handle_too_high_score(self):
         # when
         result = catalog.rating_stars(10)

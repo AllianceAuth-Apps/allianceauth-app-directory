@@ -26,7 +26,7 @@ class SpecialCategory(TextChoices):
 
     @property
     def subtitle(self) -> str:
-        my_map = {self.TOP_RATED: "Top 5 rated apps"}
+        my_map = {self.TOP_RATED: "Top 10 rated apps"}
         return my_map[self] if self in my_map else ""
 
 
@@ -49,7 +49,7 @@ def faq(request):
 class AppListView(ListView):
     """Render list of apps with different filters applied."""
 
-    paginate_by = 5
+    paginate_by = 15
 
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
@@ -86,7 +86,7 @@ class AppListView(ListView):
             apps_qs = apps_qs.none()
 
         if category and category == SpecialCategory.TOP_RATED:
-            apps_qs = apps_qs.order_by("-rating_avg")[:5]
+            apps_qs = apps_qs.order_by("-rating_avg")[:10]
         else:
             apps_qs = apps_qs.order_by("name")
         return apps_qs
