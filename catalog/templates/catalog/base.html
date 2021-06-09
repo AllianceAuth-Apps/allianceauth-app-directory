@@ -14,10 +14,11 @@
         <meta name="color-scheme" content="light dark">
 
         <!-- Replace the Bootstrap CSS with the Bootstrap-Dark Variant CSS -->
-        <link href="{% static 'vendor/bootstrap-dark-5@1.0.1/dist/css/bootstrap-dark.min.css' %}" rel="stylesheet">
+        <link href="{% static 'vendor/bootstrap-dark-5-1.0.1/dist/css/bootstrap-dark.min.css' %}" rel="stylesheet">
 
         <!-- Font Awesome -->
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+        <link href="{% static 'vendor/fontawesome-free-5.15.3-web/css/all.min.css' %}" rel="stylesheet">
+        {% comment %} <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"> {% endcomment %}
 
         <title>{{ settings.SITE_NAME }}</title>
 
