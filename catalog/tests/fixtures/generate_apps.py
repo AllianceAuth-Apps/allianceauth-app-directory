@@ -1,0 +1,48 @@
+# flake8: noqa
+
+import os
+import sys
+from pathlib import Path
+
+myauth_dir = Path(__file__).parent.parent.parent.parent.parent / "appdir"
+sys.path.insert(0, str(myauth_dir))
+
+import django
+from django.apps import apps
+
+# init and setup django project
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "appdir.settings.local")
+django.setup()
+
+# Main script
+from random import randint
+
+from django.utils.text import slugify
+from eve_auth.tools.test_tools import create_fake_user
+
+from catalog.models import App, Category, Review
+
+user_1 = create_fake_user(93135668, "CCP Rise")
+user_2 = create_fake_user(91224790, "CCP Seagull")
+verbose_name = "Demo Apps"
+category, _ = Category.objects.get_or_create(
+    verbose_name=verbose_name, name=slugify(verbose_name)
+)
+
+for _ in range(1, 100):
+    id = randint(1000000000, 2000000000)
+    name = f"Demo App #{id}"
+    pypi_name = slugify(name)
+    app, _ = App.objects.get_or_create(
+        pypi_name=pypi_name,
+        defaults={
+            "created_by": user_1,
+            "name": name,
+            "category": category,
+            "summary": "Generated app entry",
+        },
+    )
+    for _ in range(10):
+        Review.objects.create(
+            app=app, summary="Generated review", author=user_2, rating=randint(1, 5)
+        )

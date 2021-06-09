@@ -52,7 +52,9 @@ def nav_active_url(context, url) -> str:
 @register.simple_tag(takes_context=True)
 def paging_url(context, page) -> str:
     """Returns url with page query."""
-    if page is None:
+    try:
+        page = int(page)
+    except (ValueError, TypeError):
         return context["request"].get_full_path()
     result = urlparse(context["request"].get_full_path())
     query = parse_qs(result.query)
