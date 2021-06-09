@@ -122,7 +122,7 @@ class AppListView(ListView):
         context["SpecialCategory"] = SpecialCategory
         page_obj = context["page_obj"]
         context["page_range"] = page_obj.paginator.get_elided_page_range(
-            page_obj.number
+            page_obj.number, on_each_side=2
         )
         self.request.session[LAST_LIST_PAGE] = self.request.get_full_path()
         return context

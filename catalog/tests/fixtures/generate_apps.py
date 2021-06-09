@@ -17,13 +17,21 @@ django.setup()
 # Main script
 from random import randint
 
+from django.contrib.auth.models import User
 from django.utils.text import slugify
 from eve_auth.tools.test_tools import create_fake_user
 
 from catalog.models import App, Category, Review
 
-user_1 = create_fake_user(93135668, "CCP Rise")
-user_2 = create_fake_user(91224790, "CCP Seagull")
+user_1 = User.objects.filter(eve_character__character_id=93135668).first()
+if not user_1:
+    user_1 = create_fake_user(93135668, "CCP Rise")
+
+
+user_2 = User.objects.filter(eve_character__character_id=91224790).first()
+if not user_2:
+    user_2 = create_fake_user(91224790, "CCP Seagull")
+
 verbose_name = "Demo Apps"
 category, _ = Category.objects.get_or_create(
     verbose_name=verbose_name, name=slugify(verbose_name)
