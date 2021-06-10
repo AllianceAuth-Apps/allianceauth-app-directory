@@ -1,18 +1,24 @@
 {% load catalog %}
+{% load static %}
 
 <ul>
     {% for app in page_obj %}
-    <div class="list-group">
-        <a href="{% url 'app-detail' app.pypi_name %}" class="list-group-item list-group-item-action">
-            <strong>{{ app.name }}</strong>&nbsp;&nbsp;&nbsp;&nbsp;
-            {{ app.summary|truncatechars:100 }}
-            <span class="float-end">
-                {% rating_stars app.rating_avg %}
-                &nbsp;&nbsp;
-                <i class="fas fa-chevron-right"></i>
-            </span>
-        </a>
-    </div>
+        <div class="list-group">
+            <a href="{% url 'app-detail' app.pypi_name %}" class="list-group-item list-group-item-action">
+                <div class="row align-items-center app-item">
+                    <div class="col-10">
+                        <img class="rounded app-icon-small" src="{{ app.valid_icon_url }}">
+                        &nbsp;&nbsp;<strong>{{ app.name }}</strong>&nbsp;&nbsp;&nbsp;&nbsp;
+                        {{ app.summary|truncatechars:80 }}
+                    </div>
+                    <div class="col-2 text-end">
+                        {% rating_stars app.rating_avg %}
+                        &nbsp;&nbsp;
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
     {% endfor %}
 </ul>
 

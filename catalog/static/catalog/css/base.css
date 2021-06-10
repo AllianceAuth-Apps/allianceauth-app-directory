@@ -9,3 +9,17 @@ main>.container {
 .eve-auth-user-icon {
     border-radius: 50%;
 }
+
+.app-icon {
+    width: 80px;
+    height: 80px;
+}
+
+.app-icon-small {
+    width: 30px;
+    height: 30px;
+}
+
+.app-item {
+    height: 47px;
+}

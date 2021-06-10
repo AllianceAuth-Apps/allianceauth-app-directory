@@ -5,6 +5,10 @@ from django import forms
 from .models import App, Category, Review
 
 
+class ImageWidget(forms.widgets.ClearableFileInput):
+    template_name = "catalog/widgets/image_widget.html"
+
+
 class AppForm(forms.ModelForm):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
@@ -12,7 +16,8 @@ class AppForm(forms.ModelForm):
 
     class Meta:
         model = App
-        fields = ("name", "pypi_name", "category")
+        fields = ("name", "pypi_name", "category", "icon")
+        widgets = {"icon": ImageWidget}
 
 
 class ReviewForm(forms.ModelForm):

@@ -1,4 +1,7 @@
+import string
+
 from django.conf import settings
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -53,6 +56,7 @@ class App(models.Model):
         max_length=2, choices=ContentType.choices, default=ContentType.UNKNOWN
     )
     homepage_url = models.URLField(max_length=1024, default="")
+    icon = models.ImageField(upload_to="uploads/", default="", blank=True)
     last_published = models.DateTimeField(default=None, null=True)
     license = models.CharField(max_length=255, default="")
     summary = models.TextField()
@@ -93,6 +97,20 @@ class App(models.Model):
             return f"https://pypi.org/project/{self.pypi_name}/"
         else:
             return "https://pypi.org/"
+
+    @property
+    def fake_icon_url(self) -> str:
+        """Return fake icon URL for this app."""
+        char = self.name[0:1].lower()
+        char = char if char in string.ascii_lowercase else "a"
+        return staticfiles_storage.url(f"/catalog/img/fake_icons/icon_{char}.png")
+
+    @property
+    def valid_icon_url(self) -> str:
+        """Return icon ULR if it exists or else the fake icon URL."""
+        if self.icon:
+            return self.icon.url
+        return self.fake_icon_url
 
     def update_from_pypi(self, save_model=True) -> bool:
         info = pypi.project_info(self.pypi_name)
