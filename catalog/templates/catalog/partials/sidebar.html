@@ -34,5 +34,5 @@
 </ul>
 <hr>
 {% if user.is_authenticated and user.eve_character %}
-    <a class="btn btn-outline-success" href="{% url 'app-create' %}">Add new app</a>
+    <a id="btnCreateApp" class="btn btn-outline-success" href="{% url 'app-create' %}">Add new app</a>
 {% endif %}

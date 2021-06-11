@@ -1,8 +1,127 @@
+from unittest.mock import patch
+
 from django.urls import reverse
 from django_webtest import WebTest
 from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category, Review
+from ..views import SpecialCategory
+from .fixtures.load_pypi import _pypi_data
+
+
+class TestApps(WebTest):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category_1 = Category.objects.create(
+            verbose_name="Category 1", is_default=True
+        )
+        cls.category_2 = Category.objects.create(verbose_name="Category 2")
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+
+    @patch("catalog.core.pypi.project_info", lambda x: _pypi_data["info"])
+    def test_should_create_new_app(self):
+        # given
+        pypi_name = "app-1"
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
+        # when
+        res = res.click(linkid="btnCreateApp")
+        form = res.form
+        form["name"] = "My App"
+        form["pypi_name"] = pypi_name
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
+        self.assertTrue(App.objects.filter(pypi_name=pypi_name).exists())
+
+    @patch("catalog.core.pypi.project_info", lambda x: _pypi_data["info"])
+    def test_should_update_app(self):
+        # given
+        pypi_name = "app-1"
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            created_by=self.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-detail", args=[pypi_name]))
+        # when
+        res = res.click(linkid="btnEditApp")
+        form = res.form
+        form["name"] = "App 2"
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
+        my_app = App.objects.get(pypi_name=pypi_name)
+        self.assertEqual(my_app.name, "App 2")
+
+    def test_should_delete_app(self):
+        # given
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            created_by=self.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        pypi_name = "app-1"
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-detail", args=[pypi_name]))
+        # when
+        res = res.click(linkid="btnDeleteApp")
+        form = res.form
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-list"))
+        self.assertFalse(App.objects.filter(pypi_name=pypi_name).exists())
+
+    def test_should_not_delete_app(self):
+        # given
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            created_by=self.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        pypi_name = "app-1"
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-detail", args=[pypi_name]))
+        # when
+        res = res.click(linkid="btnDeleteApp")
+        res = res.click(linkid="btnCancel")
+        # then
+        self.assertEqual(res.status_code, 200)
+        res.mustcontain("App 1")
+        self.assertTrue(App.objects.filter(pypi_name=pypi_name).exists())
+
+    def test_should_show_app_detail(self):
+        # when
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            created_by=self.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        res = self.app.get(reverse("app-detail", args=["app-1"]))
+        # then
+        self.assertEqual(res.status_code, 200)
+        res.mustcontain("App 1")
 
 
 class TestReviews(WebTest):
