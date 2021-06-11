@@ -39,10 +39,10 @@ def nav_active(context, key: str) -> str:
 
 
 @register.simple_tag(takes_context=True)
-def nav_active_url(context, url) -> str:
+def nav_active_url(context, url, *args, **kwargs) -> str:
     """Return 'active' when url is the current path."""
     try:
-        if reverse(url) == context["request"].path:
+        if reverse(url, args=args, kwargs=kwargs) == context["request"].path:
             return "active"
     except (KeyError, AttributeError):
         pass

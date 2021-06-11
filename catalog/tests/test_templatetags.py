@@ -1,4 +1,6 @@
+from django.template import Context, Template
 from django.test import TestCase
+from django.urls import reverse
 
 from ..templatetags import catalog
 
@@ -156,6 +158,50 @@ class TestNavActive(TestCase):
         result = catalog.nav_active(context, "alpha")
         # then
         self.assertEqual(result, "")
+
+
+class TestNavActiveUrl(TestCase):
+    def test_should_return_active_when_url_in_path(self):
+        # given
+        template = Template("{% load catalog %}{% nav_active_url 'faq' %}")
+        context = Context({"request": FakeRequest(path=reverse("faq"))})
+        # when
+        result = template.render(context)
+        # then
+        self.assertEqual(result, "active")
+
+    def test_should_return_nothing_when_url_not_in_path(self):
+        # given
+        template = Template("{% load catalog %}{% nav_active_url 'index' %}")
+        context = Context({"request": FakeRequest(path=reverse("faq"))})
+        # when
+        result = template.render(context)
+        # then
+        self.assertEqual(result, "")
+
+    def test_should_return_active_when_url_in_path_with_args(self):
+        # given
+        template = Template("{% load catalog %}{% nav_active_url 'app-list' 'all' %}")
+        context = Context(
+            {"request": FakeRequest(path=reverse("app-list", args=["all"]))}
+        )
+        # when
+        result = template.render(context)
+        # then
+        self.assertEqual(result, "active")
+
+    def test_should_return_active_when_url_in_path_with_kwargs(self):
+        # given
+        template = Template(
+            "{% load catalog %}{% nav_active_url 'app-list' category='all' %}"
+        )
+        context = Context(
+            {"request": FakeRequest(path=reverse("app-list", args=["all"]))}
+        )
+        # when
+        result = template.render(context)
+        # then
+        self.assertEqual(result, "active")
 
 
 class TestPagingUrl(TestCase):

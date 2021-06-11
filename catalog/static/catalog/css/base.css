@@ -13,13 +13,11 @@ main>.container {
 .app-icon {
     width: 72px;
     height: 72px;
-    border: 1px solid #eee;
 }
 
 .app-icon-small {
     width: 36px;
     height: 36px;
-    border: 1px solid #eee;
 }
 
 .app-item {
