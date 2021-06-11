@@ -1,6 +1,7 @@
 import datetime as dt
 
 import requests_mock
+from pytz import utc
 
 from django.test import TestCase
 
@@ -26,7 +27,9 @@ class TestPyPi(TestCase):
         result = pypi.project_info("dummy")
         # then
         self.assertEqual(result["name"], "aa-structures")
-        self.assertEqual(result["last_published"], dt.datetime(2021, 5, 22, 16, 31, 12))
+        self.assertEqual(
+            result["last_published"], dt.datetime(2021, 5, 22, 16, 31, 12, tzinfo=utc)
+        )
         self.assertEqual(result["description"][:12], "# Structures")
 
     def test_should_convert_markdown_to_html(self):

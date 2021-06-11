@@ -18,14 +18,9 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        apps_qs = App.objects.exclude(pypi_name="")
-        msg = f"Updating {apps_qs.count()} apps from PyPI..."
-        logger.info(msg)
+        apps_qs = App.objects.exclude(pypi_name="").exclude(category__name="demo-apps")
         if not options["silent"]:
-            self.stdout.write(msg)
-        for app in apps_qs:
-            app.update_from_pypi()
-        msg = "App update completed."
-        logger.info(msg)
+            self.stdout.write(f"Updating {apps_qs.count()} apps from PyPI...")
+        apps_qs.bulk_update_from_pypi()
         if not options["silent"]:
-            self.stdout.write(self.style.SUCCESS(msg))
+            self.stdout.write(self.style.SUCCESS("App update completed."))

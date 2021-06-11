@@ -5,6 +5,7 @@ from typing import Optional
 import bleach
 import markdown
 import requests
+from pytz import utc
 
 from django.utils.dateparse import parse_datetime
 from django.utils.safestring import mark_safe
@@ -37,7 +38,10 @@ def project_info(name: str) -> dict:
     if not data:
         return dict()
     info = data["info"]
-    info["last_published"] = _calc_last_published(data)
+    last_published = _calc_last_published(data)
+    if last_published:
+        last_published = utc.localize(last_published)
+    info["last_published"] = last_published
     return info
 
 
