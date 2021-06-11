@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from urllib.parse import quote
 
 from django.test import TestCase
@@ -7,6 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from .. import views
 from ..models import App, Category, Review
 from ..views import SpecialCategory
+from .fixtures.load_pypi import _pypi_info
 
 
 class TestFunctions(TestCase):
@@ -159,3 +161,84 @@ class TestAppListView(TestCase):
         self.assertEqual(
             response.url, reverse("app-list", args=[SpecialCategory.ALL_APPS])
         )
+
+
+@patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
+class TestApps(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category = Category.objects.create(verbose_name="Category", is_default=True)
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+
+    def test_should_not_update_app_from_someone_else(self):
+        # given
+        my_app = App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category,
+            created_by=self.user_1002,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        self.client.force_login(self.user_1001)
+        # when
+        res = self.client.post(
+            reverse("app-update", args=[my_app.pypi_name]),
+            {"name": "App 2", "pypi_name": "app-1", "category": 1},
+        )
+        # then
+        self.assertEqual(res.status_code, 404)
+        my_app.refresh_from_db()
+        self.assertEqual(my_app.name, "App 1")
+
+    def test_should_not_delete_app_from_someone_else(self):
+        # given
+        my_app = App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category,
+            created_by=self.user_1002,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        self.client.force_login(self.user_1001)
+        # when
+        res = self.client.post(reverse("app-delete", args=[my_app.pypi_name]))
+        # then
+        self.assertEqual(res.status_code, 404)
+        self.assertTrue(App.objects.filter(pypi_name=my_app.pypi_name).exists())
+
+
+class TestReviews(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        category = Category.objects.create(verbose_name="Category")
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.app_slug = "app-1"
+        cls.my_app = App.objects.create(
+            name="App 1",
+            pypi_name=cls.app_slug,
+            category=category,
+            created_by=cls.user_1001,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+
+    def test_should_not_delete_review_from_someone_else(self):
+        # given
+        review = Review.objects.create(
+            app=self.my_app, author=self.user_1002, summary="summary", rating=3
+        )
+        self.client.force_login(self.user_1001)
+        # when
+        res = self.client.post(reverse("review-delete", args=[review.pk]))
+        # then
+        self.assertEqual(res.status_code, 404)
+        self.assertTrue(Review.objects.filter(pk=review.pk).exists())

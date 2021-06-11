@@ -181,6 +181,11 @@ class AppUpdateView(LoginRequiredMixin, UpdateView):
     form_class = AppForm
     slug_field = "pypi_name"
 
+    def get_queryset(self):
+        """Return only apps that the current user has created."""
+        qs = super().get_queryset()
+        return qs.filter(created_by=self.request.user)
+
 
 class AppDeleteView(LoginRequiredMixin, DeleteView):
     """Render view for deleting an app after confirmation."""
@@ -188,6 +193,11 @@ class AppDeleteView(LoginRequiredMixin, DeleteView):
     model = App
     slug_field = "pypi_name"
     success_url = reverse_lazy("app-list")
+
+    def get_queryset(self):
+        """Return only apps that the current user has created."""
+        qs = super().get_queryset()
+        return qs.filter(created_by=self.request.user)
 
 
 class ReviewCreateView(LoginRequiredMixin, CreateView):
@@ -217,3 +227,8 @@ class ReviewDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_success_url(self) -> str:
         return reverse("app-detail", args=[self.object.app.pypi_name])
+
+    def get_queryset(self):
+        """Return only reviews that the current user has created."""
+        qs = super().get_queryset()
+        return qs.filter(author=self.request.user)
