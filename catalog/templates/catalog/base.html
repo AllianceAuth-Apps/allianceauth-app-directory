@@ -6,8 +6,18 @@
     <head>
         <!-- Required meta tags -->
         <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" type="image/png" href="{% static 'catalog/img/logo.png' %}"/>
+        <link rel="canonical" href="{{ settings.SITE_URL }}">
+        <meta name="description" content="{{ settings.SITE_DESCRIPTION }}">
+        <meta name="author" content="{{ settings.SITE_AUTHOR }}">
+        <meta name="keywords" content="Eve Online, Alliance Auth, Apps, Community" />
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="{{ settings.SITE_URL }}">
+        <meta property="og:title" content="{{ settings.SITE_NAME }}">
+        <meta property="og:image" content="{{ settings.SITE_URL }}{% static 'catalog/img/logo.png' %}">
+        <meta property="og:description" content="{{ settings.SITE_DESCRIPTION }}">
 
         <!-- The page supports both dark and light color schemes,
             and the page author prefers / default is light. -->

@@ -12,7 +12,12 @@ DEBUG = False
 
 ALLOWED_HOSTS = []
 
+# Basic site infos
 SITE_NAME = "Alliance Auth Apps"
+SITE_AUTHOR = "Erik Kalkoken"
+APPDIR_VERSION = "0.2.0dev2"
+SITE_DESCRIPTION = "Quickly find the apps you are looking for, discover new and interesting apps for your Alliance Auth installation or give developers feedback on their work by writing a review."
+SITE_URL = "https://apps.allianceauth.org"
 
 # Application definition
 
@@ -176,6 +181,3 @@ LOGIN_REDIRECT_URL = "/"
 
 # ESI
 ESI_USER_CONTACT_EMAIL = "erik.kalkoken@gmail.com"
-
-# Version
-APPDIR_VERSION = "0.2.0dev2"
