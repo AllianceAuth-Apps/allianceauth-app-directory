@@ -2,7 +2,7 @@
 {% load catalog %}
 {% load eve_auth %}
 
-<h4>Install</h4><p><code>pip install {{ object.pypi_name }}</code></p>
+{% comment %} <h4>Install</h4><p><code>pip install {{ object.pypi_name }}</code></p> {% endcomment %}
 <div class="row">
     <div class="col-sm-6"><h4>Version</h4><p>{{ object.version|default:"?" }}</p></div>
     <div class="col-sm-6"><h4>License</h4><p>{{ object.license|default:"?" }}</p></div>
@@ -49,7 +49,7 @@
             {% if user_has_review %}
                 <p class="text-muted">Thank you for your feedback!</p>
             {% else %}
-                <a class="btn btn-outline-primary" href="{% url 'review-create' object.pk %}" role="button">Add review</a>
+                <a id="btnAddReview" class="btn btn-outline-primary" href="{% url 'review-create' object.pypi_name %}" role="button">Add review</a>
             {% endif %}
         {% endif %}
         {% if user == object.created_by %}
