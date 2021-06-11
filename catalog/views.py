@@ -5,8 +5,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 
 # from django.contrib import messages
 from django.db.models import TextChoices
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.views.generic.base import TemplateView
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
@@ -38,12 +39,14 @@ def common_context(request):
     }
 
 
-def index(request):
-    return render(request, "catalog/index.html")
+class IndexView(TemplateView):
+
+    template_name = "catalog/index.html"
 
 
-def faq(request):
-    return render(request, "catalog/faq.html")
+class FaqView(TemplateView):
+
+    template_name = "catalog/faq.html"
 
 
 class AppListView(ListView):

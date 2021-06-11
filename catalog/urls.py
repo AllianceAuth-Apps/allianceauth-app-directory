@@ -1,19 +1,20 @@
 from django.urls import path
 
-from . import views
 from .views import (
     AppCreateView,
     AppDeleteView,
     AppDetailView,
     AppListView,
     AppUpdateView,
+    FaqView,
+    IndexView,
     ReviewCreateView,
     ReviewDeleteView,
 )
 
 urlpatterns = [
-    path("", views.index, name="index"),
-    path("faq", views.faq, name="faq"),
+    path("", IndexView.as_view(), name="index"),
+    path("faq", FaqView.as_view(), name="faq"),
     path("apps/list", AppListView.as_view(), name="app-list"),
     path("apps/list/<str:category>", AppListView.as_view(), name="app-list"),
     path("apps/detail/<str:slug>", AppDetailView.as_view(), name="app-detail"),

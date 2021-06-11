@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest.mock import patch
 
 from django.urls import reverse
@@ -61,6 +62,55 @@ class TestApps(WebTest):
         self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
         my_app = App.objects.get(pypi_name=pypi_name)
         self.assertEqual(my_app.name, "App 2")
+
+    @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
+    def test_should_add_logo_to_app(self):
+        # given
+        pypi_name = "app-1"
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            created_by=self.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-detail", args=[pypi_name]))
+        # when
+        res = res.click(linkid="btnEditApp")
+        form = res.form
+        file_path = Path(__file__).parent / "fixtures" / "truck.png"
+        res = form.submit(upload_files=[("icon", str(file_path))])
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
+        my_app = App.objects.get(pypi_name=pypi_name)
+        self.assertRegex(my_app.icon.name, r"uploads/truck.*.png")
+
+    @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
+    def test_should_not_add_logo_that_is_too_large(self):
+        # given
+        pypi_name = "app-1"
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            created_by=self.user,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        self.app.set_user(self.user)
+        res = self.app.get(reverse("app-detail", args=[pypi_name]))
+        # when
+        res = res.click(linkid="btnEditApp")
+        form = res.form
+        file_path = Path(__file__).parent / "fixtures" / "large_logo.png"
+        res = form.submit(upload_files=[("icon", str(file_path))])
+        # then
+        self.assertEqual(res.status_code, 200)
 
     def test_should_delete_app(self):
         # given

@@ -31,21 +31,24 @@ class App(models.Model):
             return cls(cls.values[idx])
 
     category = models.ForeignKey(
-        "Category", on_delete=models.CASCADE, related_name="apps"
+        "Category",
+        on_delete=models.CASCADE,
+        related_name="apps",
+        help_text="Category this app belongs to.",
     )
     created_on = models.DateTimeField(auto_now_add=True, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        help_text="User who created this app entry",
+        help_text="User who created this app entry.",
     )
     name = models.CharField(
-        max_length=255, unique=True, help_text="Verbose name of this app"
+        max_length=255, unique=True, help_text="Verbose name of this app."
     )
     pypi_name = models.CharField(
         max_length=255,
         unique=True,
-        help_text="Name of the related distribution package on PyPI",
+        help_text="Name of the related distribution package on PyPI.",
     )
     updated_on = models.DateTimeField(auto_now=True, blank=True)
 
@@ -56,7 +59,12 @@ class App(models.Model):
         max_length=2, choices=ContentType.choices, default=ContentType.UNKNOWN
     )
     homepage_url = models.URLField(max_length=1024, default="")
-    icon = models.ImageField(upload_to="uploads/", default="", blank=True)
+    icon = models.ImageField(
+        upload_to="uploads/",
+        default="",
+        blank=True,
+        help_text="Image to show as icon for this app. Max file size is 200 KB.",
+    )
     last_published = models.DateTimeField(default=None, null=True)
     license = models.CharField(max_length=255, default="")
     summary = models.TextField()
@@ -81,6 +89,15 @@ class App(models.Model):
                                 "Failed to fetch data from PyPI. "
                                 "Are you sure the name is correct?"
                             ),
+                        ]
+                    }
+                )
+        if self.icon:
+            if self.icon.size > 200 * 1024:
+                raise ValidationError(
+                    {
+                        "icon": [
+                            _("File is too large. Max allowed size is 200 KB."),
                         ]
                     }
                 )
