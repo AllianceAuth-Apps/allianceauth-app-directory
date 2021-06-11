@@ -17,8 +17,6 @@ from .models import App, Category, Review
 
 logger = logging.getLogger(__name__)
 
-LAST_LIST_PAGE = "last-list-page"
-
 
 class SpecialCategory(TextChoices):
     ALL_APPS = "all", "All Apps"
@@ -127,7 +125,6 @@ class AppListView(ListView):
         context["page_range"] = page_obj.paginator.get_elided_page_range(
             page_obj.number, on_each_side=2
         )
-        self.request.session[LAST_LIST_PAGE] = self.request.get_full_path()
         return context
 
 
@@ -155,7 +152,6 @@ class AppDetailView(DetailView):
             self.request.user.is_authenticated
             and self.object.reviews.filter(author=self.request.user).exists()
         )
-        context["last_list_page_path"] = self.request.session.get(LAST_LIST_PAGE)
         return context
 
 
