@@ -1,7 +1,7 @@
 {% load catalog %}
 {% load static %}
 
-<ul>
+<ul class="ul-apps">
     {% for app in page_obj %}
         <div class="list-group">
             <a href="{% url 'app-detail' app.pypi_name %}" class="list-group-item list-group-item-action">

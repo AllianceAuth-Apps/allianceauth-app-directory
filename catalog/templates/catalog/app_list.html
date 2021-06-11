@@ -1,7 +1,11 @@
 {% extends "catalog/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="{% static 'catalog/css/app_list.css' %}" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
-
     <div class="row">
         <div class="col-2">
             {% include 'catalog/partials/sidebar.html' %}
@@ -15,5 +19,4 @@
             {% include "catalog/partials/app_list_items.html" %}
         </div>
     </div>
-
 {% endblock %}
