@@ -8,7 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from ..models import App, Category
 
 
-@patch("catalog.management.commands.run_batch.App.update_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
 class TestRunBatch(TestCase):
     def test_should_run_update_of_all_apps(self, App_update_from_pypi):
         # given
@@ -23,6 +23,6 @@ class TestRunBatch(TestCase):
         )
         # when
         out = StringIO()
-        call_command("run_batch", stdout=out)
+        call_command("appdir_run_batch", stdout=out)
         # then
         self.assertEqual(App_update_from_pypi.call_count, 2)
