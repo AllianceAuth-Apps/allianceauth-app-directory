@@ -6,7 +6,7 @@ from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category, Review
 from ..views import SpecialCategory
-from .fixtures.load_pypi import _pypi_data
+from .fixtures.load_pypi import _pypi_info
 
 
 class TestApps(WebTest):
@@ -19,7 +19,7 @@ class TestApps(WebTest):
         cls.category_2 = Category.objects.create(verbose_name="Category 2")
         cls.user = create_fake_user(1001, "Bruce Wayne")
 
-    @patch("catalog.core.pypi.project_info", lambda x: _pypi_data["info"])
+    @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
     def test_should_create_new_app(self):
         # given
         pypi_name = "app-1"
@@ -36,7 +36,7 @@ class TestApps(WebTest):
         self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
         self.assertTrue(App.objects.filter(pypi_name=pypi_name).exists())
 
-    @patch("catalog.core.pypi.project_info", lambda x: _pypi_data["info"])
+    @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
     def test_should_update_app(self):
         # given
         pypi_name = "app-1"

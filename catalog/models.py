@@ -121,7 +121,7 @@ class App(models.Model):
                 info["description_content_type"]
             )
             self.homepage_url = info["home_page"]
-            # self.last_published = info["last_published"]
+            self.last_published = info["last_published"]
             self.license = info["license"]
             self.summary = info["summary"]
             self.version = info["version"]

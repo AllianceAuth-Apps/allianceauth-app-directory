@@ -178,4 +178,4 @@ LOGIN_REDIRECT_URL = "/"
 ESI_USER_CONTACT_EMAIL = "erik.kalkoken@gmail.com"
 
 # Version
-APPDIR_VERSION = "0.2.0dev1"
+APPDIR_VERSION = "0.2.0dev2"

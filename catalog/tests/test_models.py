@@ -1,12 +1,14 @@
+import datetime as dt
 from unittest.mock import patch
+
+from pytz import utc
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
-from django.utils.timezone import now
 from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category
-from .fixtures.load_pypi import _pypi_data
+from .fixtures.load_pypi import _gen_pypi_info
 
 MODULE_PATH = "catalog.models"
 
@@ -68,8 +70,8 @@ class TestApp(TestCase):
     @patch(MODULE_PATH + ".pypi.project_info")
     def test_should_update_from_pypi_project(self, pypi_project_info):
         # given
-        _pypi_data["info"]["last_published"] = now()
-        pypi_project_info.return_value = _pypi_data["info"]
+        my_last_published = dt.datetime(2021, 6, 11, 14, 12, 0, tzinfo=utc)
+        pypi_project_info.return_value = _gen_pypi_info(my_last_published)
         app = App.objects.create(
             name="Dummy",
             pypi_name="dummy",
@@ -89,6 +91,7 @@ class TestApp(TestCase):
             app.summary, "App for managing Eve Online structures with Alliance Auth"
         )
         self.assertEqual(app.version, "1.12.0")
+        self.assertEqual(app.last_published, my_last_published)
 
     def test_should_return_description_in_html_from_markdown(self):
         # given
