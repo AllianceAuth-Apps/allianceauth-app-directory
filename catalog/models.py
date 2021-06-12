@@ -79,19 +79,18 @@ class App(models.Model):
         return reverse("app-detail", kwargs={"slug": self.pypi_name})
 
     def clean(self):
-        if self.pypi_name:
-            self.pypi_name = slugify(self.pypi_name)
-            if not self.update_from_pypi(save_model=False):
-                raise ValidationError(
-                    {
-                        "pypi_name": [
-                            _(
-                                "Failed to fetch data from PyPI. "
-                                "Are you sure the name is correct?"
-                            ),
-                        ]
-                    }
-                )
+        self.pypi_name = slugify(self.pypi_name)
+        if not self.update_from_pypi(save_model=False):
+            raise ValidationError(
+                {
+                    "pypi_name": [
+                        _(
+                            "Failed to fetch data from PyPI. "
+                            "Are you sure the name is correct?"
+                        ),
+                    ]
+                }
+            )
         if self.icon:
             if self.icon.size > 200 * 1024:
                 raise ValidationError(
@@ -110,10 +109,7 @@ class App(models.Model):
 
     @property
     def pypi_url(self):
-        if self.pypi_name:
-            return f"https://pypi.org/project/{self.pypi_name}/"
-        else:
-            return "https://pypi.org/"
+        return f"https://pypi.org/project/{self.pypi_name}/"
 
     @property
     def fake_icon_url(self) -> str:
@@ -177,7 +173,7 @@ class Review(models.Model):
     created_on = models.DateTimeField(auto_now_add=True, blank=True)
     details = models.TextField(blank=True)
     rating = models.PositiveIntegerField(
-        validators=[MinValueValidator(1), MaxValueValidator(5)]
+        validators=[MinValueValidator(1), MaxValueValidator(5)], db_index=True
     )
     summary = models.CharField(max_length=255)
 

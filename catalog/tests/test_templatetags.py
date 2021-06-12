@@ -203,6 +203,17 @@ class TestNavActiveUrl(TestCase):
         # then
         self.assertEqual(result, "active")
 
+    def test_should_return_empty_string_when_request_object_is_missing(self):
+        # given
+        template = Template(
+            "{% load catalog %}{% nav_active_url 'app-list' category='all' %}"
+        )
+        context = Context({})
+        # when
+        result = template.render(context)
+        # then
+        self.assertEqual(result, "")
+
 
 class TestPagingUrl(TestCase):
     def test_should_handle_url_without_query(self):

@@ -162,6 +162,13 @@ class TestAppListView(TestCase):
             response.url, reverse("app-list", args=[SpecialCategory.ALL_APPS])
         )
 
+    def test_should_show_empty_list_when_called_with_unknown_category(self):
+        # when
+        response = self.client.get(reverse("app-list", args=["unknown-category"]))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertSetEqual(self.apps_in_response(response), set())
+
 
 @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
 class TestApps(TestCase):

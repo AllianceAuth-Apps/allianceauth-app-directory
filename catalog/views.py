@@ -71,7 +71,7 @@ class AppListView(ListView):
                 | apps_qs.filter(description__icontains=search)
                 | apps_qs.filter(author__icontains=search)
             )
-        elif category:
+        else:
             if category == SpecialCategory.ALL_APPS:
                 apps_qs = apps_qs.all()
             elif category == SpecialCategory.TOP_RATED:
@@ -83,8 +83,6 @@ class AppListView(ListView):
                 apps_qs = apps_qs.filter(created_by=self.request.user)
             else:
                 apps_qs = apps_qs.filter(category__name=category)
-        else:
-            apps_qs = apps_qs.none()
 
         if category and category == SpecialCategory.TOP_RATED:
             apps_qs = apps_qs.order_by("-rating_avg")[:10]
@@ -100,24 +98,21 @@ class AppListView(ListView):
         if search:
             title = f'Results for "{search}"'
         else:
-            category = self.kwargs.get("category")
-            if category:
-                if category in SpecialCategory.values:
-                    special_category = SpecialCategory(category)
-                    title = special_category.label
-                    subtitle = special_category.subtitle
-                    if special_category is SpecialCategory.MY_APPS:
-                        subtitle = (
-                            f"Apps maintained by {self.request.user.eve_character}"
-                        )
+            category = self.kwargs.get("category", "")
+            if category in SpecialCategory.values:
+                special_category = SpecialCategory(category)
+                title = special_category.label
+                subtitle = special_category.subtitle
+                if special_category is SpecialCategory.MY_APPS:
+                    subtitle = f"Apps maintained by {self.request.user.eve_character}"
+            else:
+                try:
+                    category_obj = Category.objects.get(name=category)
+                except Category.DoesNotExist:
+                    pass
                 else:
-                    try:
-                        category_obj = Category.objects.get(name=category)
-                    except Category.DoesNotExist:
-                        pass
-                    else:
-                        title = category_obj.verbose_name
-                        subtitle = category_obj.summary
+                    title = category_obj.verbose_name
+                    subtitle = category_obj.summary
         context["page_title"] = title
         context["page_subtitle"] = subtitle
         context["SpecialCategory"] = SpecialCategory

@@ -123,6 +123,33 @@ class TestApp(TestCase):
         # then
         self.assertEqual(result, "# Structures")
 
+    def test_should_return_valid_icon_url_1(self):
+        # given
+        app = App.objects.create(
+            name="Dummy",
+            pypi_name="dummy",
+            category=self.category,
+            created_by=self.user,
+            icon="truck.png",
+        )
+        # when
+        result = app.valid_icon_url
+        # then
+        self.assertEqual(result, "/media/truck.png")
+
+    def test_should_return_valid_icon_url_2(self):
+        # given
+        app = App.objects.create(
+            name="Dummy",
+            pypi_name="dummy",
+            category=self.category,
+            created_by=self.user,
+        )
+        # when
+        result = app.valid_icon_url
+        # then
+        self.assertEqual(result, "/static/catalog/img/fake_icons/icon_d.png")
+
 
 class TestCategory(TestCase):
     def test_should_generate_and_sanitize_name(self):
