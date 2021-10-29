@@ -10,6 +10,8 @@ from .views import (
     IndexView,
     ReviewCreateView,
     ReviewDeleteView,
+    ReviewReplyCreateView,
+    ReviewReviewDeleteView,
 )
 
 urlpatterns = [
@@ -27,4 +29,14 @@ urlpatterns = [
         name="review-create",
     ),
     path("reviews/<int:pk>/delete", ReviewDeleteView.as_view(), name="review-delete"),
+    path(
+        "reviews/<int:pk>/create_reply",
+        ReviewReplyCreateView.as_view(),
+        name="review-reply-create",
+    ),
+    path(
+        "replies/<int:pk>/delete",
+        ReviewReviewDeleteView.as_view(),
+        name="review-reply-delete",
+    ),
 ]

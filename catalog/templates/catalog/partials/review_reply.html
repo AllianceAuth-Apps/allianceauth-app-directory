@@ -1,0 +1,7 @@
+{% load humanize %}
+{% load eve_auth %}
+
+{% user_icon review.reply.author %}
+&nbsp;
+{{ review.reply.author.eve_character }}, {{ review.reply.created_on|naturaltime }}
+<p>{{ review.reply.details }}</p>

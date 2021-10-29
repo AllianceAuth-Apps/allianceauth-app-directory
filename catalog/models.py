@@ -170,7 +170,7 @@ class Review(models.Model):
 
     app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="reviews")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    created_on = models.DateTimeField(auto_now_add=True, blank=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     details = models.TextField(blank=True)
     rating = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)], db_index=True
@@ -182,3 +182,20 @@ class Review(models.Model):
 
     def get_absolute_url(self):
         return reverse("app-detail", kwargs={"slug": self.app.pypi_name})
+
+
+class ReviewReply(models.Model):
+    """Reply to a review."""
+
+    review = models.OneToOneField(
+        Review, on_delete=models.CASCADE, related_name="reply"
+    )
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    created_on = models.DateTimeField(auto_now_add=True)
+    details = models.TextField(verbose_name="Reply")
+
+    def __str__(self) -> str:
+        return f"{self.review}"
+
+    def get_absolute_url(self):
+        return reverse("app-detail", kwargs={"slug": self.review.app.pypi_name})

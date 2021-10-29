@@ -5,7 +5,7 @@ from django.urls import reverse
 from django_webtest import WebTest
 from eve_auth.tools.test_tools import create_fake_user
 
-from ..models import App, Category, Review
+from ..models import App, Category, Review, ReviewReply
 from ..views import SpecialCategory
 from .fixtures.load_pypi import _pypi_info
 
@@ -210,7 +210,7 @@ class TestReviews(WebTest):
         self.assertEqual(review.rating, 3)
         self.assertEqual(review.author, self.user_1002)
 
-    def test_should_delete_app(self):
+    def test_should_delete_review(self):
         # given
         review = Review.objects.create(
             app=self.my_app, author=self.user_1002, summary="summary", rating=3
@@ -218,7 +218,7 @@ class TestReviews(WebTest):
         self.app.set_user(self.user_1002)
         res = self.app.get(reverse("app-detail", args=[self.app_slug]))
         # when
-        res = res.click(linkid="btnDeleteReview")
+        res = res.click(linkid=f"btnDeleteReview_{review.pk}")
         form = res.form
         res = form.submit()
         # then
@@ -226,7 +226,7 @@ class TestReviews(WebTest):
         self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
         self.assertFalse(Review.objects.filter(pk=review.pk).exists())
 
-    def test_should_not_delete_app(self):
+    def test_should_not_delete_review(self):
         # given
         review = Review.objects.create(
             app=self.my_app, author=self.user_1002, summary="summary", rating=3
@@ -234,7 +234,78 @@ class TestReviews(WebTest):
         self.app.set_user(self.user_1002)
         res = self.app.get(reverse("app-detail", args=[self.app_slug]))
         # when
-        res = res.click(linkid="btnDeleteReview")
+        res = res.click(linkid=f"btnDeleteReview_{review.pk}")
+        res = res.click(linkid="btnCancel")
+        # then
+        self.assertEqual(res.status_code, 200)
+        res.mustcontain("App 1")
+        self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+
+
+class TestReviewReplies(WebTest):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        category = Category.objects.create(verbose_name="Category 1")
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.app_slug = "app-1"
+        cls.my_app = App.objects.create(
+            name="App 1",
+            pypi_name=cls.app_slug,
+            category=category,
+            created_by=cls.user_1001,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+        cls.review = Review.objects.create(
+            app=cls.my_app, summary="Great App", rating=3, author=cls.user_1002
+        )
+
+    def test_should_create_reply(self):
+        # given
+        self.app.set_user(self.user_1001)
+        res = self.app.get(reverse("app-detail", args=[self.app_slug]))
+        # when
+        res = res.click(linkid=f"btnCreateReply_{self.review.pk}")
+        form = res.form
+        form["details"] = "Thanks for the review"
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
+        reply = self.review.reply
+        self.assertEqual(reply.details, "Thanks for the review")
+        self.assertEqual(reply.author, self.user_1001)
+
+    def test_should_delete_reply(self):
+        # given
+        ReviewReply.objects.create(
+            review=self.review, author=self.user_1001, details="xyz"
+        )
+        self.app.set_user(self.user_1001)
+        res = self.app.get(reverse("app-detail", args=[self.app_slug]))
+        # when
+        res = res.click(linkid=f"btnDeleteReply_{self.review.pk}")
+        form = res.form
+        res = form.submit()
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
+        self.review.refresh_from_db()
+        with self.assertRaises(Review.reply.RelatedObjectDoesNotExist):
+            self.review.reply
+
+    def test_should_not_delete_review(self):
+        # given
+        review = Review.objects.create(
+            app=self.my_app, author=self.user_1002, summary="summary", rating=3
+        )
+        self.app.set_user(self.user_1002)
+        res = self.app.get(reverse("app-detail", args=[self.app_slug]))
+        # when
+        res = res.click(linkid=f"btnDeleteReview_{review.pk}")
         res = res.click(linkid="btnCancel")
         # then
         self.assertEqual(res.status_code, 200)

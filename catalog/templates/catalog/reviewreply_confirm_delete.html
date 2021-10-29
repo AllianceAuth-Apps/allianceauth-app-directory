@@ -1,0 +1,17 @@
+{% extends "catalog/base.html" %}
+
+{% block content %}
+    <h2>Deleting reply</h2>
+
+    {% with review=object.review %}
+        {% include "catalog/partials/review.html" %}
+        <div style="margin-left:3%">
+            {% include "catalog/partials/review_reply.html" %}
+        </div>
+        <form method="post">{% csrf_token %}
+            <p>Are you sure you want to delete this reply?</p>
+            <button type="submit" class="btn btn-outline-danger">Confirm</button>
+            <a id="btnCancel" class="btn btn-outline-secondary" href="{% url 'app-detail' review.app.pypi_name %}" role="button">Cancel</a>
+        </form>
+    {% endwith %}
+{% endblock %}

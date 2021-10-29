@@ -2,7 +2,7 @@ from django_starfield import Stars
 
 from django import forms
 
-from .models import App, Category, Review
+from .models import App, Category, Review, ReviewReply
 
 
 class ImageWidget(forms.widgets.ClearableFileInput):
@@ -27,3 +27,10 @@ class ReviewForm(forms.ModelForm):
         model = Review
         fields = ("summary", "details", "rating", "app")
         widgets = {"app": forms.HiddenInput()}
+
+
+class ReviewReplyForm(forms.ModelForm):
+    class Meta:
+        model = ReviewReply
+        fields = ("details", "review")
+        widgets = {"review": forms.HiddenInput()}

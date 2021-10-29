@@ -12,8 +12,8 @@ from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 
-from .forms import AppForm, ReviewForm
-from .models import App, Category, Review
+from .forms import AppForm, ReviewForm, ReviewReplyForm
+from .models import App, Category, Review, ReviewReply
 
 logger = logging.getLogger(__name__)
 
@@ -221,5 +221,39 @@ class ReviewDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         """Return only reviews that the current user has created."""
+        qs = super().get_queryset()
+        return qs.filter(author=self.request.user)
+
+
+class ReviewReplyCreateView(LoginRequiredMixin, CreateView):
+    """Render view for creatign reply to a review."""
+
+    model = ReviewReply
+    form_class = ReviewReplyForm
+
+    def get_initial(self):
+        review = get_object_or_404(Review, pk=self.kwargs.get("pk"))
+        return {"review": review}
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["review"] = get_object_or_404(Review, pk=self.kwargs.get("pk"))
+        return context
+
+
+class ReviewReviewDeleteView(LoginRequiredMixin, DeleteView):
+    """Render view for deleting a review reply with confirmation."""
+
+    model = ReviewReply
+
+    def get_success_url(self) -> str:
+        return reverse("app-detail", args=[self.object.review.app.pypi_name])
+
+    def get_queryset(self):
+        """Return only replies that the current user has created."""
         qs = super().get_queryset()
         return qs.filter(author=self.request.user)

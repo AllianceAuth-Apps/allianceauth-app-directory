@@ -4,17 +4,21 @@
 
 
 {% for review in reviews %}
-    {% user_icon review.author %}
-    &nbsp;
-    {{ review.author.eve_character }}, {{ review.created_on|naturaltime }}</p>
-    <p>
-        {% rating_stars review.rating %}
-        &nbsp;
-        <strong>{{ review.summary }}</strong>
-    </p>
-    <p>{{ review.details }}</p>
+    {% include "catalog/partials/review.html" %}
     {% if user.is_authenticated and user == review.author %}
-        <a id="btnDeleteReview" class="btn btn-outline-danger" href="{% url 'review-delete' review.pk %}" role="button">Delete</a>
+        <a id="btnDeleteReview_{{ review.pk }}" class="btn btn-outline-danger" href="{% url 'review-delete' review.pk %}" role="button">Delete</a>
+        <br>
+    {% endif%}
+    {% if review.reply %}
+        <div style="margin-left:3%">
+            {% include "catalog/partials/review_reply.html" %}
+            {% if user.is_authenticated and user == object.created_by %}
+                <a id="btnDeleteReply_{{ review.pk }}" class="btn btn-outline-danger" href="{% url 'review-reply-delete' review.reply.pk %}" role="button">Delete</a>
+                <br>
+            {% endif%}
+        </div>
+    {% elif user.is_authenticated and user == object.created_by %}
+        <a id="btnCreateReply_{{ review.pk }}" class="btn btn-outline-primary" href="{% url 'review-reply-create' review.pk %}" role="button">Reply</a>
         <br>
     {% endif%}
     <br>

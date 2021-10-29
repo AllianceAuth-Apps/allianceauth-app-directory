@@ -1,0 +1,15 @@
+{% extends "catalog/base.html" %}
+{% load bootstrap5 %}
+
+{% block content %}
+    <h2>Reply to review</h2>
+
+    {% include "catalog/partials/review.html" %}
+
+    <form method="post">
+        {% csrf_token %}
+        {% bootstrap_form form %}
+        <button type="submit" class="btn btn-outline-primary">Submit</button>
+        {% comment %} <a id="btnCancel" class="btn btn-outline-secondary" href="{% url 'app-detail' object.app.pypi_name %}" role="button">Cancel</a> {% endcomment %}
+    </form>
+{% endblock %}
