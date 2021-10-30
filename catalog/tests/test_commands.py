@@ -15,12 +15,14 @@ class TestRunBatch(TestCase):
         super().setUpClass()
         category = Category.objects.create(verbose_name="Test")
         user = create_fake_user(1001, "Bruce Wayne")
-        App.objects.create(
-            name="Dummy 1", pypi_name="dummy_1", category=category, created_by=user
+        my_app_1 = App.objects.create(
+            name="Dummy 1", pypi_name="dummy_1", category=category
         )
-        App.objects.create(
-            name="Dummy 2", pypi_name="dummy_2", category=category, created_by=user
+        my_app_1.maintainers.add(user)
+        my_app_2 = App.objects.create(
+            name="Dummy 2", pypi_name="dummy_2", category=category
         )
+        my_app_2.maintainers.add(user)
 
     def test_should_run_update_of_all_apps(self, App_update_from_pypi):
         # given

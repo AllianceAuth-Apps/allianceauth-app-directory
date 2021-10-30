@@ -26,33 +26,44 @@
     </p>
 {% endif %}
 </p>
-<h4>Last published</h4><p>{{ object.last_published|naturaltime|default:"?" }}</p>
-{% if object.rating_avg %}
-    <h4>Rating</h4>
-    <p>
-        {% rating_stars object.rating_avg %}
-        &nbsp;
-        {{ object.rating_avg|floatformat:1 }}
-    </p>
-{% endif %}
-<h4>Category</h4><p>{{ object.category }}</p>
 <div class="row">
-    <div class="col-sm-6"><h4>Author</h4><p>{{ object.author|default:"?" }}</p></div>
     <div class="col-sm-6">
-        <h4>Maintainer</h4>
-        <p>{% user_icon object.created_by %} {{ object.created_by.eve_character }}</p>
+        <h4>Last published</h4><p>{{ object.last_published|naturaltime|default:"?" }}</p>
+    </div>
+    <div class="col-sm-6">
+        {% if object.rating_avg %}
+            <h4>Rating</h4>
+            <p>
+                {% rating_stars object.rating_avg %}
+                &nbsp;
+                {{ object.rating_avg|floatformat:1 }}
+            </p>
+        {% endif %}
     </div>
 </div>
+<div class="row">
+    <div class="col-sm-6">
+        <h4>Category</h4><p>{{ object.category }}</p>
+    </div>
+    <div class="col-sm-6">
+        <h4>Author</h4><p>{{ object.author|default:"?" }}</p>
+    </div>
+</div>
+<h4>Maintainer(s)</h4>
+{% for maintainer in object.maintainers.all|dictsort:"username" %}
+    <p>{% user_icon maintainer %} {{ maintainer.eve_character }}</p>
+{% endfor %}
+
 {% if user.is_authenticated %}
     <div class="d-grid gap-2">
-        {% if user != object.created_by %}
+        {% if user not in object.maintainers.all %}
             {% if user_has_review %}
                 <p class="text-muted">Thank you for your feedback!</p>
             {% else %}
                 <a id="btnAddReview" class="btn btn-outline-primary" href="{% url 'review-create' object.pypi_name %}" role="button">Add review</a>
             {% endif %}
         {% endif %}
-        {% if user == object.created_by %}
+        {% if user in object.maintainers.all %}
             <a id="btnEditApp" class="btn btn-outline-warning" href="{% url 'app-update' object.pypi_name %}" role="button">Edit</a>
             <a id="btnDeleteApp" class="btn btn-outline-danger" href="{% url 'app-delete' object.pypi_name %}" role="button">Delete</a>
         {% endif %}

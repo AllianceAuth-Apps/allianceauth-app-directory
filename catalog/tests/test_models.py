@@ -43,11 +43,9 @@ class TestApp(TestCase):
     def test_should_return_name(self):
         # given
         app = App.objects.create(
-            name="Dummy",
-            pypi_name="dummy",
-            category=self.category,
-            created_by=self.user,
+            name="Dummy", pypi_name="dummy", category=self.category
         )
+        app.maintainers.add(self.user)
         # when
         result = str(app)
         # then
@@ -58,11 +56,9 @@ class TestApp(TestCase):
         # given
         pypi_project_info.return_value = False
         app = App.objects.create(
-            name="Dummy",
-            pypi_name="dummy",
-            category=self.category,
-            created_by=self.user,
+            name="Dummy", pypi_name="dummy", category=self.category
         )
+        app.maintainers.add(self.user)
         # when
         with self.assertRaises(ValidationError):
             app.clean()
@@ -73,11 +69,9 @@ class TestApp(TestCase):
         my_last_published = dt.datetime(2021, 6, 11, 14, 12, 0, tzinfo=utc)
         pypi_project_info.return_value = _gen_pypi_info(my_last_published)
         app = App.objects.create(
-            name="Dummy",
-            pypi_name="dummy",
-            category=self.category,
-            created_by=self.user,
+            name="Dummy", pypi_name="dummy", category=self.category
         )
+        app.maintainers.add(self.user)
         # when
         app.update_from_pypi()
         # then
@@ -99,10 +93,10 @@ class TestApp(TestCase):
             name="Dummy",
             pypi_name="dummy",
             category=self.category,
-            created_by=self.user,
             description="# Structures",
             description_content_type=App.ContentType.MARKDOWN,
         )
+        app.maintainers.add(self.user)
         # when
         result = app.description_html
         # then
@@ -114,10 +108,10 @@ class TestApp(TestCase):
             name="Dummy",
             pypi_name="dummy",
             category=self.category,
-            created_by=self.user,
             description="# Structures",
             description_content_type=App.ContentType.PLAIN,
         )
+        app.maintainers.add(self.user)
         # when
         result = app.description_html
         # then
@@ -129,9 +123,9 @@ class TestApp(TestCase):
             name="Dummy",
             pypi_name="dummy",
             category=self.category,
-            created_by=self.user,
             icon="truck.png",
         )
+        app.maintainers.add(self.user)
         # when
         result = app.valid_icon_url
         # then
@@ -140,11 +134,9 @@ class TestApp(TestCase):
     def test_should_return_valid_icon_url_2(self):
         # given
         app = App.objects.create(
-            name="Dummy",
-            pypi_name="dummy",
-            category=self.category,
-            created_by=self.user,
+            name="Dummy", pypi_name="dummy", category=self.category
         )
+        app.maintainers.add(self.user)
         # when
         result = app.valid_icon_url
         # then

@@ -44,12 +44,12 @@ for _ in range(1, 100):
     app, _ = App.objects.get_or_create(
         pypi_name=pypi_name,
         defaults={
-            "created_by": user_1,
             "name": name,
             "category": category,
             "summary": "Generated app entry",
         },
     )
+    app.maintainers.add(user_1)
     for _ in range(10):
         Review.objects.create(
             app=app, summary="Generated review", author=user_2, rating=randint(1, 5)

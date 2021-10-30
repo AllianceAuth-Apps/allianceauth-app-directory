@@ -17,9 +17,10 @@ class TestFunctions(TestCase):
         category_1 = Category.objects.create(verbose_name="Category 1")
         category_2 = Category.objects.create(verbose_name="Category 2")
         user = create_fake_user(1001, "Bruce Wayne")
-        App.objects.create(
-            name="Dummy 1", pypi_name="dummy_1", category=category_1, created_by=user
+        app = App.objects.create(
+            name="Dummy 1", pypi_name="dummy_1", category=category_1
         )
+        app.maintainers.add(user)
         # when
         result = views.common_context("dummy")
         # then
@@ -55,29 +56,29 @@ class TestAppListView(TestCase):
             name="App 1",
             pypi_name="app_1",
             category=cls.category_1,
-            created_by=cls.user_1001,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        cls.app_1.maintainers.add(cls.user_1001)
         cls.app_2 = App.objects.create(
             name="App 2",
             pypi_name="app_2",
             category=cls.category_2,
-            created_by=cls.user_1002,
             author="Lex Luthor",
             summary="bravo",
             description="tau",
         )
+        cls.app_2.maintainers.add(cls.user_1002)
         cls.app_3 = App.objects.create(
             name="App 3",
             pypi_name="app_3",
             category=cls.category_2,
-            created_by=cls.user_1002,
             author="Lex Luthor",
             summary="charlie",
             description="psi",
         )
+        cls.app_3.maintainers.add(cls.user_1002)
         Review.objects.create(app=cls.app_2, author=cls.user_1001, rating=3)
         Review.objects.create(app=cls.app_3, author=cls.user_1001, rating=4)
 
@@ -185,11 +186,11 @@ class TestApps(TestCase):
             name="App 1",
             pypi_name="app-1",
             category=self.category,
-            created_by=self.user_1002,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        my_app.maintainers.add(self.user_1002)
         self.client.force_login(self.user_1001)
         # when
         res = self.client.post(
@@ -207,11 +208,11 @@ class TestApps(TestCase):
             name="App 1",
             pypi_name="app-1",
             category=self.category,
-            created_by=self.user_1002,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        my_app.maintainers.add(self.user_1002)
         self.client.force_login(self.user_1001)
         # when
         res = self.client.post(reverse("app-delete", args=[my_app.pypi_name]))
@@ -231,11 +232,11 @@ class TestReviews(TestCase):
             name="App 1",
             pypi_name=cls.app_slug,
             category=category,
-            created_by=cls.user_1001,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        cls.my_app.maintainers.add(cls.user_1001)
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
 
     def test_should_not_delete_review_from_someone_else(self):

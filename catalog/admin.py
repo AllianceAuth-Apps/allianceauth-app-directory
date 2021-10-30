@@ -10,16 +10,20 @@ class ReviewInline(admin.TabularInline):
 
 @admin.register(App)
 class AppAdmin(admin.ModelAdmin):
-    fields = ("name", "pypi_name", "category", "created_by")
+    fields = ("name", "pypi_name", "category", "maintainers")
     inlines = [ReviewInline]
     ordering = ("name",)
-    list_display = ("name", "category", "created_by")
+    list_display = ("name", "category", "_maintainers")
     list_filter = (
         ("category", admin.RelatedOnlyFieldListFilter),
-        ("created_by", admin.RelatedOnlyFieldListFilter),
+        ("maintainers", admin.RelatedOnlyFieldListFilter),
     )
     list_select_related = True
     search_fields = ("name",)
+    filter_horizontal = ("maintainers",)
+
+    def _maintainers(self, obj):
+        return sorted(list(obj.maintainers.values_list("username", flat=True)))
 
 
 @admin.register(Category)

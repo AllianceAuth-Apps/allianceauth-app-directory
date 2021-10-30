@@ -37,10 +37,10 @@ class App(models.Model):
         help_text="Category this app belongs to.",
     )
     created_on = models.DateTimeField(auto_now_add=True, blank=True)
-    created_by = models.ForeignKey(
+    maintainers = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        help_text="User who created this app entry.",
+        related_name="apps",
+        help_text="Users who maintain this app.",
     )
     name = models.CharField(
         max_length=255, unique=True, help_text="Verbose name of this app."
@@ -144,6 +144,8 @@ class App(models.Model):
 
 
 class Category(models.Model):
+    """A category of an app."""
+
     name = models.CharField(max_length=255, unique=True)
     verbose_name = models.CharField(max_length=255, db_index=True)
     created_on = models.DateTimeField(auto_now_add=True, blank=True)

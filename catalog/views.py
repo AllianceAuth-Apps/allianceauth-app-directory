@@ -80,7 +80,9 @@ class AppListView(ListView):
                 self.request.user.is_authenticated
                 and category == SpecialCategory.MY_APPS
             ):
-                apps_qs = apps_qs.filter(created_by=self.request.user)
+                apps_qs = apps_qs.filter(
+                    id__in=list(self.request.user.apps.values_list("id", flat=True))
+                )
             else:
                 apps_qs = apps_qs.filter(category__name=category)
 
@@ -133,7 +135,7 @@ class AppDetailView(DetailView):
         qs = (
             super()
             .get_queryset()
-            .select_related("created_by", "created_by__eve_character", "category")
+            .select_related("category")  # "created_by", "created_by__eve_character",
             .annotate_rating_avg()
         )
         return qs
@@ -162,8 +164,9 @@ class AppCreateView(LoginRequiredMixin, CreateView):
         return {"category": default_category}
 
     def form_valid(self, form):
-        form.instance.created_by = self.request.user
-        return super().form_valid(form)
+        res = super().form_valid(form)
+        form.instance.maintainers.add(self.request.user)
+        return res
 
 
 class AppUpdateView(LoginRequiredMixin, UpdateView):
@@ -174,9 +177,11 @@ class AppUpdateView(LoginRequiredMixin, UpdateView):
     slug_field = "pypi_name"
 
     def get_queryset(self):
-        """Return only apps that the current user has created."""
+        """Return only apps that the current user is a maintainer."""
         qs = super().get_queryset()
-        return qs.filter(created_by=self.request.user)
+        return qs.filter(
+            id__in=list(self.request.user.apps.values_list("id", flat=True))
+        )
 
 
 class AppDeleteView(LoginRequiredMixin, DeleteView):
@@ -189,7 +194,9 @@ class AppDeleteView(LoginRequiredMixin, DeleteView):
     def get_queryset(self):
         """Return only apps that the current user has created."""
         qs = super().get_queryset()
-        return qs.filter(created_by=self.request.user)
+        return qs.filter(
+            id__in=list(self.request.user.apps.values_list("id", flat=True))
+        )
 
 
 class ReviewCreateView(LoginRequiredMixin, CreateView):

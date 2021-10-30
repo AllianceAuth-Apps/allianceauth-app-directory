@@ -41,15 +41,15 @@ class TestApps(WebTest):
     def test_should_update_app(self):
         # given
         pypi_name = "app-1"
-        App.objects.create(
+        my_app = App.objects.create(
             name="App 1",
             pypi_name="app-1",
             category=self.category_1,
-            created_by=self.user,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        my_app.maintainers.add(self.user)
         self.app.set_user(self.user)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
@@ -67,15 +67,15 @@ class TestApps(WebTest):
     def test_should_add_logo_to_app(self):
         # given
         pypi_name = "app-1"
-        App.objects.create(
+        my_app = App.objects.create(
             name="App 1",
             pypi_name="app-1",
             category=self.category_1,
-            created_by=self.user,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        my_app.maintainers.add(self.user)
         self.app.set_user(self.user)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
@@ -93,15 +93,15 @@ class TestApps(WebTest):
     def test_should_not_add_logo_that_is_too_large(self):
         # given
         pypi_name = "app-1"
-        App.objects.create(
+        my_app = App.objects.create(
             name="App 1",
             pypi_name="app-1",
             category=self.category_1,
-            created_by=self.user,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        my_app.maintainers.add(self.user)
         self.app.set_user(self.user)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
@@ -114,15 +114,15 @@ class TestApps(WebTest):
 
     def test_should_delete_app(self):
         # given
-        App.objects.create(
+        my_app = App.objects.create(
             name="App 1",
             pypi_name="app-1",
             category=self.category_1,
-            created_by=self.user,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        my_app.maintainers.add(self.user)
         pypi_name = "app-1"
         self.app.set_user(self.user)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
@@ -137,15 +137,15 @@ class TestApps(WebTest):
 
     def test_should_not_delete_app(self):
         # given
-        App.objects.create(
+        my_app = App.objects.create(
             name="App 1",
             pypi_name="app-1",
             category=self.category_1,
-            created_by=self.user,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        my_app.maintainers.add(self.user)
         pypi_name = "app-1"
         self.app.set_user(self.user)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
@@ -159,15 +159,15 @@ class TestApps(WebTest):
 
     def test_should_show_app_detail(self):
         # when
-        App.objects.create(
+        my_app = App.objects.create(
             name="App 1",
             pypi_name="app-1",
             category=self.category_1,
-            created_by=self.user,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        my_app.maintainers.add(self.user)
         res = self.app.get(reverse("app-detail", args=["app-1"]))
         # then
         self.assertEqual(res.status_code, 200)
@@ -185,11 +185,11 @@ class TestReviews(WebTest):
             name="App 1",
             pypi_name=cls.app_slug,
             category=category,
-            created_by=cls.user_1001,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        cls.my_app.maintainers.add(cls.user_1001)
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
 
     def test_should_create_new_review(self):
@@ -253,11 +253,11 @@ class TestReviewReplies(WebTest):
             name="App 1",
             pypi_name=cls.app_slug,
             category=category,
-            created_by=cls.user_1001,
             author="Batman",
             summary="alpha",
             description="omega",
         )
+        cls.my_app.maintainers.add(cls.user_1001)
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
         cls.review = Review.objects.create(
             app=cls.my_app, summary="Great App", rating=3, author=cls.user_1002
