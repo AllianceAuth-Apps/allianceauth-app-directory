@@ -204,7 +204,7 @@ class TestReviews(WebTest):
         res = form.submit()
         # then
         self.assertEqual(res.status_code, 302)
-        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
+        self.assertEqual(res.url, "/apps/detail/app-1?tab=reviews")
         review = App.objects.get(pypi_name=self.app_slug).reviews.first()
         self.assertEqual(review.summary, "Great app")
         self.assertEqual(review.rating, 3)
@@ -223,7 +223,7 @@ class TestReviews(WebTest):
         res = form.submit()
         # then
         self.assertEqual(res.status_code, 302)
-        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
+        self.assertEqual(res.url, "/apps/detail/app-1?tab=reviews")
         self.assertFalse(Review.objects.filter(pk=review.pk).exists())
 
     def test_should_not_delete_review(self):
@@ -292,7 +292,7 @@ class TestReviewReplies(WebTest):
         res = form.submit()
         # then
         self.assertEqual(res.status_code, 302)
-        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
+        self.assertEqual(res.url, "/apps/detail/app-1?tab=reviews")
         self.review.refresh_from_db()
         with self.assertRaises(Review.reply.RelatedObjectDoesNotExist):
             self.review.reply

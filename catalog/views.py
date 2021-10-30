@@ -147,6 +147,7 @@ class AppDetailView(DetailView):
             self.request.user.is_authenticated
             and self.object.reviews.filter(author=self.request.user).exists()
         )
+        context["tab"] = self.request.GET.get("tab")
         return context
 
 
@@ -217,7 +218,8 @@ class ReviewDeleteView(LoginRequiredMixin, DeleteView):
     model = Review
 
     def get_success_url(self) -> str:
-        return reverse("app-detail", args=[self.object.app.pypi_name])
+        url = reverse("app-detail", args=[self.object.app.pypi_name])
+        return f"{url}?tab=reviews"
 
     def get_queryset(self):
         """Return only reviews that the current user has created."""
@@ -251,7 +253,8 @@ class ReviewReviewDeleteView(LoginRequiredMixin, DeleteView):
     model = ReviewReply
 
     def get_success_url(self) -> str:
-        return reverse("app-detail", args=[self.object.review.app.pypi_name])
+        url = reverse("app-detail", args=[self.object.review.app.pypi_name])
+        return f"{url}?tab=reviews"
 
     def get_queryset(self):
         """Return only replies that the current user has created."""

@@ -181,7 +181,8 @@ class Review(models.Model):
         return f"{self.app}-{self.pk}"
 
     def get_absolute_url(self):
-        return reverse("app-detail", kwargs={"slug": self.app.pypi_name})
+        url = reverse("app-detail", kwargs={"slug": self.app.pypi_name})
+        return f"{url}?tab=reviews"
 
 
 class ReviewReply(models.Model):
