@@ -135,7 +135,8 @@ class AppDetailView(DetailView):
         qs = (
             super()
             .get_queryset()
-            .select_related("category")  # "created_by", "created_by__eve_character",
+            .select_related("category")
+            .prefetch_related("maintainers", "maintainers__eve_character")
             .annotate_rating_avg()
         )
         return qs
