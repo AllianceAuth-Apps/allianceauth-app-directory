@@ -23,7 +23,6 @@
 <br>
 <h5>Categories</h5>
 <ul class="nav flex-column nav-pills">
-
     {% for category in categories|dictsort:"name" %}
         <li class="nav-item">
             <a class="nav-link {% nav_active_url 'app-list' category.name %}" aria-current="page" href="{% url 'app-list' category.name %}">
@@ -32,7 +31,3 @@
         </li>
     {% endfor %}
 </ul>
-<hr>
-{% if user.is_authenticated and user.eve_character %}
-    <a id="btnCreateApp" class="btn btn-outline-success" href="{% url 'app-create' %}">Add new app</a>
-{% endif %}
