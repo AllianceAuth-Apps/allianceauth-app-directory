@@ -63,7 +63,10 @@ class AppListView(ListView):
     def get_queryset(self):
         search = self.request.GET.get("search")
         category = self.kwargs.get("category")
-        apps_qs = App.objects.annotate_rating_avg()
+        apps_qs = App.objects.filter(is_verified=True)
+        if self.request.user.is_authenticated:
+            apps_qs = apps_qs | self.request.user.apps.filter(is_verified=False)
+        apps_qs = apps_qs.annotate_rating_avg()
         if search:
             apps_qs = (
                 apps_qs.filter(summary__icontains=search)

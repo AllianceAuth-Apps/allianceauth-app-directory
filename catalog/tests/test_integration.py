@@ -274,7 +274,7 @@ class TestReviewReplies(WebTest):
         res = form.submit()
         # then
         self.assertEqual(res.status_code, 302)
-        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": self.app_slug}))
+        self.assertEqual(res.url, "/apps/detail/app-1?tab=reviews")
         reply = self.review.reply
         self.assertEqual(reply.details, "Thanks for the review")
         self.assertEqual(reply.author, self.user_1001)

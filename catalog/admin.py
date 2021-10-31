@@ -10,13 +10,14 @@ class ReviewInline(admin.TabularInline):
 
 @admin.register(App)
 class AppAdmin(admin.ModelAdmin):
-    fields = ("name", "pypi_name", "category", "maintainers")
+    fields = ("name", "pypi_name", "category", "maintainers", "is_verified")
     inlines = [ReviewInline]
     ordering = ("name",)
-    list_display = ("name", "category", "_maintainers")
+    list_display = ("name", "category", "_maintainers", "is_verified")
     list_filter = (
         ("category", admin.RelatedOnlyFieldListFilter),
         ("maintainers", admin.RelatedOnlyFieldListFilter),
+        "is_verified",
     )
     list_select_related = True
     search_fields = ("name",)

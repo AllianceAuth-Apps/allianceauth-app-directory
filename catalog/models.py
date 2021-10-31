@@ -37,6 +37,9 @@ class App(models.Model):
         help_text="Category this app belongs to.",
     )
     created_on = models.DateTimeField(auto_now_add=True, blank=True)
+    is_verified = models.BooleanField(
+        default=False, help_text="App ownership has been verified."
+    )
     maintainers = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         related_name="apps",
@@ -146,15 +149,15 @@ class App(models.Model):
 class Category(models.Model):
     """A category of an app."""
 
-    name = models.CharField(max_length=255, unique=True)
-    verbose_name = models.CharField(max_length=255, db_index=True)
     created_on = models.DateTimeField(auto_now_add=True, blank=True)
     is_default = models.BooleanField(
         default=False,
         help_text="The default category will be preselected when adding apps",
     )
+    name = models.CharField(max_length=255, unique=True)
     summary = models.CharField(max_length=255, blank=True, default="")
     updated_on = models.DateTimeField(auto_now_add=True, blank=True)
+    verbose_name = models.CharField(max_length=255, db_index=True)
 
     class Meta:
         verbose_name_plural = "categories"
@@ -219,4 +222,5 @@ class ReviewReply(models.Model):
         return f"{self.review}"
 
     def get_absolute_url(self):
-        return reverse("app-detail", kwargs={"slug": self.review.app.pypi_name})
+        url = reverse("app-detail", kwargs={"slug": self.review.app.pypi_name})
+        return f"{url}?tab=reviews"

@@ -59,6 +59,7 @@ class TestAppListView(TestCase):
             author="Batman",
             summary="alpha",
             description="omega",
+            is_verified=True,
         )
         cls.app_1.maintainers.add(cls.user_1001)
         cls.app_2 = App.objects.create(
@@ -68,6 +69,7 @@ class TestAppListView(TestCase):
             author="Lex Luthor",
             summary="bravo",
             description="tau",
+            is_verified=True,
         )
         cls.app_2.maintainers.add(cls.user_1002)
         cls.app_3 = App.objects.create(
@@ -77,6 +79,7 @@ class TestAppListView(TestCase):
             author="Lex Luthor",
             summary="charlie",
             description="psi",
+            is_verified=True,
         )
         cls.app_3.maintainers.add(cls.user_1002)
         Review.objects.create(app=cls.app_2, author=cls.user_1001, rating=3)
