@@ -2,7 +2,7 @@
 
 This is the repository for the website "Alliance Auth Apps".
 
-[![release](https://img.shields.io/badge/release-0.1.0dev1-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
+[![release](https://img.shields.io/badge/release-1.0.0a1-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![python](https://img.shields.io/badge/python-3.8-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![django](https://img.shields.io/badge/django-3.2-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![pipeline](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/badges/master/pipeline.svg)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/pipelines)
@@ -27,6 +27,7 @@ The purpose of this website is:
 - Users can sign-up with their Eve accounts
 - Users can submit reviews for apps (required login)
 - Users can submit their apps to the catalog (requires login)
+- App maintainers can post replies to reviews
 
 ## Installation guide (DRAFT)
 
@@ -130,4 +131,4 @@ location / {
 
 ## Contributions
 
-This app is open source. Contributions and feedback are very welcome!
+This website is open source. Contributions and feedback are very welcome!

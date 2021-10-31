@@ -299,15 +299,12 @@ class TestReviewReplies(WebTest):
 
     def test_should_not_delete_review(self):
         # given
-        review = Review.objects.create(
-            app=self.my_app, author=self.user_1002, summary="summary", rating=3
-        )
         self.app.set_user(self.user_1002)
         res = self.app.get(reverse("app-detail", args=[self.app_slug]))
         # when
-        res = res.click(linkid=f"btnDeleteReview_{review.pk}")
+        res = res.click(linkid=f"btnDeleteReview_{self.review.pk}")
         res = res.click(linkid="btnCancel")
         # then
         self.assertEqual(res.status_code, 200)
         res.mustcontain("App 1")
-        self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+        self.assertTrue(Review.objects.filter(pk=self.review.pk).exists())

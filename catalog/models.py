@@ -172,12 +172,21 @@ class Review(models.Model):
 
     app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="reviews")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+
     created_on = models.DateTimeField(auto_now_add=True)
     details = models.TextField(blank=True)
     rating = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)], db_index=True
     )
     summary = models.CharField(max_length=255)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["app", "author"],
+                name="functional_pk_review",
+            )
+        ]
 
     def __str__(self) -> str:
         return f"{self.app}-{self.pk}"
@@ -194,8 +203,17 @@ class ReviewReply(models.Model):
         Review, on_delete=models.CASCADE, related_name="reply"
     )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+
     created_on = models.DateTimeField(auto_now_add=True)
     details = models.TextField(verbose_name="Reply")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["review", "author"],
+                name="functional_pk_reviewreply",
+            )
+        ]
 
     def __str__(self) -> str:
         return f"{self.review}"
