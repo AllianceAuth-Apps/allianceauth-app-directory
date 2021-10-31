@@ -19,12 +19,16 @@ class AppAdmin(admin.ModelAdmin):
         ("maintainers", admin.RelatedOnlyFieldListFilter),
         "is_verified",
     )
-    list_select_related = True
     search_fields = ("name",)
     filter_horizontal = ("maintainers",)
 
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.prefetch_related("maintainers").select_related()
+
     def _maintainers(self, obj):
-        return sorted(list(obj.maintainers.values_list("username", flat=True)))
+        users = [user.username for user in obj.maintainers.all()]
+        return sorted(users)
 
 
 @admin.register(Category)
