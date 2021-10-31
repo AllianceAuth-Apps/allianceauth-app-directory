@@ -188,6 +188,9 @@ class AppUpdateView(LoginRequiredMixin, UpdateView):
             id__in=list(self.request.user.apps.values_list("id", flat=True))
         )
 
+    def get_initial(self):
+        return {"confirmation": True}
+
 
 class AppDeleteView(LoginRequiredMixin, DeleteView):
     """Render view for deleting an app after confirmation."""

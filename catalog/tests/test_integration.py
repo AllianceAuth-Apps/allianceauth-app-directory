@@ -31,6 +31,7 @@ class TestApps(WebTest):
         form = res.form
         form["name"] = "My App"
         form["pypi_name"] = pypi_name
+        form["confirmation"] = True
         res = form.submit()
         # then
         self.assertEqual(res.status_code, 302)
@@ -81,6 +82,7 @@ class TestApps(WebTest):
         # when
         res = res.click(linkid="btnEditApp")
         form = res.form
+        form["confirmation"] = True
         file_path = Path(__file__).parent / "fixtures" / "truck.png"
         res = form.submit(upload_files=[("icon", str(file_path))])
         # then
@@ -107,6 +109,7 @@ class TestApps(WebTest):
         # when
         res = res.click(linkid="btnEditApp")
         form = res.form
+        form["confirmation"] = True
         file_path = Path(__file__).parent / "fixtures" / "large_logo.png"
         res = form.submit(upload_files=[("icon", str(file_path))])
         # then
