@@ -55,26 +55,21 @@ class TestApp(TestCase):
     def test_should_raise_error_when_pypi_name_not_found(self, pypi_project_info):
         # given
         pypi_project_info.return_value = False
-        app = App.objects.create(
-            name="Dummy", pypi_name="dummy", category=self.category
-        )
-        app.maintainers.add(self.user)
+        app = App(name="Dummy", pypi_name="dummy", category=self.category)
         # when
         with self.assertRaises(ValidationError):
             app.clean()
 
     @patch(MODULE_PATH + ".pypi.project_info")
-    def test_should_update_from_pypi_project(self, pypi_project_info):
+    def test_should_update_from_pypi_project_when_new(self, pypi_project_info):
         # given
         my_last_published = dt.datetime(2021, 6, 11, 14, 12, 0, tzinfo=utc)
         pypi_project_info.return_value = _gen_pypi_info(my_last_published)
-        app = App.objects.create(
-            name="Dummy", pypi_name="dummy", category=self.category
-        )
-        app.maintainers.add(self.user)
+        app = App(name="Dummy", pypi_name="dummy", category=self.category)
         # when
-        app.update_from_pypi()
+        app.clean()
         # then
+        self.assertTrue(pypi_project_info.called)
         self.assertEqual(app.author, "Erik Kalkoken")
         self.assertEqual(app.description_content_type, App.ContentType.MARKDOWN)
         self.assertEqual(
@@ -86,6 +81,19 @@ class TestApp(TestCase):
         )
         self.assertEqual(app.version, "1.12.0")
         self.assertEqual(app.last_published, my_last_published)
+
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_not_update_from_pypi_project_on_edit(self, pypi_project_info):
+        # given
+        pypi_project_info.return_value = dict()
+        app = App.objects.create(
+            name="Dummy", pypi_name="dummy", category=self.category
+        )
+        pypi_project_info.mock_reset()
+        # when
+        app.clean()
+        # then
+        self.assertFalse(pypi_project_info.called)
 
     def test_should_return_description_in_html_from_markdown(self):
         # given

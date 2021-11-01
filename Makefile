@@ -29,7 +29,7 @@ compilemessages:
 	django-admin compilemessages -l zh_Hans
 
 coverage:
-	coverage run manage.py test catalog.tests --keepdb --failfast && coverage html && coverage report
+	coverage run manage.py test catalog.tests --keepdb --failfast && coverage html && coverage report -m
 
 test:
 	# runs a full test incl. re-creating of the test DB

@@ -45,6 +45,12 @@ class App(models.Model):
         related_name="apps",
         help_text="Users who maintain this app.",
     )
+    icon = models.ImageField(
+        upload_to="uploads/",
+        default="",
+        blank=True,
+        help_text="Image to show as icon for this app. Max file size is 200 KB.",
+    )
     name = models.CharField(
         max_length=255, unique=True, help_text="Verbose name of this app."
     )
@@ -62,12 +68,6 @@ class App(models.Model):
         max_length=2, choices=ContentType.choices, default=ContentType.UNKNOWN
     )
     homepage_url = models.URLField(max_length=1024, default="")
-    icon = models.ImageField(
-        upload_to="uploads/",
-        default="",
-        blank=True,
-        help_text="Image to show as icon for this app. Max file size is 200 KB.",
-    )
     last_published = models.DateTimeField(default=None, null=True)
     license = models.CharField(max_length=255, default="")
     summary = models.TextField()
@@ -82,18 +82,19 @@ class App(models.Model):
         return reverse("app-detail", kwargs={"slug": self.pypi_name})
 
     def clean(self):
-        self.pypi_name = slugify(self.pypi_name)
-        if not self.update_from_pypi(save_model=False):
-            raise ValidationError(
-                {
-                    "pypi_name": [
-                        _(
-                            "Failed to fetch data from PyPI. "
-                            "Are you sure the name is correct?"
-                        ),
-                    ]
-                }
-            )
+        if not self.id:
+            self.pypi_name = slugify(self.pypi_name)
+            if not self.update_from_pypi(save_model=False):
+                raise ValidationError(
+                    {
+                        "pypi_name": [
+                            _(
+                                "Failed to fetch data from PyPI. "
+                                "Are you sure the name is correct?"
+                            ),
+                        ]
+                    }
+                )
         if self.icon:
             if self.icon.size > 200 * 1024:
                 raise ValidationError(
