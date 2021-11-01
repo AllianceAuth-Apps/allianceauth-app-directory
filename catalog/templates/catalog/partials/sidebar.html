@@ -19,6 +19,16 @@
             </a>
         </li>
     {% endif %}
+    {% if user.is_authenticated and perms.catalog.can_confirm_ownership %}
+        <li class="nav-item">
+            <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.UNVERIFIED %}" aria-current="page" href="{% url 'app-list' SpecialCategory.UNVERIFIED %}">
+                {{ SpecialCategory.UNVERIFIED.label }}
+                {% if unverified_apps_count > 0 %}
+                    <span class="badge rounded-pill bg-warning">{{ unverified_apps_count }}</span>
+                {% endif %}
+            </a>
+        </li>
+    {% endif %}
 </ul>
 <br>
 <h5>Categories</h5>

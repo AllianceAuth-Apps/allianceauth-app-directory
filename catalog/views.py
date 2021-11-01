@@ -5,10 +5,11 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 
 # from django.contrib import messages
 from django.db.models import TextChoices
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
-from django.views.generic.base import TemplateView
-from django.views.generic.detail import DetailView
+from django.views.generic.base import TemplateView, View
+from django.views.generic.detail import DetailView, SingleObjectMixin
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 
@@ -22,6 +23,7 @@ class SpecialCategory(TextChoices):
     ALL_APPS = "all", "All Apps"
     MY_APPS = "my-apps", "My Apps"
     TOP_RATED = "top-rated", "Top Rated"
+    UNVERIFIED = "unverified", "Unverified"
 
     @property
     def subtitle(self) -> str:
@@ -38,6 +40,18 @@ def common_context(request):
     }
 
 
+class AppConfirmVerificationView(LoginRequiredMixin, SingleObjectMixin, View):
+    """Confirm app ownership is verified."""
+
+    model = App
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        self.object.is_verified = True
+        self.object.save()
+        return HttpResponseRedirect(self.object.get_absolute_url())
+
+
 class IndexView(TemplateView):
 
     template_name = "catalog/index.html"
@@ -51,6 +65,7 @@ class FaqView(TemplateView):
 class AppListView(ListView):
     """Render list of apps with different filters applied."""
 
+    model = App
     paginate_by = 10
 
     def dispatch(self, request, *args, **kwargs):
@@ -62,12 +77,14 @@ class AppListView(ListView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
+        apps_qs = (
+            super()
+            .get_queryset()
+            .user_can_access(self.request.user)
+            .annotate_rating_avg()
+        )
         search = self.request.GET.get("search")
         category = self.kwargs.get("category")
-        apps_qs = App.objects.filter(is_verified=True)
-        if self.request.user.is_authenticated:
-            apps_qs = apps_qs | self.request.user.apps.filter(is_verified=False)
-        apps_qs = apps_qs.annotate_rating_avg()
         if search:
             apps_qs = (
                 apps_qs.filter(summary__icontains=search)
@@ -75,7 +92,7 @@ class AppListView(ListView):
                 | apps_qs.filter(description__icontains=search)
                 | apps_qs.filter(author__icontains=search)
             )
-        else:
+        elif category in SpecialCategory:
             if category == SpecialCategory.ALL_APPS:
                 apps_qs = apps_qs.all()
             elif category == SpecialCategory.TOP_RATED:
@@ -87,8 +104,10 @@ class AppListView(ListView):
                 apps_qs = apps_qs.filter(
                     id__in=list(self.request.user.apps.values_list("id", flat=True))
                 )
-            else:
-                apps_qs = apps_qs.filter(category__name=category)
+            elif category == SpecialCategory.UNVERIFIED:
+                apps_qs = apps_qs.filter(is_verified=False)
+        else:
+            apps_qs = apps_qs.filter(category__name=category)
 
         if category and category == SpecialCategory.TOP_RATED:
             apps_qs = apps_qs.order_by("-rating_avg")[:10]
@@ -139,6 +158,7 @@ class AppDetailView(DetailView):
         qs = (
             super()
             .get_queryset()
+            .user_can_access(self.request.user)
             .select_related("category")
             .prefetch_related("maintainers", "maintainers__eve_character")
             .annotate_rating_avg()
@@ -183,7 +203,7 @@ class AppUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_queryset(self):
         """Return only apps that the current user is a maintainer."""
-        qs = super().get_queryset()
+        qs = super().get_queryset().user_can_access(self.request.user)
         return qs.filter(
             id__in=list(self.request.user.apps.values_list("id", flat=True))
         )
@@ -198,7 +218,7 @@ class AppDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         """Return only apps that the current user has created."""
-        qs = super().get_queryset()
+        qs = super().get_queryset().user_can_access(self.request.user)
         return qs.filter(
             id__in=list(self.request.user.apps.values_list("id", flat=True))
         )

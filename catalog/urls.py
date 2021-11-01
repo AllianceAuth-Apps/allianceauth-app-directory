@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    AppConfirmVerificationView,
     AppCreateView,
     AppDeleteView,
     AppDetailView,
@@ -22,6 +23,11 @@ urlpatterns = [
     path("apps/detail/<slug:slug>", AppDetailView.as_view(), name="app-detail"),
     path("apps/add", AppCreateView.as_view(), name="app-create"),
     path("apps/update/<slug:slug>", AppUpdateView.as_view(), name="app-update"),
+    path(
+        "apps/confirm/<int:pk>",
+        AppConfirmVerificationView.as_view(),
+        name="app-confirm",
+    ),
     path("apps/delete/<slug:slug>", AppDeleteView.as_view(), name="app-delete"),
     path(
         "apps/detail/<slug:slug>/add_review",

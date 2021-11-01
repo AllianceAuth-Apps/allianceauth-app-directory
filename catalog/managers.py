@@ -10,6 +10,19 @@ MAX_THREAD_WORKERS = 20
 
 
 class AppQuerySet(models.QuerySet):
+    def user_can_access(self, user):
+        """Filter apps that user can access."""
+        if user.is_authenticated:
+            if user.has_perm("catalog.can_confirm_ownership"):
+                apps_qs = self
+            else:
+                apps_qs = self.filter(is_verified=True) | user.apps.filter(
+                    is_verified=False
+                )
+        else:
+            apps_qs = self.filter(is_verified=True)
+        return apps_qs
+
     def annotate_rating_avg(self):
         return self.annotate(rating_avg=Avg("reviews__rating"))
 

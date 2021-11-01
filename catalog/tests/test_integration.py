@@ -8,6 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from ..models import App, Category, Review, ReviewReply
 from ..views import SpecialCategory
 from .fixtures.load_pypi import _pypi_info
+from .utils import add_permission_to_user_by_name
 
 
 @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
@@ -19,12 +20,16 @@ class TestApps(WebTest):
             verbose_name="Category 1", is_default=True
         )
         cls.category_2 = Category.objects.create(verbose_name="Category 2")
-        cls.user = create_fake_user(1001, "Bruce Wayne")
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+        cls.user_1002 = add_permission_to_user_by_name(
+            "catalog.can_confirm_ownership", cls.user_1002
+        )
 
     def test_should_create_new_app(self):
         # given
         pypi_name = "app-1"
-        self.app.set_user(self.user)
+        self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         # when
         res = res.click(linkid="btnCreateApp")
@@ -49,8 +54,8 @@ class TestApps(WebTest):
             summary="alpha",
             description="omega",
         )
-        my_app.maintainers.add(self.user)
-        self.app.set_user(self.user)
+        my_app.maintainers.add(self.user_1001)
+        self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
         res = res.click(linkid="btnEditApp")
@@ -60,7 +65,7 @@ class TestApps(WebTest):
         # then
         self.assertEqual(res.status_code, 302)
         self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
-        my_app = App.objects.get(pypi_name=pypi_name)
+        my_app.refresh_from_db()
         self.assertEqual(my_app.name, "App 2")
 
     def test_should_add_logo_to_app(self):
@@ -74,8 +79,8 @@ class TestApps(WebTest):
             summary="alpha",
             description="omega",
         )
-        my_app.maintainers.add(self.user)
-        self.app.set_user(self.user)
+        my_app.maintainers.add(self.user_1001)
+        self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
         res = res.click(linkid="btnEditApp")
@@ -85,7 +90,7 @@ class TestApps(WebTest):
         # then
         self.assertEqual(res.status_code, 302)
         self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
-        my_app = App.objects.get(pypi_name=pypi_name)
+        my_app.refresh_from_db()
         self.assertRegex(my_app.icon.name, r"uploads/truck.*.png")
 
     def test_should_not_add_logo_that_is_too_large(self):
@@ -99,8 +104,8 @@ class TestApps(WebTest):
             summary="alpha",
             description="omega",
         )
-        my_app.maintainers.add(self.user)
-        self.app.set_user(self.user)
+        my_app.maintainers.add(self.user_1001)
+        self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
         res = res.click(linkid="btnEditApp")
@@ -119,10 +124,11 @@ class TestApps(WebTest):
             author="Batman",
             summary="alpha",
             description="omega",
+            is_verified=True,
         )
-        my_app.maintainers.add(self.user)
+        my_app.maintainers.add(self.user_1001)
         pypi_name = "app-1"
-        self.app.set_user(self.user)
+        self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
         res = res.click(linkid="btnDeleteApp")
@@ -132,6 +138,52 @@ class TestApps(WebTest):
         self.assertEqual(res.status_code, 302)
         self.assertEqual(res.url, reverse("app-list"))
         self.assertFalse(App.objects.filter(pypi_name=pypi_name).exists())
+
+    def test_should_confirm_app(self):
+        # given
+        my_app = App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+            is_verified=False,
+        )
+        my_app.maintainers.add(self.user_1001)
+        pypi_name = "app-1"
+        self.app.set_user(self.user_1002)
+        res = self.app.get(reverse("app-detail", args=[pypi_name]))
+        # when
+        res = res.click(linkid="btnConfirmApp")
+        # then
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
+        my_app.refresh_from_db()
+        self.assertTrue(my_app.is_verified)
+
+    # def test_should_not_see_confirm_button_without_permission(self):
+    #     # given
+    #     my_app = App.objects.create(
+    #         name="App 1",
+    #         pypi_name="app-1",
+    #         category=self.category_1,
+    #         author="Batman",
+    #         summary="alpha",
+    #         description="omega",
+    #         is_verified=False,
+    #     )
+    #     my_app.maintainers.add(self.user_1001)
+    #     pypi_name = "app-1"
+    #     self.app.set_user(self.user_1001)
+    #     # when
+    #     res = self.app.get(reverse("app-detail", args=[pypi_name]))
+    #     # then
+    #     res = res.click(linkid="btnConfirmApp")
+    #     self.assertEqual(res.status_code, 302)
+    #     self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
+    #     my_app.refresh_from_db()
+    #     self.assertFalse(my_app.is_verified)
 
     def test_should_not_delete_app(self):
         # given
@@ -143,9 +195,9 @@ class TestApps(WebTest):
             summary="alpha",
             description="omega",
         )
-        my_app.maintainers.add(self.user)
+        my_app.maintainers.add(self.user_1001)
         pypi_name = "app-1"
-        self.app.set_user(self.user)
+        self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
         res = res.click(linkid="btnDeleteApp")
@@ -155,7 +207,7 @@ class TestApps(WebTest):
         res.mustcontain("App 1")
         self.assertTrue(App.objects.filter(pypi_name=pypi_name).exists())
 
-    def test_should_show_app_detail(self):
+    def test_should_show_app_detail_for_normal_app(self):
         # when
         my_app = App.objects.create(
             name="App 1",
@@ -164,12 +216,67 @@ class TestApps(WebTest):
             author="Batman",
             summary="alpha",
             description="omega",
+            is_verified=True,
         )
-        my_app.maintainers.add(self.user)
+        my_app.maintainers.add(self.user_1001)
         res = self.app.get(reverse("app-detail", args=["app-1"]))
         # then
         self.assertEqual(res.status_code, 200)
         res.mustcontain("App 1")
+
+    def test_should_show_detail_of_unverified_app_to_maintainer(self):
+        # given
+        self.app.set_user(self.user_1001)
+        # when
+        my_app = App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+            is_verified=False,
+        )
+        my_app.maintainers.add(self.user_1001)
+        res = self.app.get(reverse("app-detail", args=["app-1"]))
+        # then
+        self.assertEqual(res.status_code, 200)
+        res.mustcontain("App 1")
+
+    def test_should_show_detail_of_unverified_app_to_verifier(self):
+        # given
+        self.app.set_user(self.user_1002)
+        # when
+        my_app = App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+            is_verified=False,
+        )
+        my_app.maintainers.add(self.user_1001)
+        res = self.app.get(reverse("app-detail", args=["app-1"]))
+        # then
+        self.assertEqual(res.status_code, 200)
+        res.mustcontain("App 1")
+
+    def test_should_not_show_detail_of_unverified_app_to_regular(self):
+        # when
+        my_app = App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=self.category_1,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+            is_verified=False,
+        )
+        my_app.maintainers.add(self.user_1001)
+        res = self.app.get(reverse("app-detail", args=["app-1"]), expect_errors=True)
+        # then
+        self.assertEqual(res.status_code, 404)
 
 
 class TestReviews(WebTest):
@@ -186,6 +293,7 @@ class TestReviews(WebTest):
             author="Batman",
             summary="alpha",
             description="omega",
+            is_verified=True,
         )
         cls.my_app.maintainers.add(cls.user_1001)
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
@@ -254,6 +362,7 @@ class TestReviewReplies(WebTest):
             author="Batman",
             summary="alpha",
             description="omega",
+            is_verified=True,
         )
         cls.my_app.maintainers.add(cls.user_1001)
         cls.user_1002 = create_fake_user(1002, "Peter Parker")

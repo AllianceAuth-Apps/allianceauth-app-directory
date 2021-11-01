@@ -72,6 +72,9 @@
             <a id="btnEditApp" class="btn btn-outline-warning" href="{% url 'app-update' object.pypi_name %}" role="button">Edit</a>
             <a id="btnDeleteApp" class="btn btn-outline-danger" href="{% url 'app-delete' object.pypi_name %}" role="button">Delete</a>
         {% endif %}
+        {% if not object.is_verified and perms.catalog.can_confirm_ownership %}
+            <a id="btnConfirmApp" class="btn btn-outline-success" href="{% url 'app-confirm' object.pk %}" role="button">Confirm app ownership</a>
+        {% endif %}
     </div>
 {% else %}
     <p class="text-muted">Please login to see more options.</p>

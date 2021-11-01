@@ -26,9 +26,6 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'admin:index' %}" target="_blank">
                             Admin <i style="font-size:75%" class="fas fa-external-link-alt"></i>
-                            {% if unverified_apps_count > 0 %}
-                                <span class="badge bg-primary">{{ unverified_apps_count }}</span>
-                            {% endif %}
                         </a>
                     </li>
                 {% endif %}

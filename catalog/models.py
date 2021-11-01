@@ -52,7 +52,10 @@ class App(models.Model):
         help_text="Image to show as icon for this app. Max file size is 200 KB.",
     )
     name = models.CharField(
-        max_length=255, unique=True, help_text="Verbose name of this app."
+        max_length=255,
+        unique=True,
+        db_index=True,
+        help_text="Verbose name of this app.",
     )
     pypi_name = models.CharField(
         max_length=255,
@@ -74,6 +77,9 @@ class App(models.Model):
     version = models.CharField(max_length=255, default=None, null=True)
 
     objects = AppManager()
+
+    class Meta:
+        permissions = [("can_confirm_ownership", "Can confirm app ownership")]
 
     def __str__(self) -> str:
         return self.name

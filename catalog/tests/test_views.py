@@ -123,7 +123,7 @@ class TestAppListView(TestCase):
             self.apps_in_response(response), {"App 2", "App 3", "App 4"}
         )
 
-    def test_should_show_top_rated(self):
+    def test_should_filter_top_rated(self):
         # when
         response = self.client.get(
             reverse("app-list", args=[SpecialCategory.TOP_RATED])
@@ -131,6 +131,17 @@ class TestAppListView(TestCase):
         # then
         self.assertEqual(response.status_code, 200)
         self.assertSetEqual(self.apps_in_response(response), {"App 2", "App 3"})
+
+    def test_should_filter_unverified(self):
+        # given
+        self.client.force_login(self.user_1002)
+        # when
+        response = self.client.get(
+            reverse("app-list", args=[SpecialCategory.UNVERIFIED])
+        )
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertSetEqual(self.apps_in_response(response), {"App 4"})
 
     def test_should_show_apps_with_category(self):
         # when
