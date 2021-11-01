@@ -9,7 +9,7 @@
     <form method="post">
         {% csrf_token %}
         {% bootstrap_form form %}
-        <button type="submit" class="btn btn-outline-primary">Submit</button>
-        {% comment %} <a id="btnCancel" class="btn btn-outline-secondary" href="{% url 'app-detail' object.app.pypi_name %}" role="button">Cancel</a> {% endcomment %}
+        <button type="submit" class="btn btn-primary">Submit</button>
+        <a id="btnCancel" class="btn btn-outline-secondary" href="{{ review.get_absolute_url }}" role="button">Cancel</a>
     </form>
 {% endblock %}
