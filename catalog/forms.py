@@ -14,6 +14,8 @@ class AppForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["category"].queryset = Category.objects.order_by("verbose_name")
 
+
+class AppCreateForm(AppForm):
     confirmation = forms.BooleanField(
         label="I hereby confirm that I am a maintainer of this app."
     )
@@ -21,6 +23,19 @@ class AppForm(forms.ModelForm):
     class Meta:
         model = App
         fields = ("name", "pypi_name", "category", "icon", "confirmation")
+        widgets = {"icon": ImageWidget}
+
+
+class AppUpdateForm(AppForm):
+    pypi_name = forms.CharField(
+        max_length=255,
+        disabled=True,
+        help_text="Name of the related distribution package on PyPI.",
+    )
+
+    class Meta:
+        model = App
+        fields = ("name", "pypi_name", "category", "icon")
         widgets = {"icon": ImageWidget}
 
 

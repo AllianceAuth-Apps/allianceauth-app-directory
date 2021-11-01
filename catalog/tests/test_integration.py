@@ -10,6 +10,7 @@ from ..views import SpecialCategory
 from .fixtures.load_pypi import _pypi_info
 
 
+@patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
 class TestApps(WebTest):
     @classmethod
     def setUpClass(cls) -> None:
@@ -20,7 +21,6 @@ class TestApps(WebTest):
         cls.category_2 = Category.objects.create(verbose_name="Category 2")
         cls.user = create_fake_user(1001, "Bruce Wayne")
 
-    @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
     def test_should_create_new_app(self):
         # given
         pypi_name = "app-1"
@@ -38,13 +38,12 @@ class TestApps(WebTest):
         self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))
         self.assertTrue(App.objects.filter(pypi_name=pypi_name).exists())
 
-    @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
-    def test_should_update_app(self):
+    def test_should_update_app_name(self):
         # given
         pypi_name = "app-1"
         my_app = App.objects.create(
             name="App 1",
-            pypi_name="app-1",
+            pypi_name=pypi_name,
             category=self.category_1,
             author="Batman",
             summary="alpha",
@@ -64,7 +63,6 @@ class TestApps(WebTest):
         my_app = App.objects.get(pypi_name=pypi_name)
         self.assertEqual(my_app.name, "App 2")
 
-    @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
     def test_should_add_logo_to_app(self):
         # given
         pypi_name = "app-1"
@@ -82,7 +80,6 @@ class TestApps(WebTest):
         # when
         res = res.click(linkid="btnEditApp")
         form = res.form
-        form["confirmation"] = True
         file_path = Path(__file__).parent / "fixtures" / "truck.png"
         res = form.submit(upload_files=[("icon", str(file_path))])
         # then
@@ -91,7 +88,6 @@ class TestApps(WebTest):
         my_app = App.objects.get(pypi_name=pypi_name)
         self.assertRegex(my_app.icon.name, r"uploads/truck.*.png")
 
-    @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
     def test_should_not_add_logo_that_is_too_large(self):
         # given
         pypi_name = "app-1"
@@ -109,7 +105,6 @@ class TestApps(WebTest):
         # when
         res = res.click(linkid="btnEditApp")
         form = res.form
-        form["confirmation"] = True
         file_path = Path(__file__).parent / "fixtures" / "large_logo.png"
         res = form.submit(upload_files=[("icon", str(file_path))])
         # then

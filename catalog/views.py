@@ -12,7 +12,7 @@ from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 
-from .forms import AppForm, ReviewForm, ReviewReplyForm
+from .forms import AppCreateForm, AppUpdateForm, ReviewForm, ReviewReplyForm
 from .models import App, Category, Review, ReviewReply
 
 logger = logging.getLogger(__name__)
@@ -162,7 +162,7 @@ class AppCreateView(LoginRequiredMixin, CreateView):
     """Render view for create a new app."""
 
     model = App
-    form_class = AppForm
+    form_class = AppCreateForm
 
     def get_initial(self):
         default_category = Category.objects.filter(is_default=True).first()
@@ -178,7 +178,7 @@ class AppUpdateView(LoginRequiredMixin, UpdateView):
     """Render view for updating an existing app."""
 
     model = App
-    form_class = AppForm
+    form_class = AppUpdateForm
     slug_field = "pypi_name"
 
     def get_queryset(self):
@@ -187,9 +187,6 @@ class AppUpdateView(LoginRequiredMixin, UpdateView):
         return qs.filter(
             id__in=list(self.request.user.apps.values_list("id", flat=True))
         )
-
-    def get_initial(self):
-        return {"confirmation": True}
 
 
 class AppDeleteView(LoginRequiredMixin, DeleteView):
