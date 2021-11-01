@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from eve_auth.tools.test_tools import create_fake_user
 
-from ..models import App, Category
+from ..models import App, Category, Review, ReviewReply
 from .fixtures.load_pypi import _gen_pypi_info
 
 MODULE_PATH = "catalog.models"
@@ -164,3 +164,64 @@ class TestCategory(TestCase):
         category = Category.objects.create(verbose_name="Test")
         # then
         self.assertEqual(str(category), "Test")
+
+
+class TestReview(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category_1 = Category.objects.create(
+            verbose_name="Category 1", is_default=True
+        )
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+        cls.app_1 = App.objects.create(
+            name="App 1",
+            pypi_name="app_1",
+            category=cls.category_1,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+            is_verified=True,
+        )
+        cls.app_1.maintainers.add(cls.user_1001)
+
+    def test_str(self):
+        # given
+        review = Review.objects.create(app=self.app_1, author=self.user_1002, rating=3)
+        # when
+        result = str(review)
+        # then
+        self.assertEqual(result, f"App {self.app_1.pk}-{review.pk}")
+
+
+class TestReviewReply(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category_1 = Category.objects.create(
+            verbose_name="Category 1", is_default=True
+        )
+        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
+        cls.user_1002 = create_fake_user(1002, "Peter Parker")
+        cls.app_1 = App.objects.create(
+            name="App 1",
+            pypi_name="app_1",
+            category=cls.category_1,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+            is_verified=True,
+        )
+        cls.app_1.maintainers.add(cls.user_1001)
+
+    def test_str(self):
+        # given
+        review = Review.objects.create(app=self.app_1, author=self.user_1002, rating=3)
+        reply = ReviewReply.objects.create(
+            review=review, author=self.user_1001, details="abc"
+        )
+        # when
+        result = str(reply)
+        # then
+        self.assertEqual(result, str(review))
