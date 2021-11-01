@@ -7,6 +7,12 @@ from .models import App, Category, Review
 class ReviewInline(admin.TabularInline):
     model = Review
 
+    def has_add_permission(self, *args, **kwargs) -> bool:
+        return False
+
+    def has_change_permission(self, *args, **kwargs) -> bool:
+        return False
+
 
 @admin.register(App)
 class AppAdmin(admin.ModelAdmin):
