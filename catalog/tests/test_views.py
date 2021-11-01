@@ -72,6 +72,7 @@ class TestAppListView(TestCase):
             is_verified=True,
         )
         cls.app_2.maintainers.add(cls.user_1002)
+        Review.objects.create(app=cls.app_2, author=cls.user_1001, rating=3)
         cls.app_3 = App.objects.create(
             name="App 3",
             pypi_name="app_3",
@@ -82,8 +83,17 @@ class TestAppListView(TestCase):
             is_verified=True,
         )
         cls.app_3.maintainers.add(cls.user_1002)
-        Review.objects.create(app=cls.app_2, author=cls.user_1001, rating=3)
         Review.objects.create(app=cls.app_3, author=cls.user_1001, rating=4)
+        cls.app_4 = App.objects.create(
+            name="App 4",
+            pypi_name="app_4",
+            category=cls.category_2,
+            author="Lex Luthor",
+            summary="delta",
+            description="delta x",
+            is_verified=False,
+        )
+        cls.app_4.maintainers.add(cls.user_1002)
 
     @staticmethod
     def apps_in_response(response) -> set:
@@ -93,7 +103,7 @@ class TestAppListView(TestCase):
             if app.name in response.rendered_content
         }
 
-    def test_should_show_all_apps(self):
+    def test_should_show_all_verified_apps(self):
         # when
         response = self.client.get(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         # then
@@ -102,14 +112,16 @@ class TestAppListView(TestCase):
             self.apps_in_response(response), {"App 1", "App 2", "App 3"}
         )
 
-    def test_should_show_users_apps(self):
+    def test_should_show_users_apps_incl_not_verified(self):
         # given
-        self.client.force_login(self.user_1001)
+        self.client.force_login(self.user_1002)
         # when
         response = self.client.get(reverse("app-list", args=[SpecialCategory.MY_APPS]))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertSetEqual(self.apps_in_response(response), {"App 1"})
+        self.assertSetEqual(
+            self.apps_in_response(response), {"App 2", "App 3", "App 4"}
+        )
 
     def test_should_show_top_rated(self):
         # when
