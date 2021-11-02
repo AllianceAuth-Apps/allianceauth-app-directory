@@ -8,7 +8,6 @@ from eve_auth.tools.test_tools import create_fake_user
 from ..models import App, Category, Review, ReviewReply
 from ..views import SpecialCategory
 from .fixtures.load_pypi import _pypi_info
-from .utils import add_permission_to_user_by_name
 
 
 @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
@@ -21,9 +20,8 @@ class TestApps(WebTest):
         )
         cls.category_2 = Category.objects.create(verbose_name="Category 2")
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
-        cls.user_1002 = create_fake_user(1002, "Peter Parker")
-        cls.user_1002 = add_permission_to_user_by_name(
-            "catalog.can_confirm_ownership", cls.user_1002
+        cls.user_1002 = create_fake_user(
+            1002, "Peter Parker", permissions=["catalog.can_confirm_ownership"]
         )
 
     def test_should_create_new_app(self):
