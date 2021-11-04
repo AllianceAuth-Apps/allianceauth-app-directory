@@ -1,7 +1,7 @@
 bleach>=3.3,<4
 Django>=3.2,<4
 django-bootstrap-v5>=1,<2
-django-esi>=2.0.5,<3
+django-esi>=3,<4
 django-eve-auth>=1.1
 django-starfield>=1.0.post2,<2
 Markdown>=3.3.4,<4
