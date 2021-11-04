@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [1.0.0a4] - 2021-11-04
 
+## Added
+
+- Ability to show full list of apps without paging
+
 ## Changed
 
 - Replace own test tools with test tools from eve_auth for permissions

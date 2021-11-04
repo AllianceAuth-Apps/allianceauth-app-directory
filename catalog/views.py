@@ -1,4 +1,5 @@
 import logging
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -145,7 +146,16 @@ class AppListView(ListView):
         context["page_range"] = page_obj.paginator.get_elided_page_range(
             page_obj.number, on_each_side=2
         )
+        context["show_all"] = "all" in self.request.GET
+        context["show_all_url"] = self._build_show_all_url()
         return context
+
+    def _build_show_all_url(self) -> str:
+        parts = urlparse(self.request.get_full_path())
+        query = parse_qs(parts.query)
+        query["all"] = 1
+        params = urlencode(query=query, doseq=True)
+        return f"{self.request.path}?{params}"
 
 
 class AppDetailView(DetailView):
