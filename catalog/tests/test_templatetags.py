@@ -8,7 +8,7 @@ from ..templatetags import catalog
 class FakeRequest:
     def __init__(self, path="", full_path="") -> None:
         self.path = path
-        self._full_path = full_path
+        self._full_path = full_path if full_path else path
 
     def get_full_path(self):
         return self._full_path

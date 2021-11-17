@@ -41,3 +41,14 @@
         </li>
     {% endfor %}
 </ul>
+<br>
+<h5>Authors</h5>
+<ul class="nav flex-column nav-pills">
+    {% for author in authors %}
+        <li class="nav-item">
+            <a class="nav-link {% nav_active author %}" aria-current="page" href="{% url 'app-list' %}?author={{ author }}">
+                {{ author }}
+            </a>
+        </li>
+    {% endfor %}
+</ul>

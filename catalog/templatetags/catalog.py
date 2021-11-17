@@ -31,7 +31,7 @@ def rating_stars(score):
 def nav_active(context, key: str) -> str:
     """Return 'active' when key is in current path."""
     try:
-        if key in context["request"].path:
+        if key in context["request"].get_full_path():
             return "active"
     except (KeyError, AttributeError):
         pass

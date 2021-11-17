@@ -2,6 +2,7 @@ import logging
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 # from django.contrib import messages
@@ -18,6 +19,7 @@ from .forms import AppCreateForm, AppUpdateForm, ReviewForm, ReviewReplyForm
 from .models import App, Category, Review, ReviewReply
 
 logger = logging.getLogger(__name__)
+User = get_user_model()
 
 
 class SpecialCategory(TextChoices):
@@ -72,8 +74,9 @@ class AppListView(ListView):
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
         search = self.request.GET.get("search")
+        author = self.request.GET.get("author")
         category = self.kwargs.get("category")
-        if not search and not category:
+        if not search and not category and not author:
             return redirect(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         return super().dispatch(request, *args, **kwargs)
 
@@ -85,6 +88,7 @@ class AppListView(ListView):
             .annotate_rating_avg()
         )
         search = self.request.GET.get("search")
+        author = self.request.GET.get("author")
         category = self.kwargs.get("category")
         if search:
             apps_qs = (
@@ -107,6 +111,8 @@ class AppListView(ListView):
                 )
             elif category == SpecialCategory.UNVERIFIED:
                 apps_qs = apps_qs.filter(is_verified=False)
+        elif author:
+            apps_qs = apps_qs.filter(author=author)
         else:
             apps_qs = apps_qs.filter(category__name=category)
 
@@ -121,8 +127,11 @@ class AppListView(ListView):
         title = None
         subtitle = None
         search = self.request.GET.get("search")
+        author = self.request.GET.get("author")
         if search:
             title = f'Results for "{search}"'
+        elif author:
+            title = f"Apps by {author}"
         else:
             category = self.kwargs.get("category", "")
             if category in SpecialCategory.values:
@@ -148,6 +157,10 @@ class AppListView(ListView):
         )
         context["show_all"] = "all" in self.request.GET
         context["show_all_url"] = self._build_show_all_url()
+        authors = sorted(
+            list(set(App.objects.values_list("author", flat=True))), key=str.casefold
+        )
+        context["authors"] = authors
         return context
 
     def _build_show_all_url(self) -> str:
