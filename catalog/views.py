@@ -45,14 +45,26 @@ class AppConfirmVerificationView(LoginRequiredMixin, SingleObjectMixin, View):
         return HttpResponseRedirect(self.object.get_absolute_url())
 
 
-class IndexView(TemplateView):
+class AddPageTitleMixin:
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        try:
+            context["page_title"] = self.page_title
+        except AttributeError:
+            pass
+        return context
+
+
+class IndexView(AddPageTitleMixin, TemplateView):
 
     template_name = "catalog/index.html"
+    page_title = "Home"
 
 
-class FaqView(TemplateView):
+class FaqView(AddPageTitleMixin, TemplateView):
 
     template_name = "catalog/faq.html"
+    page_title = "FAQ"
 
 
 class AppListView(ListView):
@@ -180,6 +192,7 @@ class AppDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["page_title"] = self.object.name
         context["reviews"] = self.object.reviews.select_related(
             "author", "author__eve_character"
         )
@@ -191,11 +204,12 @@ class AppDetailView(DetailView):
         return context
 
 
-class AppCreateView(LoginRequiredMixin, CreateView):
+class AppCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
     """Render view for create a new app."""
 
     model = App
     form_class = AppCreateForm
+    page_title = "Add new app"
 
     def get_initial(self):
         default_category = Category.objects.filter(is_default=True).first()
@@ -207,12 +221,13 @@ class AppCreateView(LoginRequiredMixin, CreateView):
         return res
 
 
-class AppUpdateView(LoginRequiredMixin, UpdateView):
+class AppUpdateView(AddPageTitleMixin, LoginRequiredMixin, UpdateView):
     """Render view for updating an existing app."""
 
     model = App
     form_class = AppUpdateForm
     slug_field = "pypi_name"
+    page_title = "Update existing app"
 
     def get_queryset(self):
         """Return only apps that the current user is a maintainer."""
@@ -222,12 +237,13 @@ class AppUpdateView(LoginRequiredMixin, UpdateView):
         )
 
 
-class AppDeleteView(LoginRequiredMixin, DeleteView):
+class AppDeleteView(AddPageTitleMixin, LoginRequiredMixin, DeleteView):
     """Render view for deleting an app after confirmation."""
 
     model = App
     slug_field = "pypi_name"
     success_url = reverse_lazy("app-list")
+    page_title = "Delete app"
 
     def get_queryset(self):
         """Return only apps that the current user has created."""
@@ -237,11 +253,12 @@ class AppDeleteView(LoginRequiredMixin, DeleteView):
         )
 
 
-class ReviewCreateView(LoginRequiredMixin, CreateView):
+class ReviewCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
     """Render view create a new review for an app."""
 
     model = Review
     form_class = ReviewForm
+    page_view = "Add review"
 
     def get_initial(self):
         app = get_object_or_404(App, pypi_name=self.kwargs.get("slug"))
@@ -257,10 +274,11 @@ class ReviewCreateView(LoginRequiredMixin, CreateView):
         return context
 
 
-class ReviewDeleteView(LoginRequiredMixin, DeleteView):
+class ReviewDeleteView(AddPageTitleMixin, LoginRequiredMixin, DeleteView):
     """Render view for deleting a review after confirmation."""
 
     model = Review
+    page_title = "Delete review"
 
     def get_success_url(self) -> str:
         url = reverse("app-detail", args=[self.object.app.pypi_name])
@@ -272,11 +290,12 @@ class ReviewDeleteView(LoginRequiredMixin, DeleteView):
         return qs.filter(author=self.request.user)
 
 
-class ReviewReplyCreateView(LoginRequiredMixin, CreateView):
+class ReviewReplyCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
     """Render view for creatign reply to a review."""
 
     model = ReviewReply
     form_class = ReviewReplyForm
+    page_title = "Reply to review"
 
     def get_initial(self):
         review = get_object_or_404(Review, pk=self.kwargs.get("pk"))
@@ -292,10 +311,11 @@ class ReviewReplyCreateView(LoginRequiredMixin, CreateView):
         return context
 
 
-class ReviewReviewDeleteView(LoginRequiredMixin, DeleteView):
+class ReviewReviewDeleteView(AddPageTitleMixin, LoginRequiredMixin, DeleteView):
     """Render view for deleting a review reply with confirmation."""
 
     model = ReviewReply
+    page_title = "Delete reply"
 
     def get_success_url(self) -> str:
         url = reverse("app-detail", args=[self.object.review.app.pypi_name])

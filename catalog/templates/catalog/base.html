@@ -18,9 +18,9 @@
         <!-- Open graph -->
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ settings.SITE_NAME }}">
-        {% block open_graph_tags %}
+        <meta property="og:title" content="{{ page_title|title }}">
         <meta property="og:url" content="{{ settings.SITE_URL }}{{ request.get_full_path }}">
-        <meta property="og:title" content="{{ settings.SITE_NAME }}">
+        {% block open_graph_tags %}
         <meta property="og:image" content="{{ settings.SITE_URL }}{% static 'catalog/img/logo.png' %}">
         <meta property="og:description" content="{{ settings.SITE_DESCRIPTION }}">
         {% endblock %}
@@ -37,7 +37,7 @@
         {% block extra_css %}
         {% endblock %}
 
-        <title>{{ settings.SITE_NAME }}</title>
+        <title>{{ page_title|title }} • {{ settings.SITE_NAME }}</title>
 
         <link href="{% static 'catalog/css/base.css' %}" rel="stylesheet">
     </head>

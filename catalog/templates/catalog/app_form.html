@@ -2,13 +2,7 @@
 {% load bootstrap5 %}
 
 {% block content %}
-    <h2>
-        {% if object.pk %}
-            Update existing app
-        {% else %}
-            Add new app
-        {% endif %}
-    </h2>
+    <h2>{{ page_title }}</h2>
 
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
