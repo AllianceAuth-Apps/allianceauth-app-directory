@@ -2,7 +2,7 @@
 
 This is the repository for the website "Alliance Auth Apps".
 
-[![release](https://img.shields.io/badge/release-1.0.0a4-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
+[![release](https://img.shields.io/badge/release-1.1.0-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![python](https://img.shields.io/badge/python-3.8-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![django](https://img.shields.io/badge/django-3.2-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![pipeline](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/badges/master/pipeline.svg)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/pipelines)
@@ -18,6 +18,8 @@ The purpose of this website is:
 - Allow users to quickly find the Allianceauth community app they are looking for
 - Allow users to discover new and interesting apps
 - Allow users to give feedback on apps
+
+The live website canbe found here: [Alliance Auth Apps](https://apps.allianceauth.org/)
 
 ## Key features
 
