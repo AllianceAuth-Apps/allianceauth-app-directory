@@ -1,5 +1,14 @@
 {% extends "catalog/base.html" %}
 
+{% load static %}
+
+{% block open_graph_tags %}
+    <meta property="og:url" content="{{ settings.SITE_URL }}{{ object.get_absolute_url }}">
+    <meta property="og:title" content="{{ object.name }}">
+    <meta property="og:image" content="{{ object.valid_icon_url }}">
+    <meta property="og:description" content="{{ object.summary }}">
+{% endblock %}
+
 {% block content %}
     <p>
         <i class="fas fa-chevron-left"></i>
