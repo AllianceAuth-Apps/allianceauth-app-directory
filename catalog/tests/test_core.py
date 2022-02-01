@@ -6,7 +6,7 @@ from pytz import utc
 from django.test import TestCase
 
 from ..core import pypi
-from .fixtures.load_pypi import _pypi_data
+from .testdata.load_pypi import _pypi_data
 
 MODULE_PATH = "catalog.core.pypi"
 

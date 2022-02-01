@@ -8,7 +8,7 @@ from django.test import TestCase
 from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category, Review, ReviewReply
-from .fixtures.load_pypi import _gen_pypi_info
+from .testdata.load_pypi import _gen_pypi_info
 
 MODULE_PATH = "catalog.models"
 

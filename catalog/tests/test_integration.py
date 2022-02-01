@@ -7,7 +7,7 @@ from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category, Review, ReviewReply
 from ..views import SpecialCategory
-from .fixtures.load_pypi import _pypi_info
+from .testdata.load_pypi import _pypi_info
 
 
 @patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
@@ -83,7 +83,7 @@ class TestApps(WebTest):
         # when
         res = res.click(linkid="btnEditApp")
         form = res.form
-        file_path = Path(__file__).parent / "fixtures" / "truck.png"
+        file_path = Path(__file__).parent / "testdata" / "truck.png"
         res = form.submit(upload_files=[("icon", str(file_path))])
         # then
         self.assertEqual(res.status_code, 302)
@@ -108,7 +108,7 @@ class TestApps(WebTest):
         # when
         res = res.click(linkid="btnEditApp")
         form = res.form
-        file_path = Path(__file__).parent / "fixtures" / "large_logo.png"
+        file_path = Path(__file__).parent / "testdata" / "large_logo.png"
         res = form.submit(upload_files=[("icon", str(file_path))])
         # then
         self.assertEqual(res.status_code, 200)

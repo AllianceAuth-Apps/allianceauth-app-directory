@@ -7,7 +7,7 @@ from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category, Review
 from ..views import AddPageTitleMixin, SpecialCategory
-from .fixtures.load_pypi import _pypi_info
+from .testdata.load_pypi import _pypi_info
 
 
 class TemplateViewStub:
