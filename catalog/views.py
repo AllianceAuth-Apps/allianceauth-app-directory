@@ -1,7 +1,6 @@
 import logging
 from urllib.parse import parse_qs, urlencode, urlparse
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 
@@ -32,15 +31,6 @@ class SpecialCategory(TextChoices):
     def subtitle(self) -> str:
         my_map = {self.TOP_RATED: "Top 10 rated apps"}
         return my_map[self] if self in my_map else ""
-
-
-def common_context(request):
-    """Set context shared by all views."""
-    return {
-        "settings": settings,
-        "categories": Category.objects.filter(apps__isnull=False).distinct(),
-        "unverified_apps_count": App.objects.filter(is_verified=False).count(),
-    }
 
 
 class AppConfirmVerificationView(LoginRequiredMixin, SingleObjectMixin, View):

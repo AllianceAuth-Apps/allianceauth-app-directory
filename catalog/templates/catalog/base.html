@@ -19,7 +19,7 @@
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ settings.SITE_NAME }}">
         {% block open_graph_tags %}
-        <meta property="og:url" content="{{ settings.SITE_URL }}">
+        <meta property="og:url" content="{{ settings.SITE_URL }}{{ request.get_full_path }}">
         <meta property="og:title" content="{{ settings.SITE_NAME }}">
         <meta property="og:image" content="{{ settings.SITE_URL }}{% static 'catalog/img/logo.png' %}">
         <meta property="og:description" content="{{ settings.SITE_DESCRIPTION }}">
