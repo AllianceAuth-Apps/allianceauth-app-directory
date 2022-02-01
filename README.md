@@ -11,6 +11,15 @@ This is the repository for the website "Alliance Auth Apps".
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
+## Contents
+
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Highlights](#highlights)
+- [Installation](#installation-guide)
+- [Contributions](#contributions)
+- [Change Log](CHANGELOG.md)
+
 ## Overview
 
 The purpose of this website is:
@@ -31,7 +40,7 @@ The live website canbe found here: [Alliance Auth Apps](https://apps.allianceaut
 - Users can submit their apps to the catalog (requires login)
 - App maintainers can post replies to reviews
 
-## Installation guide (DRAFT)
+## Installation guide
 
 This guide is for installing this website for production use on Ubuntu 16.04+.
 
