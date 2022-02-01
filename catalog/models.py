@@ -43,6 +43,7 @@ class App(models.Model):
     maintainers = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         related_name="apps",
+        blank=True,
         help_text="Users who maintain this app.",
     )
     icon = models.ImageField(

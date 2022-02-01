@@ -6,8 +6,39 @@ from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
 from ..models import App, Category, Review
-from ..views import SpecialCategory
+from ..views import AddPageTitleMixin, SpecialCategory
 from .fixtures.load_pypi import _pypi_info
+
+
+class TemplateViewStub:
+    def get_context_data(self, **kwargs):
+        return dict()
+
+
+class MixinDummy1(AddPageTitleMixin, TemplateViewStub):
+    page_title = "my-title"
+
+
+class MixinDummy2(AddPageTitleMixin, TemplateViewStub):
+    pass
+
+
+class TestMixins(TestCase):
+    def test_should_add_to_title(self):
+        # given
+        obj = MixinDummy1()
+        # when
+        context = obj.get_context_data()
+        # then
+        self.assertEqual(context["page_title"], "my-title")
+
+    def test_should_add_nothing(self):
+        # given
+        obj = MixinDummy2()
+        # when
+        context = obj.get_context_data()
+        # then
+        self.assertNotIn("page_title", context)
 
 
 class TestBasicViews(TestCase):
