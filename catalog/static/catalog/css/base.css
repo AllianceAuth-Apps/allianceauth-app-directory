@@ -23,3 +23,7 @@ main>.container {
 .app-item {
     height: 47px;
 }
+
+.nowrap {
+    white-space: nowrap;
+}

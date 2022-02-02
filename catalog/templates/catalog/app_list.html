@@ -7,19 +7,19 @@
 
 {% block content %}
     <div class="row">
-        <div class="col-2">
+        <div class="col-lg-2">
             {% include 'catalog/partials/sidebar.html' %}
         </div>
 
-        <div class="col-10">
+        <div class="col-lg-10">
             {% include 'catalog/partials/searchbar.html' %}
             <br>
             <div class="row">
-                <div class="col-sm-6">
+                <div class="col-6">
                     <h2>{{ page_title|default:"?" }}</h2>
                     <p>{{ page_subtitle|default:"" }}</p>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-6">
                     {% if user.is_authenticated and user.eve_character %}
                         <p class="text-end">
                             <a id="btnCreateApp" class="btn btn-outline-success" href="{% url 'app-create' %}">Add new app</a>

@@ -3,7 +3,7 @@
 <div class="list-group">
     <a href="{% url 'app-detail' app.pypi_name %}" class="list-group-item list-group-item-action">
         <div class="row align-items-center app-item">
-            <div class="col-10">
+            <div class="col-9">
                 <img class="rounded app-icon-small" src="{{ app.valid_icon_url }}">
                 &nbsp;&nbsp;<strong>{{ app.name }}</strong>
                 {% if not app.is_verified %}
@@ -12,8 +12,8 @@
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <span title="{{ app.summary }}">{{ app.summary|truncatechars:70 }}</span>
             </div>
-            <div class="col-2 text-end">
-                {% rating_stars app.rating_avg %}
+            <div class="col-3 text-end">
+                <span class="nowrap">{% rating_stars app.rating_avg %}</span>
                 &nbsp;&nbsp;
                 <i class="fas fa-chevron-right"></i>
             </div>
