@@ -1,7 +1,6 @@
 stages:
-- pre-commit
+- check
 - test
-- deploy
 
 before_script:
 - apt-get update
@@ -11,7 +10,7 @@ before_script:
 - pip install tox
 
 pre-commit-check:
-  stage: pre-commit
+  stage: check
   image: python:3.8-buster
   variables:
     PRE_COMMIT_HOME: ${CI_PROJECT_DIR}/.cache/pre-commit
@@ -24,6 +23,7 @@ pre-commit-check:
 
 test-38-django32:
   stage: test
+  needs: []
   image: python:3.8-buster
   script:
   - tox
