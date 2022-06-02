@@ -2,7 +2,8 @@ import logging
 
 from django.core.management.base import BaseCommand
 
-from ...models import App
+from ...core import community_creations, pypi
+from ...models import App, Category
 
 logger = logging.getLogger(__name__)
 
@@ -17,10 +18,41 @@ class Command(BaseCommand):
             help="Disable console output",
         )
 
-    def handle(self, *args, **options):
+    def create_apps_from_community_list(self, **options):
+        """Create new apps from the official community creations list."""
+        if not options["silent"]:
+            self.stdout.write("Checking community creations list for new apps...")
+        pypi_projects = pypi.projects()
+        known_app_projects = set(App.objects.values_list("pypi_name", flat=True))
+        repos = community_creations.repositories()
+        default_category = Category.objects.get_default()
+        created_count = 0
+        for repo in repos:
+            if repo.name not in known_app_projects and repo.name in pypi_projects:
+                app, _ = App.objects.get_or_create(
+                    pypi_name=repo.name,
+                    defaults={"name": repo.name, "category": default_category},
+                )
+                app.update_from_pypi()
+                created_count += 1
+
+        if not options["silent"]:
+            if created_count:
+                self.stdout.write(
+                    f"Created {created_count} new apps the community list."
+                )
+            else:
+                self.stdout.write("No new apps found.")
+
+    def update_apps_from_pypi(self, **options):
+        """Update existing apps with new infos from PyPI."""
         apps_qs = App.objects.exclude(pypi_name="").exclude(category__name="demo-apps")
         if not options["silent"]:
             self.stdout.write(f"Updating {apps_qs.count()} apps from PyPI...")
         apps_qs.bulk_update_from_pypi()
         if not options["silent"]:
             self.stdout.write(self.style.SUCCESS("App update completed."))
+
+    def handle(self, *args, **options):
+        self.create_apps_from_community_list(**options)
+        self.update_apps_from_pypi(**options)

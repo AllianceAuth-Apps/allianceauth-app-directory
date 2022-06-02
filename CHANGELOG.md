@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.3.0] - 2022-06-02
+
+### Added
+
+- Automatically detect and add new apps added to the official [Community Creations](https://gitlab.com/allianceauth/community-creations) list
+- New feature: Show newly added apps
+
 ## [1.2.0] - 2022-02-01
 
 ### Added

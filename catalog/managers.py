@@ -1,8 +1,11 @@
+import datetime as dt
 import logging
 from concurrent import futures
+from typing import Optional
 
 from django.db import models
 from django.db.models import Avg
+from django.utils.timezone import now
 
 logger = logging.getLogger(__name__)
 
@@ -37,9 +40,29 @@ class AppQuerySet(models.QuerySet):
         logger.info("Updating app %s from PyPI...", obj.pypi_name)
         obj.update_from_pypi()
 
+    def filter_new_apps(self) -> models.QuerySet:
+        new_apps_deadline = now() - dt.timedelta(weeks=12)
+        return self.filter(created_on__gt=new_apps_deadline)
+
+    def filter_unverified(self) -> models.QuerySet:
+        return self.filter(is_verified=False)
+
 
 class AppManagerBase(models.Manager):
-    pass
+    ...
 
 
 AppManager = AppManagerBase.from_queryset(AppQuerySet)
+
+
+class CategoryQuerySet(models.QuerySet):
+    def get_default(self) -> Optional[models.Model]:
+        """Returns the default category or None."""
+        return self.filter(is_default=True).first()
+
+
+class CategoryManagerBase(models.Manager):
+    pass
+
+
+CategoryManager = CategoryManagerBase.from_queryset(CategoryQuerySet)

@@ -25,6 +25,7 @@ class SpecialCategory(TextChoices):
     ALL_APPS = "all", "All Apps"
     MY_APPS = "my-apps", "My Apps"
     TOP_RATED = "top-rated", "Top Rated"
+    NEW_APPS = "new-apps", "Newly added"
     UNVERIFIED = "unverified", "Unverified"
 
     @property
@@ -104,6 +105,8 @@ class AppListView(ListView):
                 apps_qs = apps_qs.all()
             elif category == SpecialCategory.TOP_RATED:
                 apps_qs = apps_qs.filter(rating_avg__gt=1)
+            elif category == SpecialCategory.NEW_APPS:
+                apps_qs = apps_qs.filter_new_apps()
             elif (
                 self.request.user.is_authenticated
                 and category == SpecialCategory.MY_APPS
@@ -112,7 +115,7 @@ class AppListView(ListView):
                     id__in=list(self.request.user.apps.values_list("id", flat=True))
                 )
             elif category == SpecialCategory.UNVERIFIED:
-                apps_qs = apps_qs.filter(is_verified=False)
+                apps_qs = apps_qs.filter_unverified()
         elif author:
             apps_qs = apps_qs.filter(author=author)
         else:
@@ -120,6 +123,8 @@ class AppListView(ListView):
 
         if category and category == SpecialCategory.TOP_RATED:
             apps_qs = apps_qs.order_by("-rating_avg")[:10]
+        elif category and category == SpecialCategory.NEW_APPS:
+            apps_qs = apps_qs.order_by("-created_on")
         else:
             apps_qs = apps_qs.order_by("name")
         return apps_qs
@@ -212,7 +217,7 @@ class AppCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
     page_title = "Add new app"
 
     def get_initial(self):
-        default_category = Category.objects.filter(is_default=True).first()
+        default_category = Category.objects.get_default()
         return {"category": default_category}
 
     def form_valid(self, form):

@@ -11,7 +11,7 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from .core import pypi
-from .managers import AppManager
+from .managers import AppManager, CategoryManager
 
 
 class App(models.Model):
@@ -166,6 +166,8 @@ class Category(models.Model):
     summary = models.CharField(max_length=255, blank=True, default="")
     updated_on = models.DateTimeField(auto_now_add=True, blank=True)
     verbose_name = models.CharField(max_length=255, db_index=True)
+
+    objects = CategoryManager()
 
     class Meta:
         verbose_name_plural = "categories"

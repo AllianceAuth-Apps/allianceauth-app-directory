@@ -8,6 +8,14 @@
         </a>
     </li>
     <li class="nav-item">
+        <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.NEW_APPS %}" aria-current="page" href="{% url 'app-list' SpecialCategory.NEW_APPS %}">
+            {{ SpecialCategory.NEW_APPS.label }}
+            {% if unverified_apps_count > 0 %}
+                <span class="badge rounded-pill bg-warning">{{ new_apps_count }}</span>
+            {% endif %}
+        </a>
+    </li>
+    <li class="nav-item">
         <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.TOP_RATED %}" aria-current="page" href="{% url 'app-list' SpecialCategory.TOP_RATED %}">
             {{ SpecialCategory.TOP_RATED.label }}
         </a>

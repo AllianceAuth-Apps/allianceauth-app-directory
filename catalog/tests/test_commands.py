@@ -6,10 +6,15 @@ from django.test import TestCase
 from django.utils.timezone import now
 from eve_auth.tools.test_tools import create_fake_user
 
+from ..core import community_creations
 from ..models import App
 from .testdata.factories import create_app, create_category, create_default_category
 
 
+@patch(
+    "catalog.management.commands.appdir_run_batch.Command.create_apps_from_community_list",
+    lambda *args, **kwargs: None,
+)
 @patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
 class TestRunBatch(TestCase):
     @classmethod
@@ -140,3 +145,65 @@ class TestImportPypi(TestCase):
         call_command("appdir_import_pypi", "dummy", stdout=StringIO())
         # then
         self.assertEqual(App.objects.count(), 0)
+
+
+@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.pypi")
+@patch("catalog.management.commands.appdir_run_batch.community_creations")
+class TestCreateFromCommunityCreationList(TestCase):
+    def test_should_create_new_app_from_community_list(
+        self,
+        mock_community_creations,
+        mock_pypi,
+        mock_update_apps_from_pypi,
+        mock_update_from_pypi,
+    ):
+        # given
+        mock_community_creations.repositories.return_value = [
+            community_creations._Repo(
+                "gitlab.com", "/ErikKalkoken/aa-freight", "aa-freight"
+            )
+        ]
+        mock_pypi.projects.return_value = {"aa-freight"}
+        mock_update_apps_from_pypi.return_value = None
+        mock_update_from_pypi.return_value = None
+        create_default_category()
+        # when
+        out = StringIO()
+        call_command("appdir_run_batch", stdout=out)
+        # then
+        app_names = set(App.objects.values_list("pypi_name", flat=True))
+        self.assertSetEqual(app_names, {"aa-freight"})
+
+    def test_should_create_unknown_app_only_from_community_list(
+        self,
+        mock_community_creations,
+        mock_pypi,
+        mock_update_apps_from_pypi,
+        mock_update_from_pypi,
+    ):
+        # given
+        mock_community_creations.repositories.return_value = [
+            community_creations._Repo(
+                "gitlab.com", "/ErikKalkoken/aa-freight", "aa-freight"
+            ),
+            community_creations._Repo(
+                "gitlab.com", "/ErikKalkoken/aa-moonmining", "aa-moonmining"
+            ),
+        ]
+        mock_pypi.projects.return_value = {"aa-freight", "aa-moonmining"}
+        mock_update_apps_from_pypi.return_value = None
+        mock_update_from_pypi.return_value = None
+        category = create_default_category()
+        existing_app = create_app(
+            name="Dummy", pypi_name="aa-moonmining", category=category
+        )
+        # when
+        out = StringIO()
+        call_command("appdir_run_batch", stdout=out)
+        # then
+        app_names = set(App.objects.values_list("pypi_name", flat=True))
+        self.assertSetEqual(app_names, {"aa-freight", "aa-moonmining"})
+        existing_app.refresh_from_db()
+        self.assertEqual(existing_app.name, "Dummy")
