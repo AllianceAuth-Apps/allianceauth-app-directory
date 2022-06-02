@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Automatically detect and add new apps added to the official [Community Creations](https://gitlab.com/allianceauth/community-creations) list
 - New feature: Show newly added apps
+- Show counts for new apps and my apps in sidebar
 
 ## [1.2.0] - 2022-02-01
 

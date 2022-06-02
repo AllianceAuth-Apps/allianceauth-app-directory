@@ -111,9 +111,7 @@ class AppListView(ListView):
                 self.request.user.is_authenticated
                 and category == SpecialCategory.MY_APPS
             ):
-                apps_qs = apps_qs.filter(
-                    id__in=list(self.request.user.apps.values_list("id", flat=True))
-                )
+                apps_qs = apps_qs.filter_user_apps(self.request.user)
             elif category == SpecialCategory.UNVERIFIED:
                 apps_qs = apps_qs.filter_unverified()
         elif author:

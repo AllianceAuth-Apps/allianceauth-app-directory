@@ -10,4 +10,5 @@ def common_context(request):
         "categories": Category.objects.filter(apps__isnull=False).distinct(),
         "unverified_apps_count": App.objects.filter_unverified().count(),
         "new_apps_count": App.objects.filter_new_apps().count(),
+        "my_apps_count": App.objects.filter_user_apps(request.user).count(),
     }

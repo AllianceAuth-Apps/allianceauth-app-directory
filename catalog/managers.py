@@ -3,6 +3,7 @@ import logging
 from concurrent import futures
 from typing import Optional
 
+from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import Avg
 from django.utils.timezone import now
@@ -47,9 +48,12 @@ class AppQuerySet(models.QuerySet):
     def filter_unverified(self) -> models.QuerySet:
         return self.filter(is_verified=False)
 
+    def filter_user_apps(self, user: User) -> models.QuerySet:
+        return self.filter(id__in=list(user.apps.values_list("id", flat=True)))
+
 
 class AppManagerBase(models.Manager):
-    ...
+    pass
 
 
 AppManager = AppManagerBase.from_queryset(AppQuerySet)
