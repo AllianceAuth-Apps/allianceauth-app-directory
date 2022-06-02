@@ -5,8 +5,8 @@ from pytz import utc
 
 from django.test import TestCase
 
-from ..core import pypi
-from .testdata.load_pypi import _pypi_data
+from ...core import pypi
+from ..testdata.load_pypi import _pypi_data
 
 MODULE_PATH = "catalog.core.pypi"
 
@@ -51,3 +51,19 @@ class TestPyPi(TestCase):
         result = pypi.markdown_to_html("<script>evil()</script>")
         # then
         self.assertEqual(result, "&lt;script&gt;evil()&lt;/script&gt;")
+
+    @requests_mock.Mocker()
+    def test_should_return_all_projects(self, request_mocker):
+        # given
+        html = """
+            <body>
+                <a href="#">Alpha</a>
+                <a href="#">Bravo</a>
+                <a href="#">Charlie</a>
+            </body>
+        """
+        request_mocker.register_uri("GET", "https://pypi.org/simple/", text=html)
+        # when
+        result = pypi.projects()
+        # then
+        self.assertSetEqual(result, {"Alpha", "Bravo", "Charlie"})

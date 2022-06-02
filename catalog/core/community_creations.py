@@ -3,8 +3,10 @@
 https://gitlab.com/allianceauth/community-creations
 """
 
+import logging
 from dataclasses import dataclass
 from pathlib import PurePosixPath
+from typing import List
 from urllib.parse import urlparse
 
 import lxml.html
@@ -14,11 +16,16 @@ import requests
 README_URL = (
     "https://gitlab.com/allianceauth/community-creations/-/raw/master/README.md"
 )
-PYPI_ALL_REPOS = "https://pypi.org/simple/"
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
-class Repo:
+class _Repo:
+    """A repository mentioned in the README."""
+
+    _HOSTNAMES = {"github.com", "gitlab.com", "bitbucket.org"}
+
     hostname: str
     path: PurePosixPath
     name: str
@@ -30,43 +37,27 @@ class Repo:
         return f"https://pypi.org/pypi/{self.name}/json"
 
     @classmethod
-    def create_from_url_parts(cls, url) -> "Repo":
+    def create_from_url_parts(cls, url) -> "_Repo":
         url_parts = urlparse(url)
         path = PurePosixPath(url_parts.path)
         name = str(PurePosixPath(path.name).with_suffix(""))
         return cls(hostname=url_parts.hostname, path=path, name=name)
 
     @classmethod
-    def create_from_urls(cls, urls):
+    def create_from_urls(cls, urls) -> List["_Repo"]:
         repos = []
         for url in urls:
             url_parts = urlparse(url)
-            if url_parts.hostname:
-                repos.append(Repo.create_from_url_parts(url))
+            if url_parts.hostname and url_parts.hostname in cls._HOSTNAMES:
+                repos.append(_Repo.create_from_url_parts(url))
         return repos
 
 
-def fetch_from_readme():
-    # fetch README containing apps infos
+def repositories() -> List[_Repo]:
+    """Identify all repositories mentioned in the README."""
     r = requests.get(README_URL)
     r.raise_for_status()
     html = markdown.markdown(r.text)
     root = lxml.html.fromstring(html)
     urls = [element.attrib["href"] for element in root.iter() if element.tag == "a"]
-    repos = Repo.create_from_urls(urls)
-
-    # check for pypi
-    r = requests.get(PYPI_ALL_REPOS)
-    r.raise_for_status()
-    root = lxml.html.fromstring(r.text)
-    projects = [element.text for element in root.iter() if element.tag == "a"]
-    for repo in repos:
-        if repo.name in projects:
-            repo.has_pypi = True
-
-    # print(repos)
-    print("Has PyPI")
-    print("\n".join([repo.name for repo in repos if repo.has_pypi]))
-    print()
-    print("No PyPI")
-    print("\n".join([repo.name for repo in repos if not repo.has_pypi]))
+    return _Repo.create_from_urls(urls)

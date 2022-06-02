@@ -1,8 +1,9 @@
 import datetime as dt
 import logging
-from typing import Optional
+from typing import Optional, Set
 
 import bleach
+import lxml.html
 import markdown
 import requests
 from pytz import utc
@@ -30,6 +31,7 @@ BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
 ]
 
 BLEACH_ALLOWED_ATTRIBUTES = {**bleach.ALLOWED_ATTRIBUTES, **{"*": ["src", "alt"]}}
+PYPI_ALL_REPOS = "https://pypi.org/simple/"
 
 
 def project_info(name: str) -> dict:
@@ -81,3 +83,11 @@ def markdown_to_html(markdown_text: str) -> str:
 def unknown_to_html(text: str) -> str:
     html = bleach.clean(text, tags=BLEACH_ALLOWED_TAGS)
     return html
+
+
+def projects() -> Set[str]:
+    """All current PyPI project names"""
+    r = requests.get(PYPI_ALL_REPOS)
+    r.raise_for_status()
+    root = lxml.html.fromstring(r.text)
+    return {element.text for element in root.iter() if element.tag == "a"}
