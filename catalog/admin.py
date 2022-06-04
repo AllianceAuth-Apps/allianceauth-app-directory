@@ -16,10 +16,18 @@ class ReviewInline(admin.TabularInline):
 
 @admin.register(App)
 class AppAdmin(admin.ModelAdmin):
-    fields = ("name", "pypi_name", "category", "maintainers", "is_verified")
+    fields = (
+        "name",
+        "pypi_name",
+        "category",
+        "maintainers",
+        "is_verified",
+        "created_on",
+    )
+    readonly_fields = ("created_on",)
     inlines = [ReviewInline]
     ordering = ("name",)
-    list_display = ("name", "category", "_maintainers", "is_verified")
+    list_display = ("name", "category", "_maintainers", "is_verified", "created_on")
     list_filter = (
         ("category", admin.RelatedOnlyFieldListFilter),
         ("maintainers", admin.RelatedOnlyFieldListFilter),
