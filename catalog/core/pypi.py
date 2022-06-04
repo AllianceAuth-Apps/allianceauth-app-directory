@@ -30,7 +30,10 @@ BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
     "tr",
 ]
 
-BLEACH_ALLOWED_ATTRIBUTES = {**bleach.ALLOWED_ATTRIBUTES, **{"*": ["src", "alt"]}}
+BLEACH_ALLOWED_ATTRIBUTES = {
+    **bleach.ALLOWED_ATTRIBUTES,
+    **{"*": ["src", "alt", "class"]},
+}
 PYPI_ALL_REPOS = "https://pypi.org/simple/"
 
 
