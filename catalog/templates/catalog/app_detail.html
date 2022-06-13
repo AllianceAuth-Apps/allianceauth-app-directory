@@ -71,6 +71,9 @@
 
 {% endblock %}
 
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'vendor/highlight-js/11.5.1/styles/default.min.css' %}">
+{% endblock %}
 
 {% block scripts %}
     <script>
@@ -82,4 +85,7 @@
         const tab = new bootstrap.Tab(someTabTriggerEl);
         tab.show();
     </script>
+
+    <script src="{% static 'vendor/highlight-js/11.5.1/highlight.min.js' %}"></script>
+    <script>hljs.highlightAll();</script>
 {% endblock %}
