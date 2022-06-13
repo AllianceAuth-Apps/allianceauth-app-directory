@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.db.models import Count
+from django.utils.html import format_html
 
 from .models import App, Category, Review
 
@@ -16,15 +17,23 @@ class ReviewInline(admin.TabularInline):
 
 @admin.register(App)
 class AppAdmin(admin.ModelAdmin):
-    fields = (
-        "name",
-        "pypi_name",
-        "category",
-        "maintainers",
-        "is_verified",
-        "created_on",
+    fieldsets = (
+        (
+            None,
+            {
+                "fields": (
+                    "name",
+                    "pypi_name",
+                    "category",
+                    "_requirements",
+                    "maintainers",
+                    "is_verified",
+                    "created_on",
+                )
+            },
+        ),
     )
-    readonly_fields = ("created_on",)
+    readonly_fields = ("created_on", "_requirements")
     inlines = [ReviewInline]
     ordering = ("name",)
     list_display = ("name", "category", "_maintainers", "is_verified", "created_on")
@@ -43,6 +52,11 @@ class AppAdmin(admin.ModelAdmin):
     def _maintainers(self, obj):
         users = [user.username for user in obj.maintainers.all()]
         return sorted(users)
+
+    def _requirements(self, obj):
+        return (
+            format_html("<br>".join(obj.requirements)) if obj.requirements else "(None)"
+        )
 
 
 @admin.register(Category)

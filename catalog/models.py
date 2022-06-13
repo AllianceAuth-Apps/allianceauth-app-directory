@@ -1,4 +1,5 @@
 import string
+from typing import Optional
 
 from django.conf import settings
 from django.contrib.staticfiles.storage import staticfiles_storage
@@ -76,6 +77,7 @@ class App(models.Model):
     license = models.CharField(max_length=255, default="")
     summary = models.TextField()
     version = models.CharField(max_length=255, default=None, null=True)
+    requirements = models.JSONField(default=None, null=True)
 
     objects = AppManager()
 
@@ -123,6 +125,10 @@ class App(models.Model):
         return f"https://pypi.org/project/{self.pypi_name}/"
 
     @property
+    def requirements_count(self) -> Optional[int]:
+        return len(self.requirements) if self.requirements is not None else None
+
+    @property
     def fake_icon_url(self) -> str:
         """Return fake icon URL for this app."""
         char = self.name[0:1].lower()
@@ -138,20 +144,22 @@ class App(models.Model):
 
     def update_from_pypi(self, save_model=True) -> bool:
         info = pypi.project_info(self.pypi_name)
-        if info:
-            self.author = info["author"]
-            self.description = info["description"]
-            self.description_content_type = self.ContentType.from_pypi_type(
-                info["description_content_type"]
-            )
-            self.homepage_url = info["home_page"]
-            self.last_published = info["last_published"]
-            self.license = info["license"]
-            self.summary = info["summary"]
-            self.version = info["version"]
-            if save_model:
-                self.save()
-        return True if info else False
+        if not info:
+            return False
+        self.author = info["author"]
+        self.description = info["description"]
+        self.description_content_type = self.ContentType.from_pypi_type(
+            info["description_content_type"]
+        )
+        self.homepage_url = info["home_page"]
+        self.last_published = info["last_published"]
+        self.license = info["license"]
+        self.summary = info["summary"]
+        self.version = info["version"]
+        self.requirements = info["requires_dist"] if info["requires_dist"] else None
+        if save_model:
+            self.save()
+        return True
 
 
 class Category(models.Model):

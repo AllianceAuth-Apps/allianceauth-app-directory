@@ -1,0 +1,15 @@
+<ul>
+{% if requirements != None %}
+    {% for req in requirements %}
+        {% if req.is_known %}
+            <li><a href="{% url 'app-detail' req.name %}">{{ req.full }}</a></li>
+        {% else %}
+            <li>{{ req.full }}</li>
+        {% endif %}
+    {% empty %}
+        <p class="text-muted">No requirements</p>
+    {% endfor %}
+{% else %}
+    <p class="text-muted">No information about requirements</p>
+{% endif %}
+</ul>

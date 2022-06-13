@@ -1,6 +1,8 @@
 import logging
 from urllib.parse import parse_qs, urlencode, urlparse
 
+from packaging.requirements import Requirement
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 
@@ -194,11 +196,28 @@ class AppDetailView(DetailView):
         return qs
 
     def get_context_data(self, **kwargs):
+        app_names = set(
+            [name for name in App.objects.values_list("pypi_name", flat=True)]
+        )
+        if self.object.requirements:
+            requirements = []
+            for req_str in self.object.requirements:
+                req = Requirement(req_str)
+                requirements.append(
+                    {
+                        "name": req.name,
+                        "full": str(req),
+                        "is_known": req.name in app_names,
+                    }
+                )
+        else:
+            requirements = None
         context = super().get_context_data(**kwargs)
         context["page_title"] = self.object.name
         context["reviews"] = self.object.reviews.select_related(
             "author", "author__eve_character"
         )
+        context["requirements"] = requirements
         context["user_has_review"] = (
             self.request.user.is_authenticated
             and self.object.reviews.filter(author=self.request.user).exists()
