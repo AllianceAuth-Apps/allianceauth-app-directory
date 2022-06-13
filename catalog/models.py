@@ -156,7 +156,7 @@ class App(models.Model):
         self.license = info["license"]
         self.summary = info["summary"]
         self.version = info["version"]
-        self.requirements = info["requires_dist"] if info["requires_dist"] else None
+        self.requirements = info["requires_dist"] if info.get("requires_dist") else None
         if save_model:
             self.save()
         return True
