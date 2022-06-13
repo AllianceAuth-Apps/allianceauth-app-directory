@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.4.0] - 2022-06-13
+
+## Added
+
+- Code highlighting (Thanks to @ppfeufer for the contribution!)
+- Code highlighting in light and dark mode
+
 ## [1.3.1] - 2022-06-04
 
 ## Fixed

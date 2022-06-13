@@ -72,7 +72,8 @@
 {% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'vendor/highlight-js/11.5.1/styles/default.min.css' %}">
+    <link rel="stylesheet" media="screen and (prefers-color-scheme: light)" href="{% static 'vendor/highlight-js/11.5.1/styles/stackoverflow-light.min.css' %}">
+    <link rel="stylesheet" media="screen and (prefers-color-scheme: dark)" href="{% static 'vendor/highlight-js/11.5.1/styles/stackoverflow-dark.min.css' %}">
 {% endblock %}
 
 {% block scripts %}
