@@ -81,6 +81,14 @@ class TestApp(TestCase):
         )
         self.assertEqual(app.version, "1.12.0")
         self.assertEqual(app.last_published, my_last_published)
+        self.assertListEqual(
+            app.requirements,
+            [
+                "allianceauth (>=2.9)",
+                "django-eveuniverse (>=0.16)",
+                "allianceauth-app-utils (>=1.13)",
+            ],
+        )
 
     @patch(MODULE_PATH + ".pypi.project_info")
     def test_should_not_update_from_pypi_project_on_edit(self, pypi_project_info):
