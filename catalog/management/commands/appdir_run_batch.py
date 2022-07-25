@@ -50,6 +50,7 @@ class Command(BaseCommand):
         if not options["silent"]:
             self.stdout.write(f"Updating {apps_qs.count()} apps from PyPI...")
         apps_qs.bulk_update_from_pypi()
+        App.objects.bulk_update_used_by()
         if not options["silent"]:
             self.stdout.write(self.style.SUCCESS("App update completed."))
 

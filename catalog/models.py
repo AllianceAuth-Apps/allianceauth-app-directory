@@ -1,5 +1,7 @@
 import string
-from typing import Optional
+from typing import List, Optional
+
+from packaging.requirements import Requirement
 
 from django.conf import settings
 from django.contrib.staticfiles.storage import staticfiles_storage
@@ -160,6 +162,41 @@ class App(models.Model):
         if save_model:
             self.save()
         return True
+
+    def requirement_list(self) -> List[dict]:
+        """List of this app's requirements"""
+        app_names = set(
+            [name for name in App.objects.values_list("pypi_name", flat=True)]
+        )
+        if not self.requirements:
+            return []
+        requirements = []
+        for req_str in self.requirements:
+            req = Requirement(req_str)
+            requirements.append(
+                {
+                    "name": req.name,
+                    "full": str(req),
+                    "is_known": req.name in app_names,
+                }
+            )
+        return requirements
+
+    def used_by_apps(self) -> models.QuerySet:
+        return App.objects.filter(
+            pk__in=list(self.used_by.values_list("used_by_app__pk", flat=True))
+        )
+
+    def add_used_by(self, app: "App") -> "AppUsedBy":
+        return self.used_by.create(used_by_app=app)
+
+
+class AppUsedBy(models.Model):
+    app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="used_by")
+    used_by_app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="+")
+
+    def __str__(self) -> str:
+        return f"{self.app}-{self.used_by_app}"
 
 
 class Category(models.Model):

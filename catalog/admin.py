@@ -2,7 +2,18 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 
-from .models import App, Category, Review
+from .models import App, AppUsedBy, Category, Review
+
+
+class UsedByInline(admin.TabularInline):
+    model = AppUsedBy
+    fk_name = "app"
+
+    def has_add_permission(self, *args, **kwargs) -> bool:
+        return False
+
+    def has_change_permission(self, *args, **kwargs) -> bool:
+        return False
 
 
 class ReviewInline(admin.TabularInline):
@@ -34,7 +45,7 @@ class AppAdmin(admin.ModelAdmin):
         ),
     )
     readonly_fields = ("created_on", "_requirements")
-    inlines = [ReviewInline]
+    inlines = [ReviewInline, UsedByInline]
     ordering = ("name",)
     list_display = ("name", "category", "_maintainers", "is_verified", "created_on")
     list_filter = (
@@ -44,6 +55,7 @@ class AppAdmin(admin.ModelAdmin):
     )
     search_fields = ("name",)
     filter_horizontal = ("maintainers",)
+    actions = ["update_from_pypi"]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -57,6 +69,12 @@ class AppAdmin(admin.ModelAdmin):
         return (
             format_html("<br>".join(obj.requirements)) if obj.requirements else "(None)"
         )
+
+    @admin.action(description="Update selected apps from PyPI")
+    def update_from_pypi(self, request, queryset):
+        queryset.bulk_update_from_pypi()
+        App.objects.bulk_update_used_by()
+        self.message_user(request, f"Updated {queryset.count()} apps from PyPI.")
 
 
 @admin.register(Category)
