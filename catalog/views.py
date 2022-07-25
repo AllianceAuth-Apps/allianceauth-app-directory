@@ -165,7 +165,8 @@ class AppListView(ListView):
         context["show_all"] = "all" in self.request.GET
         context["show_all_url"] = self._build_show_all_url()
         authors = sorted(
-            list(set(App.objects.values_list("author", flat=True))), key=str.casefold
+            list(set(App.objects.exclude(author="").values_list("author", flat=True))),
+            key=str.casefold,
         )
         context["authors"] = authors
         return context
