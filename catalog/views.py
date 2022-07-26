@@ -1,13 +1,12 @@
 import logging
 from urllib.parse import parse_qs, urlencode, urlparse
 
-from packaging.requirements import Requirement
-
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 # from django.contrib import messages
 from django.db.models import TextChoices
+from django.db.models.functions import Lower
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -197,28 +196,14 @@ class AppDetailView(DetailView):
         return qs
 
     def get_context_data(self, **kwargs):
-        app_names = set(
-            [name for name in App.objects.values_list("pypi_name", flat=True)]
-        )
-        if self.object.requirements:
-            requirements = []
-            for req_str in self.object.requirements:
-                req = Requirement(req_str)
-                requirements.append(
-                    {
-                        "name": req.name,
-                        "full": str(req),
-                        "is_known": req.name in app_names,
-                    }
-                )
-        else:
-            requirements = None
         context = super().get_context_data(**kwargs)
         context["page_title"] = self.object.name
         context["reviews"] = self.object.reviews.select_related(
             "author", "author__eve_character"
         )
-        context["requirements"] = requirements
+        context["requirements"] = self.object.requirement_list()
+        context["used_by_apps"] = self.object.used_by.order_by(Lower("name"))
+        context["requires_apps"] = self.object.requires.order_by(Lower("name"))
         context["user_has_review"] = (
             self.request.user.is_authenticated
             and self.object.reviews.filter(author=self.request.user).exists()

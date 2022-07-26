@@ -7,7 +7,8 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from eve_auth.tools.test_tools import create_fake_user
 
-from ..models import App, Category, Review, ReviewReply
+from ..models import App, Review, ReviewReply
+from .testdata.factories import create_app, create_category
 from .testdata.load_pypi import _gen_pypi_info
 
 MODULE_PATH = "catalog.models"
@@ -37,14 +38,12 @@ class TestApp(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category = Category.objects.create(verbose_name="Test")
+        cls.category = create_category()
         cls.user = create_fake_user(1001, "Bruce Wayne")
 
     def test_should_return_name(self):
         # given
-        app = App.objects.create(
-            name="Dummy", pypi_name="dummy", category=self.category
-        )
+        app = create_app(name="Dummy", category=self.category)
         app.maintainers.add(self.user)
         # when
         result = str(app)
@@ -94,9 +93,7 @@ class TestApp(TestCase):
     def test_should_not_update_from_pypi_project_on_edit(self, pypi_project_info):
         # given
         pypi_project_info.return_value = dict()
-        app = App.objects.create(
-            name="Dummy", pypi_name="dummy", category=self.category
-        )
+        app = create_app(name="Dummy", pypi_name="dummy", category=self.category)
         pypi_project_info.mock_reset()
         # when
         app.clean()
@@ -105,7 +102,7 @@ class TestApp(TestCase):
 
     def test_should_return_description_in_html_from_markdown(self):
         # given
-        app = App.objects.create(
+        app = create_app(
             name="Dummy",
             pypi_name="dummy",
             category=self.category,
@@ -120,9 +117,8 @@ class TestApp(TestCase):
 
     def test_should_return_description_in_plan_from_plain(self):
         # given
-        app = App.objects.create(
+        app = create_app(
             name="Dummy",
-            pypi_name="dummy",
             category=self.category,
             description="# Structures",
             description_content_type=App.ContentType.PLAIN,
@@ -135,12 +131,7 @@ class TestApp(TestCase):
 
     def test_should_return_valid_icon_url_1(self):
         # given
-        app = App.objects.create(
-            name="Dummy",
-            pypi_name="dummy",
-            category=self.category,
-            icon="truck.png",
-        )
+        app = create_app(name="Dummy", category=self.category, icon="truck.png")
         app.maintainers.add(self.user)
         # when
         result = app.valid_icon_url
@@ -149,27 +140,72 @@ class TestApp(TestCase):
 
     def test_should_return_valid_icon_url_2(self):
         # given
-        app = App.objects.create(
-            name="Dummy", pypi_name="dummy", category=self.category
-        )
+        app = create_app(name="Dummy", category=self.category)
         app.maintainers.add(self.user)
         # when
         result = app.valid_icon_url
         # then
         self.assertEqual(result, "/static/catalog/img/fake_icons/icon_d.png")
 
+    def test_should_return_requirement_list(self):
+        # given
+        app = create_app(
+            category=self.category,
+            requirements=[
+                "allianceauth>=2.15.1",
+                "allianceauth-app-utils>=1.12",
+                "dhooks-lite>=0.5.0",
+                "django-navhelper",
+            ],
+        )
+        # when
+        result = app.requirement_list()
+        # then
+        first = result[0]
+        self.assertEqual(first["name"], "allianceauth")
+        self.assertEqual(first["full"], "allianceauth>=2.15.1")
+        self.assertFalse(first["is_known"])
+
+
+class TestAppUpdateRequires(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category = create_category()
+
+    def test_should_update_used_by_1(self):
+        # given
+        alpha = create_app(name="alpha", category=self.category, requirements=["bravo"])
+        bravo = create_app(name="bravo", category=self.category)
+        # when
+        alpha.update_requires()
+        # then
+        self.assertIn(bravo, alpha.requires.all())
+        self.assertIn(alpha, bravo.used_by.all())
+
+    def test_should_update_used_by_2(self):
+        # given
+        alpha = create_app(name="alpha", category=self.category)
+        bravo = create_app(name="bravo", category=self.category)
+        alpha.requires.add(bravo)
+        # when
+        alpha.update_requires()
+        # then
+        self.assertNotIn(bravo, alpha.requires.all())
+        self.assertNotIn(alpha, bravo.used_by.all())
+
 
 class TestCategory(TestCase):
     def test_should_generate_and_sanitize_name(self):
         # when
-        category = Category.objects.create(verbose_name="Test öäü yo")
+        category = create_category(verbose_name="Test öäü yo")
         # then
         self.assertEqual(category.name, "test-oau-yo")
         self.assertEqual(category.verbose_name, "Test öäü yo")
 
     def test_should_return_verbose_name(self):
         # when
-        category = Category.objects.create(verbose_name="Test")
+        category = create_category(verbose_name="Test")
         # then
         self.assertEqual(str(category), "Test")
 
@@ -178,12 +214,10 @@ class TestReview(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category_1 = Category.objects.create(
-            verbose_name="Category 1", is_default=True
-        )
+        cls.category_1 = create_category(is_default=True)
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
-        cls.app_1 = App.objects.create(
+        cls.app_1 = create_app(
             name="App 1",
             pypi_name="app_1",
             category=cls.category_1,
@@ -207,12 +241,10 @@ class TestReviewReply(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category_1 = Category.objects.create(
-            verbose_name="Category 1", is_default=True
-        )
+        cls.category_1 = create_category(verbose_name="Category 1", is_default=True)
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
-        cls.app_1 = App.objects.create(
+        cls.app_1 = create_app(
             name="App 1",
             pypi_name="app_1",
             category=cls.category_1,

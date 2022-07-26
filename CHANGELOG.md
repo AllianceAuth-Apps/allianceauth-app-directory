@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.6.0] - 2022-06-13
+
+## Added
+
+- Show which apps are required and which apps are using an app on detail page
+
 ## Fixed
 
 - Do not show empty authors in sidebar

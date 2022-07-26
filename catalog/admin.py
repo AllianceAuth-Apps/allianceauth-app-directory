@@ -5,6 +5,17 @@ from django.utils.html import format_html
 from .models import App, Category, Review
 
 
+class RequiresInline(admin.TabularInline):
+    model = App.requires.through
+    fk_name = "from_app"
+
+    def has_add_permission(self, *args, **kwargs) -> bool:
+        return False
+
+    def has_change_permission(self, *args, **kwargs) -> bool:
+        return False
+
+
 class ReviewInline(admin.TabularInline):
     model = Review
 
@@ -34,7 +45,7 @@ class AppAdmin(admin.ModelAdmin):
         ),
     )
     readonly_fields = ("created_on", "_requirements")
-    inlines = [ReviewInline]
+    inlines = [ReviewInline, RequiresInline]
     ordering = ("name",)
     list_display = ("name", "category", "_maintainers", "is_verified", "created_on")
     list_filter = (
@@ -44,6 +55,7 @@ class AppAdmin(admin.ModelAdmin):
     )
     search_fields = ("name",)
     filter_horizontal = ("maintainers",)
+    actions = ["update_from_pypi"]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -57,6 +69,11 @@ class AppAdmin(admin.ModelAdmin):
         return (
             format_html("<br>".join(obj.requirements)) if obj.requirements else "(None)"
         )
+
+    @admin.action(description="Update selected apps from PyPI")
+    def update_from_pypi(self, request, queryset):
+        queryset.bulk_update_from_pypi()
+        self.message_user(request, f"Updated {queryset.count()} apps from PyPI.")
 
 
 @admin.register(Category)
