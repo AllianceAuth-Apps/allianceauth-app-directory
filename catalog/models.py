@@ -7,7 +7,7 @@ from django.conf import settings
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils.functional import cached_property
 from django.utils.text import slugify
@@ -80,6 +80,7 @@ class App(models.Model):
     summary = models.TextField()
     version = models.CharField(max_length=255, default=None, null=True)
     requirements = models.JSONField(default=None, null=True)
+    requires = models.ManyToManyField("self", symmetrical=False, related_name="used_by")
 
     objects = AppManager()
 
@@ -131,6 +132,10 @@ class App(models.Model):
         return len(self.requirements) if self.requirements is not None else None
 
     @property
+    def has_requirements(self) -> bool:
+        return bool(self.requirements)
+
+    @property
     def fake_icon_url(self) -> str:
         """Return fake icon URL for this app."""
         char = self.name[0:1].lower()
@@ -161,7 +166,21 @@ class App(models.Model):
         self.requirements = info["requires_dist"] if info.get("requires_dist") else None
         if save_model:
             self.save()
+        if self.pk:
+            self.update_requires()
         return True
+
+    @transaction.atomic()
+    def update_requires(self):
+        """Update required apps."""
+        if self.pk:
+            self.requires.clear()
+            if self.has_requirements:
+                apps = {app.pypi_name: app for app in App.objects.exclude(pk=self.pk)}
+                for req_str in self.requirements:
+                    req = Requirement(req_str)
+                    if req.name in apps:
+                        self.requires.add(apps[req.name])
 
     def requirement_list(self) -> List[dict]:
         """List of this app's requirements"""
@@ -181,29 +200,6 @@ class App(models.Model):
                 }
             )
         return requirements
-
-    def used_by_apps(self) -> models.QuerySet:
-        return App.objects.filter(
-            pk__in=list(self.used_by.values_list("used_by_app__pk", flat=True))
-        )
-
-    def requires_apps(self) -> models.QuerySet:
-        return App.objects.filter(
-            pk__in=list(self.requires.values_list("app__pk", flat=True))
-        )
-
-    def add_used_by(self, app: "App") -> "AppUsedBy":
-        return self.used_by.create(used_by_app=app)
-
-
-class AppUsedBy(models.Model):
-    app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="used_by")
-    used_by_app = models.ForeignKey(
-        App, on_delete=models.CASCADE, related_name="requires"
-    )
-
-    def __str__(self) -> str:
-        return f"{self.app}-{self.used_by_app}"
 
 
 class Category(models.Model):

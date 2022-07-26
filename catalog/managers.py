@@ -3,10 +3,8 @@ import logging
 from concurrent import futures
 from typing import Optional
 
-from packaging.requirements import Requirement
-
 from django.contrib.auth.models import User
-from django.db import models, transaction
+from django.db import models
 from django.db.models import Avg
 from django.utils.timezone import now
 
@@ -55,19 +53,7 @@ class AppQuerySet(models.QuerySet):
 
 
 class AppManagerBase(models.Manager):
-    @transaction.atomic()
-    def bulk_update_used_by(self):
-        """Update used_by fields for all apps in bulk."""
-        from .models import AppUsedBy
-
-        AppUsedBy.objects.all().delete()
-        apps = {app.pypi_name: app for app in self.all()}
-        for app in self.all():
-            if app.requirements:
-                for req_str in app.requirements:
-                    req = Requirement(req_str)
-                    if req.name in apps:
-                        AppUsedBy.objects.create(app=apps[req.name], used_by_app=app)
+    pass
 
 
 AppManager = AppManagerBase.from_queryset(AppQuerySet)

@@ -2,12 +2,12 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 
-from .models import App, AppUsedBy, Category, Review
+from .models import App, Category, Review
 
 
-class UsedByInline(admin.TabularInline):
-    model = AppUsedBy
-    fk_name = "app"
+class RequiresInline(admin.TabularInline):
+    model = App.requires.through
+    fk_name = "from_app"
 
     def has_add_permission(self, *args, **kwargs) -> bool:
         return False
@@ -45,7 +45,7 @@ class AppAdmin(admin.ModelAdmin):
         ),
     )
     readonly_fields = ("created_on", "_requirements")
-    inlines = [ReviewInline, UsedByInline]
+    inlines = [ReviewInline, RequiresInline]
     ordering = ("name",)
     list_display = ("name", "category", "_maintainers", "is_verified", "created_on")
     list_filter = (
@@ -73,7 +73,6 @@ class AppAdmin(admin.ModelAdmin):
     @admin.action(description="Update selected apps from PyPI")
     def update_from_pypi(self, request, queryset):
         queryset.bulk_update_from_pypi()
-        App.objects.bulk_update_used_by()
         self.message_user(request, f"Updated {queryset.count()} apps from PyPI.")
 
 

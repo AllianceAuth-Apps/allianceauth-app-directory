@@ -167,6 +167,34 @@ class TestApp(TestCase):
         self.assertFalse(first["is_known"])
 
 
+class TestAppUpdateRequires(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.category = create_category()
+
+    def test_should_update_used_by_1(self):
+        # given
+        alpha = create_app(name="alpha", category=self.category, requirements=["bravo"])
+        bravo = create_app(name="bravo", category=self.category)
+        # when
+        alpha.update_requires()
+        # then
+        self.assertIn(bravo, alpha.requires.all())
+        self.assertIn(alpha, bravo.used_by.all())
+
+    def test_should_update_used_by_2(self):
+        # given
+        alpha = create_app(name="alpha", category=self.category)
+        bravo = create_app(name="bravo", category=self.category)
+        alpha.requires.add(bravo)
+        # when
+        alpha.update_requires()
+        # then
+        self.assertNotIn(bravo, alpha.requires.all())
+        self.assertNotIn(alpha, bravo.used_by.all())
+
+
 class TestCategory(TestCase):
     def test_should_generate_and_sanitize_name(self):
         # when
