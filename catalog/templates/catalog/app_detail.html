@@ -37,13 +37,16 @@
             <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button" role="tab" aria-controls="reviews" aria-selected="false">{{ object.reviews.count }} Reviews</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="requires-tab" data-bs-toggle="tab" data-bs-target="#tab-requires" type="button" role="tab" aria-controls="requiresviews" aria-selected="false">{{ requires_apps.count }} Requires</button>
+            <button class="nav-link" id="requires-tab" data-bs-toggle="tab" data-bs-target="#tab-requires" type="button" role="tab" aria-controls="requiresviews" aria-selected="false">
+                {% if object.has_requirements %}{{ requires_apps.count }}{% else %}?{% endif %} Requires</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="requirements-tab" data-bs-toggle="tab" data-bs-target="#tab-requirements" type="button" role="tab" aria-controls="rerequirementsviews" aria-selected="false">{{ object.requirements_count|default_if_none:"?" }} Requirements</button>
+            <button class="nav-link" id="used-by-tab" data-bs-toggle="tab" data-bs-target="#tab-used-by" type="button" role="tab" aria-controls="usedbyviews" aria-selected="false">
+                {% if object.has_requirements %}{{ used_by_apps.count }}{% else %}?{% endif %} Used By</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="used-by-tab" data-bs-toggle="tab" data-bs-target="#tab-used-by" type="button" role="tab" aria-controls="usedbyviews" aria-selected="false">{{ used_by_apps.count }} Used By</button>
+            <button class="nav-link" id="requirements-tab" data-bs-toggle="tab" data-bs-target="#tab-requirements" type="button" role="tab" aria-controls="rerequirementsviews" aria-selected="false">
+                {% if object.has_requirements %}{{ object.requirements_count }}{% else %}?{% endif %} Requirements</button>
         </li>
     </ul>
 
