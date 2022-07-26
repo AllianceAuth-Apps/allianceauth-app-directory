@@ -37,10 +37,13 @@
             <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button" role="tab" aria-controls="reviews" aria-selected="false">{{ object.reviews.count }} Reviews</button>
         </li>
         <li class="nav-item" role="presentation">
+            <button class="nav-link" id="requires-tab" data-bs-toggle="tab" data-bs-target="#tab-requires" type="button" role="tab" aria-controls="requiresviews" aria-selected="false">{{ requires_apps.count }} Requires</button>
+        </li>
+        <li class="nav-item" role="presentation">
             <button class="nav-link" id="requirements-tab" data-bs-toggle="tab" data-bs-target="#tab-requirements" type="button" role="tab" aria-controls="rerequirementsviews" aria-selected="false">{{ object.requirements_count|default_if_none:"?" }} Requirements</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="used-by-tab" data-bs-toggle="tab" data-bs-target="#tab-used-by" type="button" role="tab" aria-controls="rerequirementsviews" aria-selected="false">{{ used_by_apps.count }} Used By</button>
+            <button class="nav-link" id="used-by-tab" data-bs-toggle="tab" data-bs-target="#tab-used-by" type="button" role="tab" aria-controls="usedbyviews" aria-selected="false">{{ used_by_apps.count }} Used By</button>
         </li>
     </ul>
 
@@ -57,8 +60,11 @@
                 <div class="tab-pane" id="tab-requirements" role="tabpanel" aria-labelledby="requirements-tab">
                     {% include "catalog/partials/app_detail_requirements.html" %}
                 </div>
-                <div class="tab-pane" id="tab-used-by" role="tabpanel" aria-labelledby="requirements-used-by">
+                <div class="tab-pane" id="tab-used-by" role="tabpanel" aria-labelledby="used-by-tab">
                     {% include "catalog/partials/app_detail_used_by.html" %}
+                </div>
+                <div class="tab-pane" id="tab-requires" role="tabpanel" aria-labelledby="requires-tab">
+                    {% include "catalog/partials/app_detail_requires.html" %}
                 </div>
             </div>
 

@@ -203,6 +203,7 @@ class AppDetailView(DetailView):
         )
         context["requirements"] = self.object.requirement_list()
         context["used_by_apps"] = self.object.used_by_apps().order_by(Lower("name"))
+        context["requires_apps"] = self.object.requires_apps().order_by(Lower("name"))
         context["user_has_review"] = (
             self.request.user.is_authenticated
             and self.object.reviews.filter(author=self.request.user).exists()

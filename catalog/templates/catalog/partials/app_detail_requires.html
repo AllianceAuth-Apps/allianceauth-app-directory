@@ -1,0 +1,5 @@
+<ul>
+    {% for app in requires_apps %}
+        <li><a href="{% url 'app-detail' app.pypi_name %}">{{ app.name }}</a></li>
+    {% endfor %}
+</ul>

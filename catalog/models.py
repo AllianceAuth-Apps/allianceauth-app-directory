@@ -187,13 +187,20 @@ class App(models.Model):
             pk__in=list(self.used_by.values_list("used_by_app__pk", flat=True))
         )
 
+    def requires_apps(self) -> models.QuerySet:
+        return App.objects.filter(
+            pk__in=list(self.requires.values_list("app__pk", flat=True))
+        )
+
     def add_used_by(self, app: "App") -> "AppUsedBy":
         return self.used_by.create(used_by_app=app)
 
 
 class AppUsedBy(models.Model):
     app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="used_by")
-    used_by_app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="+")
+    used_by_app = models.ForeignKey(
+        App, on_delete=models.CASCADE, related_name="requires"
+    )
 
     def __str__(self) -> str:
         return f"{self.app}-{self.used_by_app}"
