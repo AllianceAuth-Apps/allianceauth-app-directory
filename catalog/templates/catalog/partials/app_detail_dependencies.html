@@ -5,6 +5,8 @@
     <ul>
         {% for app in requires_apps %}
             <li><a href="{% url 'app-detail' app.pypi_name %}">{{ app.name }}</a></li>
+        {% empty %}
+            <p class="text-muted">-</p>
         {% endfor %}
     </ul>
     <br>
@@ -12,6 +14,8 @@
     <ul>
         {% for app in used_by_apps %}
             <li><a href="{% url 'app-detail' app.pypi_name %}">{{ app.name }}</a></li>
+        {% empty %}
+            <p class="text-muted">-</p>
         {% endfor %}
     </ul>
 
