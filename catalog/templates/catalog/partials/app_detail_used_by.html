@@ -1,9 +1,0 @@
-<ul>
-    {% if object.has_requirements %}
-        {% for app in used_by_apps %}
-            <li><a href="{% url 'app-detail' app.pypi_name %}">{{ app.name }}</a></li>
-        {% endfor %}
-    {% else %}
-        <p class="text-muted">No information about requirements</p>
-    {% endif %}
-</ul>

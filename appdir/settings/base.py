@@ -15,7 +15,7 @@ ALLOWED_HOSTS = []
 # Basic site infos
 SITE_NAME = "Alliance Auth Apps"
 SITE_AUTHOR = "Erik Kalkoken"
-APPDIR_VERSION = "1.6.0"
+APPDIR_VERSION = "1.6.1"
 SITE_DESCRIPTION = "Quickly find the apps you are looking for, discover new and interesting apps for your Alliance Auth installation or give developers feedback on their work by writing a review."
 SITE_URL = "https://apps.allianceauth.org"
 
