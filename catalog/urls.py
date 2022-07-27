@@ -7,6 +7,7 @@ from .views import (
     AppDetailView,
     AppListView,
     AppUpdateView,
+    DependenciesView,
     FaqView,
     IndexView,
     ReviewCreateView,
@@ -17,6 +18,7 @@ from .views import (
 
 urlpatterns = [
     path("", IndexView.as_view(), name="index"),
+    path("dependencies", DependenciesView.as_view(), name="dependencies"),
     path("faq", FaqView.as_view(), name="faq"),
     path("apps/list", AppListView.as_view(), name="app-list"),
     path("apps/list/<str:category>", AppListView.as_view(), name="app-list"),

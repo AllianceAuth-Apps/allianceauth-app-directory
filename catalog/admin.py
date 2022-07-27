@@ -81,7 +81,7 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ("verbose_name", "_app_count", "is_default")
     readonly_fields = ("name",)
     ordering = ("verbose_name",)
-    fields = ("verbose_name", "summary", "is_default", "name")
+    fields = ("verbose_name", "summary", "is_default", "name", "context_style")
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
