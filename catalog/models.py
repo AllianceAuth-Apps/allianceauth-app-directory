@@ -205,6 +205,16 @@ class App(models.Model):
 class Category(models.Model):
     """A category of an app."""
 
+    class ContextStyle(models.TextChoices):
+        PRIMARY = ("primary", "primary")
+        SECONDARY = ("secondary", "secondary")
+        SUCCESS = ("success", "success")
+        DANGER = ("danger", "danger")
+        WARNING = ("warning", "warning")
+        INFO = ("info", "info")
+        LIGHT = ("light", "light")
+        DARK = ("dark", "dark")
+
     created_on = models.DateTimeField(auto_now_add=True, blank=True)
     is_default = models.BooleanField(
         default=False,
@@ -214,6 +224,9 @@ class Category(models.Model):
     summary = models.CharField(max_length=255, blank=True, default="")
     updated_on = models.DateTimeField(auto_now_add=True, blank=True)
     verbose_name = models.CharField(max_length=255, db_index=True)
+    context_style = models.CharField(
+        max_length=16, choices=ContextStyle.choices, default=ContextStyle.SECONDARY
+    )
 
     objects = CategoryManager()
 

@@ -1,11 +1,10 @@
 import logging
 from urllib.parse import parse_qs, urlencode, urlparse
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-
-# from django.contrib import messages
-from django.db.models import TextChoices
+from django.db.models import Q, TextChoices
 from django.db.models.functions import Lower
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
@@ -67,6 +66,45 @@ class FaqView(AddPageTitleMixin, TemplateView):
 
     template_name = "catalog/faq.html"
     page_title = "FAQ"
+
+
+class DependenciesView(AddPageTitleMixin, TemplateView):
+
+    template_name = "catalog/dependencies.html"
+    page_title = "Dependencies"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        apps = (
+            App.objects.filter(Q(used_by__isnull=False) | Q(requires__isnull=False))
+            .exclude(is_verified=False)
+            .distinct()
+            .select_related("category")
+        )
+        nodes = [
+            {
+                "id": app.pk,
+                "label": app.name,
+                "title": app.summary,
+                "group": app.category.context_style,
+            }
+            for app in apps
+        ]
+        edges = []
+        for app in apps:
+            for other_app in app.requires.all():
+                edges.append({"from": app.pk, "to": other_app.pk})
+
+        context["nodes"] = nodes
+        context["edges"] = edges
+        context["urls"] = {app.pk: app.get_absolute_url() for app in apps}
+        context["style_names"] = Category.ContextStyle.labels
+        try:
+            context["highlight_style"] = str(settings.DEPENDENCIES_HIGHLIGHT_STYLE)
+        except AttributeError:
+            context["highlight_style"] = "warning"
+        context["categories"] = Category.objects.filter(apps__in=list(apps)).distinct()
+        return context
 
 
 class AppListView(ListView):

@@ -20,6 +20,9 @@
                     <a class="nav-link {% nav_active '/apps' %}" href="{% url 'app-list' %}">Apps</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link {% nav_active_url 'dependencies' %}" href="{% url 'dependencies' %}">Dependencies</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link {% nav_active_url 'faq' %}" href="{% url 'faq' %}">FAQ</a>
                 </li>
                 {% if user.is_authenticated and user.is_staff %}
