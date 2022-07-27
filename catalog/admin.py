@@ -78,7 +78,7 @@ class AppAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("verbose_name", "_app_count", "is_default")
+    list_display = ("verbose_name", "_app_count", "is_default", "context_style")
     readonly_fields = ("name",)
     ordering = ("verbose_name",)
     fields = ("verbose_name", "summary", "is_default", "name", "context_style")
