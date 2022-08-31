@@ -123,7 +123,7 @@ python manage.py collectstatic
 
 Appdir specific configuration:
 
-```plain
+```nginx
 # Ignore missing favicon
 location = /favicon.ico { access_log off; log_not_found off; }
 
@@ -138,6 +138,34 @@ location / {
     include proxy_params;
     proxy_pass http://127.0.0.1:8000;
 }
+```
+
+### Apache2
+
+```apache
+<VirtualHost *:80>
+    ServerName allianceauth-apps.local # Change to your URL
+
+    ProxyPassMatch ^/static !
+    ProxyPassMatch ^/robots.txt !
+
+    ProxyPass / http://127.0.0.1:8000/
+    ProxyPassReverse / http://127.0.0.1:8000/
+
+    ProxyPreserveHost On
+
+    Alias "/robots.txt" "/var/www/myapp/static/robots.txt"
+    Alias "/static" "/var/www/myapp/static/"
+
+    <Directory "/var/www/myapp/static/">
+        Require all granted
+    </Directory>
+
+    <Location "/robots.txt">
+        SetHandler None
+        Require all granted
+    </Location>
+</VirtualHost>
 ```
 
 ## Contributions
