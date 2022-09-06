@@ -15,7 +15,6 @@ This is the repository for the website "Alliance Auth Apps".
 
 - [Overview](#overview)
 - [Key Features](#key-features)
-- [Highlights](#highlights)
 - [Installation](#installation-guide)
 - [Contributions](#contributions)
 - [Change Log](CHANGELOG.md)
@@ -43,6 +42,14 @@ The live website canbe found here: [Alliance Auth Apps](https://apps.allianceaut
 ## Installation guide
 
 This guide is for installing this website for production use on Ubuntu 16.04+.
+
+### Linux Distribution
+
+You need the following packages installed on Ubuntu:
+
+```python
+sudo apt install build-essentials libmysqlclient-dev
+```
 
 ### Eve Online app
 
@@ -112,11 +119,44 @@ pip install mysqlclient
 pip install gunicorn
 ```
 
+Create the folder for the static files and give ownership to the Django app:
+
+```bash
+sudo mkdir /var/www/appdir
+chown appdir:appdir /var/www/appdir
+```
+
 Run migrations & collectstatic
 
 ```bash
 python manage.py migrate
 python manage.py collectstatic
+```
+
+### Supervisor
+
+Setup the Django server to run via supervisor.
+
+Create a configuration file for supervisor named `appdir_supervisor.conf` in `/home/appdir/appdir`:
+
+```config
+[program:appdir]
+directory=/home/appdir/appdir
+command=/home/appdir/venv/bin/gunicorn --bind 0.0.0.0:8200 appdir.wsgi
+user=appdir
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+stderr_logfile=/home/appdir/appdir/log/gunicorn.err.log
+stdout_logfile=/home/appdir/appdir/log/gunicorn.out.log
+```
+
+Add the new configuration to supervisor by creating a symbolic link and enable the configuration:
+
+```bash
+sudo ln -s /home/appdir/appdir/appdir_supervisor.conf /etc/supervisor/conf.d
+sudo supervisorctl reload
 ```
 
 ### NGINX
