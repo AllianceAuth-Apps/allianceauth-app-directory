@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.7.1] - 2022-09-13
+
+## Fixes
+
+- Bootstrap and other fixes (!10)
+
 ## [1.7.0] - 2022-06-27
 
 ## Added
