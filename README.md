@@ -47,7 +47,7 @@ This guide is for installing this website for production use on Ubuntu 16.04+.
 
 You need the following packages installed on Ubuntu:
 
-```python
+```shell
 sudo apt install build-essentials libmysqlclient-dev
 ```
 
@@ -72,13 +72,13 @@ GRANT ALL PRIVILEGES ON allianceauth_appdir . * TO 'allianceauth_appdir'@'localh
 
 Install Python 3.8:
 
-```bash
+```shell
 sudo apt install python3.8 python3.8-dev python3.8-venv
 ```
 
 Create a dedicated user for the website:
 
-```bash
+```shell
 sudo adduser --disabled-login appdir
 ```
 
@@ -86,7 +86,7 @@ sudo adduser --disabled-login appdir
 
 Switch to the new user and create a venv in the home folder:
 
-```bash
+```shell
 sudo su appdir
 cd ~
 python3.8 -m venv venv
@@ -100,35 +100,35 @@ pip install -r requirements.txt
 
 Create the local settings by copying and modifying the example file:
 
-```bash
+```shell
 cd appdir/settings
 cp local_example.py local.py
 ```
 
 Create the local urls file by copying and modifying the example file:
 
-```bash
+```shell
 cd ../urls
 cp local_example.py local.py
 ```
 
 Install additional packages for production:
 
-```bash
+```shell
 pip install mysqlclient
 pip install gunicorn
 ```
 
 Create the folder for the static files and give ownership to the Django app:
 
-```bash
+```shell
 sudo mkdir /var/www/appdir
 chown appdir:appdir /var/www/appdir
 ```
 
 Run migrations & collectstatic
 
-```bash
+```shell
 python manage.py migrate
 python manage.py collectstatic
 ```
@@ -154,8 +154,8 @@ stdout_logfile=/home/appdir/appdir/log/gunicorn.out.log
 
 Add the new configuration to supervisor by creating a symbolic link and enable the configuration:
 
-```bash
-sudo ln -s /home/appdir/appdir/appdir_supervisor.conf /etc/supervisor/conf.d
+```shell
+sudo ln -s /home/appdir/appdir/appdir_supervisor.conf /etc/supervisor/conf.d/
 sudo supervisorctl reload
 ```
 
