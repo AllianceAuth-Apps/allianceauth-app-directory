@@ -1,4 +1,4 @@
-main>.container {
+main > .container {
     padding: 80px 15px 0;
 }
 
@@ -11,13 +11,13 @@ main>.container {
 }
 
 .app-icon {
-    width: 72px;
     height: 72px;
+    width: 72px;
 }
 
 .app-icon-small {
-    width: 36px;
     height: 36px;
+    width: 36px;
 }
 
 .app-item {
@@ -26,4 +26,8 @@ main>.container {
 
 .nowrap {
     white-space: nowrap;
+}
+
+.sidemenu-section {
+    margin-bottom: 1rem;
 }

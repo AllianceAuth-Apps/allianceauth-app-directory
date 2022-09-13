@@ -3,7 +3,7 @@
 {% block content %}
     <h2>{{ page_title }}</h2>
 
-    <div id="mynetwork" style="width: 1024px; height: 640px; border: 1px solid gray;"></div>
+    <div id="mynetwork" style="width: 100%; height: 75vh; border: 1px solid rgb(128 128 128);"></div>
 
     <p>
         Categories:
@@ -20,7 +20,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 
     {{ nodes|json_script:"nodes-data" }}
     {{ edges|json_script:"edges-data" }}
@@ -28,7 +28,7 @@
     {{ urls|json_script:"urls-data" }}
     {{ highlight_style|json_script:"highlightStyle-data" }}
 
-    <script type="text/javascript">
+    <script>
         // identify current Bootstrap context styles
         const contextStyle = {
             primary: window.getComputedStyle(document.getElementById("div-alert-primary")),
@@ -40,7 +40,7 @@
             light: window.getComputedStyle(document.getElementById("div-alert-light")),
             dark: window.getComputedStyle(document.getElementById("div-alert-dark")),
             asGroupStyle : function(style) {
-                const obj = {
+                return {
                     color: {
                         background: this[style].backgroundColor,
                         border: this[style].borderColor,
@@ -49,7 +49,6 @@
                         color: this[style].color,
                     }
                 };
-                return obj;
             }
         };
         // define groups with bootstrap context style
@@ -86,11 +85,11 @@
         };
         const network = new vis.Network(container, data, options);
 
-        // double click on a node navigatges to the apps's detail page
+        // double-click on a node navigates to the app's detail page
         const urls = JSON.parse(document.getElementById('urls-data').textContent);
         network.on("doubleClick", function (params) {
             const node_id = params["nodes"][0];
-            if (node_id != undefined) {
+            if (typeof node_id !== 'undefined') {
                 window.open(urls[node_id], "_self");
             }
         });
