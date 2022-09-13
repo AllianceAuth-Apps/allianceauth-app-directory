@@ -86,11 +86,11 @@
         };
         const network = new vis.Network(container, data, options);
 
-        // double click on a node navigatges to the apps's detail page
+        // double-click on a node navigates to the app's detail page
         const urls = JSON.parse(document.getElementById('urls-data').textContent);
         network.on("doubleClick", function (params) {
             const node_id = params["nodes"][0];
-            if (node_id != undefined) {
+            if (typeof node_id !== 'undefined') {
                 window.open(urls[node_id], "_self");
             }
         });
