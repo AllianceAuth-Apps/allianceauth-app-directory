@@ -20,7 +20,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 
     {{ nodes|json_script:"nodes-data" }}
     {{ edges|json_script:"edges-data" }}
@@ -28,7 +28,7 @@
     {{ urls|json_script:"urls-data" }}
     {{ highlight_style|json_script:"highlightStyle-data" }}
 
-    <script type="text/javascript">
+    <script>
         // identify current Bootstrap context styles
         const contextStyle = {
             primary: window.getComputedStyle(document.getElementById("div-alert-primary")),
