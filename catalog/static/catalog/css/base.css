@@ -27,3 +27,7 @@ main>.container {
 .nowrap {
     white-space: nowrap;
 }
+
+.sidemenu-section {
+    margin-bottom: 1rem;
+}

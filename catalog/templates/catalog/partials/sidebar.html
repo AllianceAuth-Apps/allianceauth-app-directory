@@ -1,65 +1,71 @@
 {% load catalog %}
 
-<h5>Filter</h5>
-<ul class="nav flex-column nav-pills">
-    <li class="nav-item">
-        <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.ALL_APPS %}" aria-current="page" href="{% url 'app-list' SpecialCategory.ALL_APPS %}">
-            {{ SpecialCategory.ALL_APPS.label }}
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.NEW_APPS %}" aria-current="page" href="{% url 'app-list' SpecialCategory.NEW_APPS %}">
-            {{ SpecialCategory.NEW_APPS.label }}
-            {% if new_apps_count > 0 %}
-                <span class="badge rounded-pill bg-info">{{ new_apps_count }}</span>
-            {% endif %}
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.TOP_RATED %}" aria-current="page" href="{% url 'app-list' SpecialCategory.TOP_RATED %}">
-            {{ SpecialCategory.TOP_RATED.label }}
-        </a>
-    </li>
-    {% if user.is_authenticated and user.eve_character %}
+<div class="sidemenu-section">
+    <h5>Filter</h5>
+    <ul class="nav flex-column nav-pills">
         <li class="nav-item">
-            <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.MY_APPS %}" aria-current="page" href="{% url 'app-list' SpecialCategory.MY_APPS %}">
-                {{ SpecialCategory.MY_APPS.label }}
-                {% if my_apps_count > 0 %}
-                    <span class="badge rounded-pill bg-info">{{ my_apps_count }}</span>
+            <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.ALL_APPS %}" aria-current="page" href="{% url 'app-list' SpecialCategory.ALL_APPS %}">
+                {{ SpecialCategory.ALL_APPS.label }}
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.NEW_APPS %}" aria-current="page" href="{% url 'app-list' SpecialCategory.NEW_APPS %}">
+                {{ SpecialCategory.NEW_APPS.label }}
+                {% if new_apps_count > 0 %}
+                    <span class="badge rounded-pill bg-info">{{ new_apps_count }}</span>
                 {% endif %}
             </a>
         </li>
-    {% endif %}
-    {% if user.is_authenticated and perms.catalog.can_confirm_ownership %}
         <li class="nav-item">
-            <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.UNVERIFIED %}" aria-current="page" href="{% url 'app-list' SpecialCategory.UNVERIFIED %}">
-                {{ SpecialCategory.UNVERIFIED.label }}
-                {% if unverified_apps_count > 0 %}
-                    <span class="badge rounded-pill bg-warning">{{ unverified_apps_count }}</span>
-                {% endif %}
+            <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.TOP_RATED %}" aria-current="page" href="{% url 'app-list' SpecialCategory.TOP_RATED %}">
+                {{ SpecialCategory.TOP_RATED.label }}
             </a>
         </li>
-    {% endif %}
-</ul>
-<br>
-<h5>Categories</h5>
-<ul class="nav flex-column nav-pills">
-    {% for category in categories|dictsort:"name" %}
-        <li class="nav-item">
-            <a class="nav-link {% nav_active_url 'app-list' category.name %}" aria-current="page" href="{% url 'app-list' category.name %}">
-                {{ category.verbose_name }}
-            </a>
-        </li>
-    {% endfor %}
-</ul>
-<br>
-<h5>Authors</h5>
-<ul class="nav flex-column nav-pills">
-    {% for author in authors %}
-        <li class="nav-item">
-            <a class="nav-link {% nav_active author %}" aria-current="page" href="{% url 'app-list' %}?author={{ author }}">
-                {{ author }}
-            </a>
-        </li>
-    {% endfor %}
-</ul>
+        {% if user.is_authenticated and user.eve_character %}
+            <li class="nav-item">
+                <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.MY_APPS %}" aria-current="page" href="{% url 'app-list' SpecialCategory.MY_APPS %}">
+                    {{ SpecialCategory.MY_APPS.label }}
+                    {% if my_apps_count > 0 %}
+                        <span class="badge rounded-pill bg-info">{{ my_apps_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+        {% endif %}
+        {% if user.is_authenticated and perms.catalog.can_confirm_ownership %}
+            <li class="nav-item">
+                <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.UNVERIFIED %}" aria-current="page" href="{% url 'app-list' SpecialCategory.UNVERIFIED %}">
+                    {{ SpecialCategory.UNVERIFIED.label }}
+                    {% if unverified_apps_count > 0 %}
+                        <span class="badge rounded-pill bg-warning">{{ unverified_apps_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</div>
+
+<div class="sidemenu-section">
+    <h5>Categories</h5>
+    <ul class="nav flex-column nav-pills">
+        {% for category in categories|dictsort:"name" %}
+            <li class="nav-item">
+                <a class="nav-link {% nav_active_url 'app-list' category.name %}" aria-current="page" href="{% url 'app-list' category.name %}">
+                    {{ category.verbose_name }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="sidemenu-section">
+    <h5>Authors</h5>
+    <ul class="nav flex-column nav-pills">
+        {% for author in authors %}
+            <li class="nav-item">
+                <a class="nav-link {% nav_active author %}" aria-current="page" href="{% url 'app-list' %}?author={{ author }}">
+                    {{ author }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
