@@ -4,8 +4,8 @@
 
 {% comment %} <h4>Install</h4><p><code>pip install {{ object.pypi_name }}</code></p> {% endcomment %}
 <div class="row">
-    <div class="col-sm-6"><h4>Version</h4><p>{{ object.version|default:"?" }}</p></div>
-    <div class="col-sm-6"><h4>License</h4><p>{{ object.license|default:"?" }}</p></div>
+    <div class="col-6"><h4>Version</h4><p>{{ object.version|default:"?" }}</p></div>
+    <div class="col-6"><h4>License</h4><p>{{ object.license|default:"?" }}</p></div>
 </div>
 {% if object.homepage_url %}
     <h4>Homepage</h4>
@@ -27,18 +27,18 @@
 {% endif %}
 </p>
 <div class="row">
-    <div class="col-sm-6">
+    <div class="col-6">
         <h4>Last updated</h4><p>{{ object.last_published|naturaltime|default:"?" }}</p>
     </div>
-    <div class="col-sm-6">
+    <div class="col-6">
         <h4>Added</h4><p>{{ object.created_on|naturaltime|default:"?" }}</p>
     </div>
-</div>
-<div class="row">
-    <div class="col-sm-6">
+
+    <div class="col-6">
         <h4>Category</h4><p>{{ object.category }}</p>
     </div>
-    <div class="col-sm-6">
+
+    <div class="col-6">
         {% if object.rating_avg %}
             <h4>Rating</h4>
             <p>
@@ -48,17 +48,19 @@
             </p>
         {% endif %}
     </div>
-</div>
-<div>
-    <h4>Author</h4><p>{{ object.author|default:"?" }}</p>
-</div>
-<div>
-    <h4>Maintainer(s)</h4>
-    {% for maintainer in object.maintainers.all|dictsort:"username" %}
-        <p>{% user_icon maintainer %} {{ maintainer.eve_character }}</p>
-    {% empty %}
-        <p>None registered yet</p>
-    {% endfor %}
+
+    <div class="col-6">
+        <h4>Author</h4><p>{{ object.author|default:"?" }}</p>
+    </div>
+
+    <div class="col-6">
+        <h4>Maintainer(s)</h4>
+        {% for maintainer in object.maintainers.all|dictsort:"username" %}
+            <p>{% user_icon maintainer %} {{ maintainer.eve_character }}</p>
+        {% empty %}
+            <p>None registered yet</p>
+        {% endfor %}
+    </div>
 </div>
 
 {% if user.is_authenticated %}
