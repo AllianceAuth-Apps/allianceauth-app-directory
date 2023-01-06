@@ -28,6 +28,9 @@ class TestPyPi(TestCase):
         # then
         self.assertEqual(result["name"], "aa-structures")
         self.assertEqual(
+            result["first_published"], dt.datetime(2020, 2, 12, 14, 18, 24, tzinfo=utc)
+        )
+        self.assertEqual(
             result["last_published"], dt.datetime(2021, 5, 22, 16, 31, 12, tzinfo=utc)
         )
         self.assertEqual(result["description"][:12], "# Structures")

@@ -1,6 +1,6 @@
 import datetime as dt
 import logging
-from typing import Optional, Set
+from typing import Optional, Set, Tuple
 
 import bleach
 import lxml.html
@@ -43,10 +43,9 @@ def project_info(name: str) -> dict:
     if not data:
         return dict()
     info = data["info"]
-    last_published = _calc_last_published(data)
-    if last_published:
-        last_published = utc.localize(last_published)
-    info["last_published"] = last_published
+    first_published, last_published = _calc_publish_dates(data)
+    info["first_published"] = utc.localize(first_published) if first_published else None
+    info["last_published"] = utc.localize(last_published) if last_published else None
     return info
 
 
@@ -63,12 +62,18 @@ def _fetch_from_pypi(name: str) -> dict:
     return data
 
 
-def _calc_last_published(data: dict) -> Optional[dt.datetime]:
+def _calc_publish_dates(
+    data: dict,
+) -> Tuple[Optional[dt.datetime], Optional[dt.datetime]]:
     releases = list(data["releases"].values())
     upload_times = [
         parse_datetime(release[0]["upload_time"]) for release in releases if release
     ]
-    return max(upload_times) if upload_times else None
+    if not upload_times:
+        return None, None
+    last_published = max(upload_times)
+    first_published = min(upload_times)
+    return first_published, last_published
 
 
 def markdown_to_html(markdown_text: str) -> str:

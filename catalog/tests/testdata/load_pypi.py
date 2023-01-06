@@ -12,11 +12,10 @@ def _load_pypi_project() -> dict:
         return json.load(fp)
 
 
-def _gen_pypi_info(my_dt: dt = None) -> dict:
-    if not my_dt:
-        my_dt = now()
+def _gen_pypi_info(first_published: dt = None, last_published: dt = None) -> dict:
     info = copy(_pypi_data["info"])
-    info["last_published"] = my_dt
+    info["first_published"] = first_published if first_published else now()
+    info["last_published"] = last_published if last_published else now()
     return info
 
 

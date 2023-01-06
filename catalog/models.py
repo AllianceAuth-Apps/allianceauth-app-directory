@@ -74,6 +74,7 @@ class App(models.Model):
     description_content_type = models.CharField(
         max_length=2, choices=ContentType.choices, default=ContentType.UNKNOWN
     )
+    first_published = models.DateTimeField(default=None, null=True)
     homepage_url = models.URLField(max_length=1024, default="")
     last_published = models.DateTimeField(default=None, null=True)
     license = models.CharField(max_length=255, default="")
@@ -159,6 +160,7 @@ class App(models.Model):
             info["description_content_type"]
         )
         self.homepage_url = info["home_page"]
+        self.first_published = info["first_published"]
         self.last_published = info["last_published"]
         self.license = info["license"]
         self.summary = info["summary"]

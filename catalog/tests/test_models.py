@@ -62,8 +62,11 @@ class TestApp(TestCase):
     @patch(MODULE_PATH + ".pypi.project_info")
     def test_should_update_from_pypi_project_when_new(self, pypi_project_info):
         # given
+        my_first_published = dt.datetime(2020, 1, 2, 3, 12, 0, tzinfo=utc)
         my_last_published = dt.datetime(2021, 6, 11, 14, 12, 0, tzinfo=utc)
-        pypi_project_info.return_value = _gen_pypi_info(my_last_published)
+        pypi_project_info.return_value = _gen_pypi_info(
+            my_first_published, my_last_published
+        )
         app = App(name="Dummy", pypi_name="dummy", category=self.category)
         # when
         app.clean()
@@ -79,6 +82,7 @@ class TestApp(TestCase):
             app.summary, "App for managing Eve Online structures with Alliance Auth"
         )
         self.assertEqual(app.version, "1.12.0")
+        self.assertEqual(app.first_published, my_first_published)
         self.assertEqual(app.last_published, my_last_published)
         self.assertListEqual(
             app.requirements,
