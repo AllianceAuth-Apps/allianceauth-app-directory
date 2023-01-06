@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.9.0] - 2023-01-06
+
+### Changed
+
+- Show date of when app was first published on PyPI instead of added to the website
+
 ## [1.8.0] - 2023-01-06
 
 ### Added

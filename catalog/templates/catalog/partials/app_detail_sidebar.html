@@ -31,28 +31,32 @@
         <h4>Last updated</h4><p>{{ object.last_published|naturaltime|default:"?" }}</p>
     </div>
     <div class="col-6">
-        <h4>Added</h4><p>{{ object.created_on|naturaltime|default:"?" }}</p>
+        <h4>First published</h4><p>{{ object.first_published|naturaltime|default:"?" }}</p>
     </div>
+</div>
 
+<div class="row">
     <div class="col-6">
         <h4>Category</h4><p>{{ object.category }}</p>
     </div>
-
     <div class="col-6">
-        {% if object.rating_avg %}
-            <h4>Rating</h4>
-            <p>
-                {% rating_stars object.rating_avg %}
-                &nbsp;
-                {{ object.rating_avg|floatformat:1 }}
-            </p>
-        {% endif %}
+        <h4>Rating</h4>
+            {% if object.rating_avg %}
+                <p>
+                    {% rating_stars object.rating_avg %}
+                    &nbsp;
+                    {{ object.rating_avg|floatformat:1 }}
+                </p>
+            {% else %}
+            -
+            {% endif %}
     </div>
+</div>
 
+<div class="row">
     <div class="col-6">
         <h4>Author</h4><p>{{ object.author|default:"?" }}</p>
     </div>
-
     <div class="col-6">
         <h4>Maintainer(s)</h4>
         {% for maintainer in object.maintainers.all|dictsort:"username" %}
