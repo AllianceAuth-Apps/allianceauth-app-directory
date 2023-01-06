@@ -14,12 +14,14 @@ from .views import (
     ReviewDeleteView,
     ReviewReplyCreateView,
     ReviewReviewDeleteView,
+    export_data,
 )
 
 urlpatterns = [
     path("", IndexView.as_view(), name="index"),
     path("dependencies", DependenciesView.as_view(), name="dependencies"),
     path("faq", FaqView.as_view(), name="faq"),
+    path("export_data", export_data, name="export-data"),
     path("apps/list", AppListView.as_view(), name="app-list"),
     path("apps/list/<str:category>", AppListView.as_view(), name="app-list"),
     path("apps/detail/<slug:slug>", AppDetailView.as_view(), name="app-detail"),
