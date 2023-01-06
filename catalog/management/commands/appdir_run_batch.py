@@ -1,6 +1,6 @@
 import logging
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from ...core import community_creations, pypi
 from ...models import App, Category
@@ -54,5 +54,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS("App update completed."))
 
     def handle(self, *args, **options):
+        if not Category.objects.exists():
+            raise CommandError("You need to create at least one category.")
         self.create_apps_from_community_list(**options)
         self.update_apps_from_pypi(**options)

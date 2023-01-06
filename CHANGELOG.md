@@ -7,44 +7,50 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.8.0] - 2023-01-06
+
+### Added
+
+- Export apps data as CSV via admin site
+
 ## [1.7.1] - 2022-09-13
 
-## Fixes
+### Fixes
 
 - Bootstrap and other fixes (!10)
 
 ## [1.7.0] - 2022-06-27
 
-## Added
+### Added
 
 - Show app dependencies as network diagram
 
 ## [1.6.0] - 2022-06-13
 
-## Added
+### Added
 
 - Show which apps are required and which apps are using an app on detail page
 
-## Fixed
+### Fixed
 
 - Do not show empty authors in sidebar
 
 ## [1.5.0] - 2022-06-13
 
-## Added
+### Added
 
 - Show requiremments for apps
 
 ## [1.4.0] - 2022-06-13
 
-## Added
+### Added
 
 - Code highlighting (Thanks to @ppfeufer for the contribution!)
 - Code highlighting in light and dark mode
 
 ## [1.3.1] - 2022-06-04
 
-## Fixed
+### Fixed
 
 - Error 500 on app list page for users that are not logged in
 

@@ -1,12 +1,14 @@
+import csv
 import logging
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from django.conf import settings
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q, TextChoices
 from django.db.models.functions import Lower
-from django.http import HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic.base import TemplateView, View
@@ -374,3 +376,30 @@ class ReviewReviewDeleteView(AddPageTitleMixin, LoginRequiredMixin, DeleteView):
         """Return only replies that the current user has created."""
         qs = super().get_queryset()
         return qs.filter(author=self.request.user)
+
+
+@staff_member_required
+def export_data(request):
+    """Export all apps into a CSV file for direct download."""
+    response = HttpResponse(
+        content_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="allianceauth_apps.csv"'},
+    )
+    writer = csv.writer(response)
+    queryset = App.objects.filter(is_verified=True)
+    excluded_fields = {
+        "description",
+        "description_content_type",
+        "icon",
+        "is_verified",
+        "requirements",
+    }
+    field_names = [
+        field.name
+        for field in queryset.model._meta.fields
+        if field.name not in excluded_fields
+    ]
+    writer.writerow(field_names)
+    for obj in queryset:
+        writer.writerow([getattr(obj, field) for field in field_names])
+    return response

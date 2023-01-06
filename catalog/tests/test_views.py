@@ -296,3 +296,26 @@ class TestReviews(TestCase):
         # then
         self.assertEqual(res.status_code, 404)
         self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+
+
+class TestExportDataView(TestCase):
+    def test_can_run_export_data_view(self):
+        # given
+        category = Category.objects.create(verbose_name="Category", is_default=True)
+        App.objects.create(
+            name="App 1",
+            pypi_name="app-1",
+            category=category,
+            author="Batman",
+            summary="alpha",
+            description="omega",
+        )
+        user = create_fake_user(1001, "Bruce Wayne")
+        user.is_staff = True
+        user.save()
+        self.client.force_login(user)
+        # when
+        res = self.client.get(reverse("export-data"))
+        # then
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.headers["Content-Type"], "text/csv")
