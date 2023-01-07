@@ -78,7 +78,9 @@ def _calc_publish_dates(
 
 def markdown_to_html(markdown_text: str) -> str:
     """Convert markdown into HTML and return it."""
-    html = markdown.markdown(markdown_text, extensions=["extra"])
+    html = markdown.markdown(
+        markdown_text, extensions=["extra", "pymdownx.superfences"]
+    )
     html = bleach.clean(
         html, tags=BLEACH_ALLOWED_TAGS, attributes=BLEACH_ALLOWED_ATTRIBUTES
     )

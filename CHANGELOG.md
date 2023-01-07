@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.9.1] - 2023-01-07
+
+### Fix
+
+- Indented code blocks are not correctly formatted (e.g. aa-freight, installation, celery snippet)
+
 ## [1.9.0] - 2023-01-06
 
 ### Changed

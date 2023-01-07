@@ -8,3 +8,4 @@ Markdown>=3.3.4,<4
 Pillow>=8.2,<9
 requests>=2.27,<3
 packaging>=20,<21
+pymdown-extensions>=9,<10
