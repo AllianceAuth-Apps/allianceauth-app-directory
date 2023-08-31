@@ -3,8 +3,8 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
-from ..context_processors import common_context
-from ..models import App, Category
+from catalog.context_processors import common_context
+from catalog.models import App, Category
 
 
 class TestContextProcessors(TestCase):

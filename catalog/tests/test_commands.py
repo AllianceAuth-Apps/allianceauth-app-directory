@@ -6,8 +6,9 @@ from django.test import TestCase
 from django.utils.timezone import now
 from eve_auth.tools.test_tools import create_fake_user
 
-from ..core import community_creations
-from ..models import App
+from catalog.core import community_creations
+from catalog.models import App
+
 from .testdata.factories import create_app, create_category, create_default_category
 
 

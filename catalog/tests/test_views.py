@@ -5,8 +5,9 @@ from django.test import TestCase
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
-from ..models import App, Category, Review
-from ..views import AddPageTitleMixin, SpecialCategory
+from catalog.models import App, Category, Review
+from catalog.views import AddPageTitleMixin, SpecialCategory
+
 from .testdata.load_pypi import _pypi_info
 
 

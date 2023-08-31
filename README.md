@@ -2,9 +2,9 @@
 
 This is the repository for the website "Alliance Auth Apps".
 
-[![release](https://img.shields.io/badge/release-1.9.3-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
+[![release](https://img.shields.io/badge/release-1.9.4-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![python](https://img.shields.io/badge/python-3.11-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
-[![django](https://img.shields.io/badge/django-3.2-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
+[![django](https://img.shields.io/badge/django-4.2-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![pipeline](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/badges/master/pipeline.svg)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/pipelines)
 [![coverage report](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/badges/master/coverage.svg)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/commits/master)
 [![license](https://img.shields.io/badge/license-MIT-green)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/blob/master/LICENSE)
