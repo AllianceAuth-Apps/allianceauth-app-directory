@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.9.4] - 2023-08-31
+
+### Change
+
+- Upgrade to Django 4.2
+
 ## [1.9.3] - 2023-08-31
 
 ### Change
