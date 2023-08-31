@@ -59,19 +59,16 @@ class AddPageTitleMixin:
 
 
 class IndexView(AddPageTitleMixin, TemplateView):
-
     template_name = "catalog/index.html"
     page_title = "Home"
 
 
 class FaqView(AddPageTitleMixin, TemplateView):
-
     template_name = "catalog/faq.html"
     page_title = "FAQ"
 
 
 class DependenciesView(AddPageTitleMixin, TemplateView):
-
     template_name = "catalog/dependencies.html"
     page_title = "Dependencies"
 
