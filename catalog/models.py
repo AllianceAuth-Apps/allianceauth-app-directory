@@ -1,3 +1,5 @@
+"""Models for catalog."""
+
 import string
 from typing import List, Optional
 
@@ -24,12 +26,15 @@ class App(models.Model):
     """An app for Alliance Auth."""
 
     class ContentType(models.TextChoices):
+        """A content type."""
+
         UNKNOWN = "UN", "unknown"
         MARKDOWN = "MD", "text/markdown"
         PLAIN = "PL", "text/plain"
 
         @classmethod
         def from_pypi_type(cls, name):
+            """Create from a PyPI type name."""
             try:
                 idx = cls.labels.index(name)
             except ValueError:
@@ -97,9 +102,11 @@ class App(models.Model):
         return self.name
 
     def get_absolute_url(self):
+        """Return absolute URL for this app."""
         return reverse("app-detail", kwargs={"slug": self.pypi_name})
 
     def clean(self):
+        """Clean form data for this app."""
         if not self.id:
             self.pypi_name = slugify(self.pypi_name)
             if not self.update_from_pypi(save_model=False):
@@ -125,20 +132,24 @@ class App(models.Model):
 
     @cached_property
     def description_html(self):
+        """Return description as HTML."""
         if self.description_content_type == self.ContentType.MARKDOWN:
             return pypi.markdown_to_html(self.description)
         return pypi.unknown_to_html(self.description)
 
     @property
     def pypi_url(self):
+        """Return URL for project page on PyPI."""
         return f"https://pypi.org/project/{self.pypi_name}/"
 
     @property
     def requirements_count(self) -> Optional[int]:
+        """Return count of requirements or None if no requirements defined."""
         return len(self.requirements) if self.requirements is not None else None
 
     @property
     def has_requirements(self) -> bool:
+        """Return True, if this app has known requirements, else False."""
         return bool(self.requirements)
 
     @property
@@ -156,6 +167,7 @@ class App(models.Model):
         return self.fake_icon_url
 
     def update_from_pypi(self, save_model=True) -> bool:
+        """Update the PyPI related data for this app from the PyPI website."""
         info = pypi.project_info(self.pypi_name)
         if not info:
             return False
@@ -191,9 +203,7 @@ class App(models.Model):
 
     def requirement_list(self) -> List[dict]:
         """List of this app's requirements"""
-        app_names = set(
-            [name for name in App.objects.values_list("pypi_name", flat=True)]
-        )
+        app_names = set(App.objects.values_list("pypi_name", flat=True))
         if not self.requirements:
             return []
         requirements = []
@@ -213,6 +223,8 @@ class Category(models.Model):
     """A category of an app."""
 
     class ContextStyle(models.TextChoices):
+        """A context style for a category."""
+
         PRIMARY = ("primary", "primary")
         SECONDARY = ("secondary", "secondary")
         SUCCESS = ("success", "success")
@@ -275,6 +287,7 @@ class Review(models.Model):
         return f"{self.app}-{self.pk}"
 
     def get_absolute_url(self):
+        """Return absolute URL for a review."""
         url = reverse("app-detail", kwargs={"slug": self.app.pypi_name})
         return f"{url}?tab=reviews"
 
@@ -302,5 +315,6 @@ class ReviewReply(models.Model):
         return f"{self.review}"
 
     def get_absolute_url(self):
+        """Return absolute URL for a review reply."""
         url = reverse("app-detail", kwargs={"slug": self.review.app.pypi_name})
         return f"{url}?tab=reviews"

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.9.5] - 2023-08-31
+
+### Change
+
+- Add pylint checks
+
 ## [1.9.4] - 2023-08-31
 
 ### Change

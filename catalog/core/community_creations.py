@@ -38,6 +38,7 @@ class _Repo:
 
     @classmethod
     def create_from_url_parts(cls, url) -> "_Repo":
+        """Create new obj from URL."""
         url_parts = urlparse(url)
         path = PurePosixPath(url_parts.path)
         name = str(PurePosixPath(path.name).with_suffix(""))
@@ -45,6 +46,7 @@ class _Repo:
 
     @classmethod
     def create_from_urls(cls, urls) -> List["_Repo"]:
+        """Create new obj from URLs."""
         repos = []
         for url in urls:
             url_parts = urlparse(url)
@@ -55,9 +57,9 @@ class _Repo:
 
 def repositories() -> List[_Repo]:
     """Identify all repositories mentioned in the README."""
-    r = requests.get(README_URL)
-    r.raise_for_status()
-    html = markdown.markdown(r.text)
+    response = requests.get(README_URL, timeout=10)
+    response.raise_for_status()
+    html = markdown.markdown(response.text)
     root = lxml.html.fromstring(html)
     urls = [element.attrib["href"] for element in root.iter() if element.tag == "a"]
     return _Repo.create_from_urls(urls)

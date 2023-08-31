@@ -1,3 +1,5 @@
+"""Management command to run batch for catalog."""
+
 import logging
 
 from django.core.management.base import BaseCommand, CommandError
@@ -9,6 +11,8 @@ logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
+    """A Django management command to run the batch."""
+
     help = "Run appdir batch."
 
     def add_arguments(self, parser):
