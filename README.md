@@ -2,8 +2,8 @@
 
 This is the repository for the website "Alliance Auth Apps".
 
-[![release](https://img.shields.io/badge/release-1.9.0-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
-[![python](https://img.shields.io/badge/python-3.8-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
+[![release](https://img.shields.io/badge/release-1.9.3-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
+[![python](https://img.shields.io/badge/python-3.11-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![django](https://img.shields.io/badge/django-3.2-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
 [![pipeline](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/badges/master/pipeline.svg)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/pipelines)
 [![coverage report](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/badges/master/coverage.svg)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/commits/master)
@@ -70,10 +70,10 @@ GRANT ALL PRIVILEGES ON allianceauth_appdir . * TO 'allianceauth_appdir'@'localh
 
 ### OS
 
-Install Python 3.8:
+Install Python 3.11:
 
 ```shell
-sudo apt install python3.8 python3.8-dev python3.8-venv
+sudo apt install python3.11 python3.11-dev python3.11-venv
 ```
 
 Create a dedicated user for the website:
@@ -89,7 +89,7 @@ Switch to the new user and create a venv in the home folder:
 ```shell
 sudo su appdir
 cd ~
-python3.8 -m venv venv
+python3.11 -m venv venv
 source venv/bin/activate
 pip install -U pip setuptools
 pip install wheel
