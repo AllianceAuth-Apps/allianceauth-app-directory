@@ -16,6 +16,9 @@ from django.utils.translation import gettext_lazy as _
 from .core import pypi
 from .managers import AppManager, CategoryManager
 
+MAX_LENGTH_CHAR_FIELDS = 255
+MAX_LENGTH_URL_FIELDS = 1024
+
 
 class App(models.Model):
     """An app for Alliance Auth."""
@@ -56,30 +59,32 @@ class App(models.Model):
         help_text="Image to show as icon for this app. Max file size is 200 KB.",
     )
     name = models.CharField(
-        max_length=255,
+        max_length=MAX_LENGTH_CHAR_FIELDS,
         unique=True,
         db_index=True,
         help_text="Verbose name of this app.",
     )
     pypi_name = models.CharField(
-        max_length=255,
+        max_length=MAX_LENGTH_CHAR_FIELDS,
         unique=True,
         help_text="Name of the related distribution package on PyPI.",
     )
     updated_on = models.DateTimeField(auto_now=True, blank=True)
 
     # fields updated from PyPI
-    author = models.CharField(max_length=255, default="")
+    author = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS, default="")
     description = models.TextField()
     description_content_type = models.CharField(
         max_length=2, choices=ContentType.choices, default=ContentType.UNKNOWN
     )
     first_published = models.DateTimeField(default=None, null=True)
-    homepage_url = models.URLField(max_length=1024, default="")
+    homepage_url = models.URLField(max_length=MAX_LENGTH_URL_FIELDS, default="")
     last_published = models.DateTimeField(default=None, null=True)
-    license = models.CharField(max_length=255, default="")
+    license = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS, default="")
     summary = models.TextField()
-    version = models.CharField(max_length=255, default=None, null=True)
+    version = models.CharField(
+        max_length=MAX_LENGTH_CHAR_FIELDS, default=None, null=True
+    )
     requirements = models.JSONField(default=None, null=True)
     requires = models.ManyToManyField("self", symmetrical=False, related_name="used_by")
 
@@ -154,17 +159,17 @@ class App(models.Model):
         info = pypi.project_info(self.pypi_name)
         if not info:
             return False
-        self.author = info["author"]
+        self.author = info["author"][:MAX_LENGTH_CHAR_FIELDS]
         self.description = info["description"]
         self.description_content_type = self.ContentType.from_pypi_type(
             info["description_content_type"]
         )
-        self.homepage_url = info["home_page"]
+        self.homepage_url = info["home_page"][:MAX_LENGTH_URL_FIELDS]
         self.first_published = info["first_published"]
         self.last_published = info["last_published"]
-        self.license = info["license"]
+        self.license = info["license"][:MAX_LENGTH_CHAR_FIELDS]
         self.summary = info["summary"]
-        self.version = info["version"]
+        self.version = info["version"][:MAX_LENGTH_CHAR_FIELDS]
         self.requirements = info["requires_dist"] if info.get("requires_dist") else None
         if save_model:
             self.save()
@@ -222,10 +227,12 @@ class Category(models.Model):
         default=False,
         help_text="The default category will be preselected when adding apps",
     )
-    name = models.CharField(max_length=255, unique=True)
-    summary = models.CharField(max_length=255, blank=True, default="")
+    name = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS, unique=True)
+    summary = models.CharField(
+        max_length=MAX_LENGTH_CHAR_FIELDS, blank=True, default=""
+    )
     updated_on = models.DateTimeField(auto_now_add=True, blank=True)
-    verbose_name = models.CharField(max_length=255, db_index=True)
+    verbose_name = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS, db_index=True)
     context_style = models.CharField(
         max_length=16, choices=ContextStyle.choices, default=ContextStyle.SECONDARY
     )
@@ -254,7 +261,7 @@ class Review(models.Model):
     rating = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)], db_index=True
     )
-    summary = models.CharField(max_length=255)
+    summary = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS)
 
     class Meta:
         constraints = [

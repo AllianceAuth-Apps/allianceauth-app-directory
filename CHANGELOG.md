@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.9.2] - 2023-08-31
+
+### Fix
+
+- Can not add an app with a very large license field
+
 ## [1.9.1] - 2023-01-07
 
 ### Fix
