@@ -1,3 +1,5 @@
+"""Template tags for catalog."""
+
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from django import template

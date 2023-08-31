@@ -1,3 +1,7 @@
+"""Managers for catalog."""
+
+# pylint: disable=missing-class-docstring
+
 import datetime as dt
 import logging
 from concurrent import futures
@@ -28,6 +32,7 @@ class AppQuerySet(models.QuerySet):
         return apps_qs
 
     def annotate_rating_avg(self):
+        """Annotate the rating average."""
         return self.annotate(rating_avg=Avg("reviews__rating"))
 
     def bulk_update_from_pypi(self):
@@ -42,13 +47,16 @@ class AppQuerySet(models.QuerySet):
         obj.update_from_pypi()
 
     def filter_new_apps(self) -> models.QuerySet:
+        """Apply filter for new apps."""
         new_apps_deadline = now() - dt.timedelta(weeks=12)
         return self.filter(created_on__gt=new_apps_deadline)
 
     def filter_unverified(self) -> models.QuerySet:
+        """Apply filter for unverified apps."""
         return self.filter(is_verified=False)
 
     def filter_user_apps(self, user: User) -> models.QuerySet:
+        """Apply filter for apps belonging to a user."""
         return self.filter(id__in=list(user.apps.values_list("id", flat=True)))
 
 

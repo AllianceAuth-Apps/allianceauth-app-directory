@@ -1,3 +1,5 @@
+"""Management command to import apps from PyPI."""
+
 import logging
 
 from django.core.management.base import BaseCommand, CommandError
@@ -8,6 +10,8 @@ logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
+    """A Django management command to import from PyPI."""
+
     help = "Import apps from PyPI."
 
     def add_arguments(self, parser):

@@ -1,5 +1,8 @@
+"""Views for catalog."""
+
 import csv
 import logging
+from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from django.conf import settings
@@ -24,6 +27,8 @@ User = get_user_model()
 
 
 class SpecialCategory(TextChoices):
+    """App category for filtering app lists."""
+
     ALL_APPS = "all", "All Apps"
     MY_APPS = "my-apps", "My Apps"
     TOP_RATED = "top-rated", "Top Rated"
@@ -32,6 +37,7 @@ class SpecialCategory(TextChoices):
 
     @property
     def subtitle(self) -> str:
+        """Return category as subtitle."""
         my_map = {self.TOP_RATED: "Top 10 rated apps"}
         return my_map[self] if self in my_map else ""
 
@@ -41,7 +47,12 @@ class AppConfirmVerificationView(LoginRequiredMixin, SingleObjectMixin, View):
 
     model = App
 
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.object = None
+
     def get(self, request, *args, **kwargs):
+        """::private::"""
         self.object = self.get_object()
         self.object.is_verified = True
         self.object.save()
@@ -49,7 +60,10 @@ class AppConfirmVerificationView(LoginRequiredMixin, SingleObjectMixin, View):
 
 
 class AddPageTitleMixin:
+    """Mixing for adding the page title to a view."""
+
     def get_context_data(self, **kwargs):
+        """Add data to the context."""
         context = super().get_context_data(**kwargs)
         try:
             context["page_title"] = self.page_title
@@ -59,16 +73,22 @@ class AddPageTitleMixin:
 
 
 class IndexView(AddPageTitleMixin, TemplateView):
+    """View to render the index page."""
+
     template_name = "catalog/index.html"
     page_title = "Home"
 
 
 class FaqView(AddPageTitleMixin, TemplateView):
+    """View to render the FAQ page."""
+
     template_name = "catalog/faq.html"
     page_title = "FAQ"
 
 
 class DependenciesView(AddPageTitleMixin, TemplateView):
+    """View to render the dependencies page."""
+
     template_name = "catalog/dependencies.html"
     page_title = "Dependencies"
 

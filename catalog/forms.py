@@ -1,3 +1,6 @@
+"""Forms for catalog."""
+# pylint: disable=missing-class-docstring
+
 from django_starfield import Stars
 
 from django import forms

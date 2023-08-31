@@ -1,0 +1,12 @@
+[MASTER]
+ignore-patterns=__init__.py,auth_hooks.py,apps.py
+ignore-paths = ^.*/tests/.*$,^.*/migrations/.*$
+
+[BASIC]
+good-names = i,j,k,ex
+
+[FORMAT]
+max-line-length = 120
+
+[MESSAGES CONTROL]
+disable=too-few-public-methods,too-many-instance-attributes,imported-auth-user
