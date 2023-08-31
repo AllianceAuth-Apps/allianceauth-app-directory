@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.9.3] - 2023-08-31
+
+### Change
+
+- Upgrade to Python 3.11
+- Remove overzealous version pinning
+
 ## [1.9.2] - 2023-08-31
 
 ### Fix

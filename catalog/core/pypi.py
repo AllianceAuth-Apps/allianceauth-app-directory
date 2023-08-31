@@ -13,7 +13,7 @@ from django.utils.safestring import mark_safe
 
 logger = logging.getLogger(__name__)
 
-BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
+BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS | {
     "h1",
     "h2",
     "h3",
@@ -28,7 +28,7 @@ BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
     "td",
     "th",
     "tr",
-]
+}
 
 BLEACH_ALLOWED_ATTRIBUTES = {
     **bleach.ALLOWED_ATTRIBUTES,
