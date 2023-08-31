@@ -6,8 +6,9 @@ from django.urls import reverse
 from django_webtest import WebTest
 from eve_auth.tools.test_tools import create_fake_user
 
-from ..models import App, Category, Review, ReviewReply
-from ..views import SpecialCategory
+from catalog.models import App, Category, Review, ReviewReply
+from catalog.views import SpecialCategory
+
 from .testdata.load_pypi import _pypi_info
 
 

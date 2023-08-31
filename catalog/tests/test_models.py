@@ -7,7 +7,8 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from eve_auth.tools.test_tools import create_fake_user
 
-from ..models import App, Review, ReviewReply
+from catalog.models import App, Review, ReviewReply
+
 from .testdata.factories import create_app, create_category
 from .testdata.load_pypi import _gen_pypi_info
 

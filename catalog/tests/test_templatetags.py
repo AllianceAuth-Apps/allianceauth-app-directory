@@ -2,7 +2,7 @@ from django.template import Context, Template
 from django.test import TestCase
 from django.urls import reverse
 
-from ..templatetags import catalog
+from catalog.templatetags import catalog
 
 
 class FakeRequest:

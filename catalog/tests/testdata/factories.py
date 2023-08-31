@@ -1,6 +1,6 @@
 from django.utils.text import slugify
 
-from ...models import App, Category
+from catalog.models import App, Category
 
 
 class FactoryError(Exception):

@@ -2,8 +2,8 @@ import logging
 
 from django.core.management.base import BaseCommand, CommandError
 
-from ...core import community_creations, pypi
-from ...models import App, Category
+from catalog.core import community_creations, pypi
+from catalog.models import App, Category
 
 logger = logging.getLogger(__name__)
 

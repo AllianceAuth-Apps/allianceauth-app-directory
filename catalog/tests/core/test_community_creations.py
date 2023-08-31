@@ -2,7 +2,7 @@ import requests_mock
 
 from django.test import TestCase
 
-from ...core import community_creations
+from catalog.core import community_creations
 
 PACKAGE_PATH = "appdir.catalog.core"
 
