@@ -22,7 +22,7 @@ pre-commit:
     - pre-commit run --all-files
 
 pylint:
-  stage: checks
+  stage: check
   image: python:3.11-bullseye
   script:
     - tox -e pylint

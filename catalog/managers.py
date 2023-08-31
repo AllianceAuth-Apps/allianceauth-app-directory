@@ -7,7 +7,7 @@ import logging
 from concurrent import futures
 from typing import Optional
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import Avg
 from django.utils.timezone import now
@@ -15,7 +15,6 @@ from django.utils.timezone import now
 logger = logging.getLogger(__name__)
 
 MAX_THREAD_WORKERS = 20
-User = get_user_model()
 
 
 class AppQuerySet(models.QuerySet):

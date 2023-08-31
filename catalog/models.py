@@ -194,7 +194,7 @@ class App(models.Model):
         """Update required apps."""
         if self.pk:
             self.requires.clear()
-            if self.has_requirements:
+            if self.requirements:
                 apps = {app.pypi_name: app for app in App.objects.exclude(pk=self.pk)}
                 for req_str in self.requirements:
                     req = Requirement(req_str)
