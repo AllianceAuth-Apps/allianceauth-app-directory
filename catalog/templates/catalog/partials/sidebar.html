@@ -31,6 +31,7 @@
                 </a>
             </li>
         {% endif %}
+
         {% if user.is_authenticated and perms.catalog.can_confirm_ownership %}
             <li class="nav-item">
                 <a class="nav-link {% nav_active_url 'app-list' SpecialCategory.UNVERIFIED %}" aria-current="page" href="{% url 'app-list' SpecialCategory.UNVERIFIED %}">
@@ -58,12 +59,14 @@
 </div>
 
 <div class="sidemenu-section">
-    <h5>Authors</h5>
+    <h5>Maintainers</h5>
     <ul class="nav flex-column nav-pills">
-        {% for author in authors %}
+        {% for maintainer in maintainers %}
             <li class="nav-item">
-                <a class="nav-link {% nav_active author %}" aria-current="page" href="{% url 'app-list' %}?author={{ author }}">
-                    {{ author }}
+                <a  class="nav-link {% nav_active maintainer.username %}"
+                    aria-current="page"
+                    href="{% url 'app-list' %}?maintainer={{ maintainer.username }}">
+                        {{ maintainer.character_name }}
                 </a>
             </li>
         {% endfor %}

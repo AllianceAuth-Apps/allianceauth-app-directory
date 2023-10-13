@@ -59,16 +59,18 @@ class AppAdmin(admin.ModelAdmin):
     )
     search_fields = ("name",)
     filter_horizontal = ("maintainers",)
-    actions = ["update_from_pypi"]
+    actions = ["update_from_pypi", "bulk_confirm_apps"]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.prefetch_related("maintainers").select_related()
 
+    @admin.display
     def _maintainers(self, obj):
         users = [user.username for user in obj.maintainers.all()]
         return sorted(users)
 
+    @admin.display
     def _requirements(self, obj):
         return (
             format_html("<br>".join(obj.requirements)) if obj.requirements else "(None)"
@@ -78,6 +80,11 @@ class AppAdmin(admin.ModelAdmin):
     def update_from_pypi(self, request, queryset):
         queryset.bulk_update_from_pypi()
         self.message_user(request, f"Updated {queryset.count()} apps from PyPI.")
+
+    @admin.action(description="Confirm selected apps")
+    def bulk_confirm_apps(self, request, queryset):
+        queryset.update(is_verified=True)
+        self.message_user(request, f"Confirmed {queryset.count()} apps.")
 
 
 @admin.register(Category)

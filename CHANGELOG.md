@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.10.0] - 2023-10-13
+
+### Change
+
+- Replaced author filter by maintainer filter, because PyPI does no longer provide accurate information about the app's author
+
 ## [1.9.5] - 2023-08-31
 
 ### Change
