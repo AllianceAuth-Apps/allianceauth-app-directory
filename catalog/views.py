@@ -9,7 +9,8 @@ from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Q, TextChoices
+from django.core.exceptions import ObjectDoesNotExist
+from django.db.models import F, Q, TextChoices
 from django.db.models.functions import Lower
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
@@ -135,9 +136,9 @@ class AppListView(ListView):
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
         search = self.request.GET.get("search")
-        author = self.request.GET.get("author")
+        maintainer = self.request.GET.get("maintainer")
         category = self.kwargs.get("category")
-        if not search and not category and not author:
+        if not search and not category and not maintainer:
             return redirect(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         return super().dispatch(request, *args, **kwargs)
 
@@ -149,7 +150,7 @@ class AppListView(ListView):
             .annotate_rating_avg()
         )
         search = self.request.GET.get("search")
-        author = self.request.GET.get("author")
+        maintainer = self.request.GET.get("maintainer")
         category = self.kwargs.get("category")
         if search:
             apps_qs = (
@@ -172,8 +173,8 @@ class AppListView(ListView):
                 apps_qs = apps_qs.filter_user_apps(self.request.user)
             elif category == SpecialCategory.UNVERIFIED:
                 apps_qs = apps_qs.filter_unverified()
-        elif author:
-            apps_qs = apps_qs.filter(author=author)
+        elif maintainer:
+            apps_qs = apps_qs.filter(maintainers__username=maintainer)
         else:
             apps_qs = apps_qs.filter(category__name=category)
 
@@ -190,11 +191,16 @@ class AppListView(ListView):
         title = None
         subtitle = None
         search = self.request.GET.get("search")
-        author = self.request.GET.get("author")
+        maintainer = self.request.GET.get("maintainer")
         if search:
             title = f'Results for "{search}"'
-        elif author:
-            title = f"Apps by {author}"
+        elif maintainer:
+            try:
+                user = User.objects.get(username=maintainer)
+                maintainer_name = user.eve_character.character_name
+            except ObjectDoesNotExist:
+                maintainer_name = "?"
+            title = f"Apps maintained by {maintainer_name}"
         else:
             category = self.kwargs.get("category", "")
             if category in SpecialCategory.values:
@@ -211,6 +217,7 @@ class AppListView(ListView):
                 else:
                     title = category_obj.verbose_name
                     subtitle = category_obj.summary
+
         context["page_title"] = title
         context["page_subtitle"] = subtitle
         context["SpecialCategory"] = SpecialCategory
@@ -220,11 +227,13 @@ class AppListView(ListView):
         )
         context["show_all"] = "all" in self.request.GET
         context["show_all_url"] = self._build_show_all_url()
-        authors = sorted(
-            list(set(App.objects.exclude(author="").values_list("author", flat=True))),
-            key=str.casefold,
+        maintainers = (
+            User.objects.filter(apps__isnull=False)
+            .values("username", character_name=F("eve_character__character_name"))
+            .order_by("eve_character__character_name")
+            .distinct()
         )
-        context["authors"] = authors
+        context["maintainers"] = maintainers
         return context
 
     def _build_show_all_url(self) -> str:
