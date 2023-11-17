@@ -6,8 +6,7 @@ from pytz import utc
 from django.test import TestCase
 
 from catalog.core import pypi
-
-from ..testdata.load_pypi import _pypi_data
+from catalog.tests.testdata.load_pypi import pypi_projects
 
 MODULE_PATH = "catalog.core.pypi"
 
@@ -16,13 +15,13 @@ class TestPyPi(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.pypi_data = _pypi_data
+        cls.pypi_project_data = pypi_projects["variant_a"]
 
     @requests_mock.Mocker()
     def test_should_return_all_infos(self, request_mocker):
         # given
         request_mocker.register_uri(
-            "GET", "https://pypi.org/pypi/dummy/json", json=self.pypi_data
+            "GET", "https://pypi.org/pypi/dummy/json", json=self.pypi_project_data
         )
         # when
         result = pypi.project_info("dummy")

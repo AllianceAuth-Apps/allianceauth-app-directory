@@ -44,6 +44,7 @@ def project_info(name: str) -> dict:
     data = _fetch_from_pypi(name)
     if not data:
         return {}
+
     info = data["info"]
     first_published, last_published = _calc_publish_dates(data)
     info["first_published"] = utc.localize(first_published) if first_published else None

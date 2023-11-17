@@ -171,6 +171,7 @@ class App(models.Model):
         info = pypi.project_info(self.pypi_name)
         if not info:
             return False
+
         self.author = info["author"][:MAX_LENGTH_CHAR_FIELDS]
         self.description = info["description"]
         self.description_content_type = self.ContentType.from_pypi_type(
@@ -183,10 +184,13 @@ class App(models.Model):
         self.summary = info["summary"]
         self.version = info["version"][:MAX_LENGTH_CHAR_FIELDS]
         self.requirements = info["requires_dist"] if info.get("requires_dist") else None
+
         if save_model:
             self.save()
+
         if self.pk:
             self.update_requires()
+
         return True
 
     @transaction.atomic()
