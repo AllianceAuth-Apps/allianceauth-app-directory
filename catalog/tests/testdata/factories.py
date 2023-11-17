@@ -53,6 +53,7 @@ def create_pypi_project_info(**kwargs):
         "last_published": now(),
         "name": "name",
         "license": "license",
+        "requirements": None,
         "summary": "summary",
         "version": "version",
     }

@@ -3,7 +3,7 @@
 import datetime as dt
 import logging
 import re
-from typing import NamedTuple, Optional, Set, Tuple
+from typing import List, NamedTuple, Optional, Set, Tuple
 
 import bleach
 import lxml.html
@@ -51,9 +51,9 @@ class PypiProjectInfo(NamedTuple):
     last_published: Optional[dt.datetime]
     license: str
     name: str
+    requirements: Optional[List[str]]
     summary: str
     version: str
-    requirements: Optional[str] = None
 
     @classmethod
     def create_from_info(
@@ -64,13 +64,13 @@ class PypiProjectInfo(NamedTuple):
     ) -> "PypiProjectInfo":
         """Create new object from info dict as received from the PyPI API."""
         obj = cls(
-            author=cls._calc_author(info),
+            author=cls.calc_author_from_pypi_info(info),
             description=info["description"],
             description_content_type=info["description_content_type"],
             first_published=first_published,
-            homepage_url=info["home_page"],
+            homepage_url=cls.calc_homepage_from_pypi_info(info),
             last_published=last_published,
-            license=info["license"],
+            license=cls.calc_license_from_pypi_info(info),
             name=info["name"],
             requirements=info["requires_dist"] if info.get("requires_dist") else None,
             summary=info["summary"],
@@ -79,14 +79,32 @@ class PypiProjectInfo(NamedTuple):
         return obj
 
     @staticmethod
-    def _calc_author(info):
-        if info["author"]:
-            return info["author"]
+    def calc_author_from_pypi_info(info: dict) -> str:
+        if author := info["author"]:
+            return author
 
         email = info["author_email"]
         result = re.sub(r"(<.+>)", "", email)
         author = result.strip()
         return author
+
+    @staticmethod
+    def calc_homepage_from_pypi_info(info: dict):
+        if homepage := info["home_page"]:
+            return homepage
+
+        for name, url in info["project_urls"].items():
+            if name.lower() == "homepage":
+                return url
+
+        return ""
+
+    @staticmethod
+    def calc_license_from_pypi_info(info: dict) -> str:
+        for classifier in info["classifiers"]:
+            parts = classifier.split(" :: ")
+            if parts and parts[0].lower() == "license":
+                return parts.pop()
 
 
 def project_info(name: str) -> Optional[PypiProjectInfo]:

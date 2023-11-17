@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## Fixed
+
+- Homepage and license not shown for pep621 projects
+
 ## [1.10.1] - 2023-11-17
 
 ### Fixed

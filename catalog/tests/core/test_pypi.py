@@ -12,6 +12,69 @@ MODULE_PATH = "catalog.core.pypi"
 
 
 class TestPyPiProjectInfo(TestCase):
+    def test_should_create_from_variant_a_info(self):
+        # given
+        info = pypi_projects["variant_a"]["info"]
+        # when
+        result = pypi.PypiProjectInfo.create_from_info(info, None, None)
+        # then
+        self.assertEqual(result.author, "Erik Kalkoken")
+        self.assertEqual(result.description, "description placeholder")
+        self.assertEqual(result.description_content_type, "text/markdown")
+        self.assertIsNone(result.first_published)
+        self.assertEqual(
+            result.homepage_url, "https://gitlab.com/ErikKalkoken/aa-structures"
+        )
+        self.assertEqual(result.license, "MIT License")
+        self.assertEqual(result.name, "aa-structures")
+        self.assertListEqual(
+            result.requirements,
+            [
+                "allianceauth (>=2.9)",
+                "django-eveuniverse (>=0.16)",
+                "allianceauth-app-utils (>=1.13)",
+            ],
+        )
+        self.assertEqual(
+            result.summary, "App for managing Eve Online structures with Alliance Auth"
+        )
+        self.assertEqual(result.version, "1.12.0")
+
+    def test_should_create_from_variant_b_info(self):
+        # given
+        info = pypi_projects["variant_b"]["info"]
+        # when
+        result = pypi.PypiProjectInfo.create_from_info(info, None, None)
+        # then
+        self.assertEqual(result.author, "Erik Kalkoken")
+        self.assertEqual(result.description, "description placeholder")
+        self.assertEqual(result.description_content_type, "text/markdown")
+        self.assertIsNone(result.first_published)
+        self.assertEqual(
+            result.homepage_url, "https://gitlab.com/ErikKalkoken/aa-structures"
+        )
+        self.assertIsNone(result.last_published)
+        self.assertEqual(result.license, "MIT License")
+        self.assertEqual(result.name, "aa-structures")
+        self.assertListEqual(
+            result.requirements,
+            [
+                "allianceauth-app-utils>=1.22",
+                "allianceauth>=3.0",
+                "dhooks-lite>=1.0",
+                "django-eveuniverse>=1.5.2",
+                "django-multiselectfield",
+                "django-navhelper",
+                "pytz!=2022.2",
+                "redis-simple-mq>=1.0",
+                "humanize>=4.7",
+            ],
+        )
+        self.assertEqual(
+            result.summary, "App for managing Eve Online structures with Alliance Auth."
+        )
+        self.assertEqual(result.version, "2.7.0")
+
     def test_should_extract_author(self):
         # given
         cases = [
@@ -43,14 +106,14 @@ class TestPyPiProjectInfo(TestCase):
         for num, info, expected in cases:
             with self.subTest(num=num):
                 # when
-                result = pypi.PypiProjectInfo._calc_author(info)
+                result = pypi.PypiProjectInfo.calc_author_from_pypi_info(info)
                 # then
                 self.assertEqual(result, expected)
 
 
 class TestPyPi(TestCase):
     @requests_mock.Mocker()
-    def test_should_return_all_infos_variant_a(self, request_mocker):
+    def test_should_return_infos_for_variant_a(self, request_mocker):
         # given
         request_mocker.register_uri(
             "GET", "https://pypi.org/pypi/dummy/json", json=pypi_projects["variant_a"]
@@ -58,18 +121,15 @@ class TestPyPi(TestCase):
         # when
         result = pypi.project_info("dummy")
         # then
-        self.assertEqual(result.name, "aa-structures")
-        self.assertEqual(result.author, "Erik Kalkoken")
         self.assertEqual(
             result.first_published, dt.datetime(2020, 2, 12, 14, 18, 24, tzinfo=utc)
         )
         self.assertEqual(
             result.last_published, dt.datetime(2021, 5, 22, 16, 31, 12, tzinfo=utc)
         )
-        self.assertEqual(result.description, "description placeholder")
 
     @requests_mock.Mocker()
-    def test_should_return_all_infos_variant_b(self, request_mocker):
+    def test_should_return_infos_for_variant_b(self, request_mocker):
         # given
         request_mocker.register_uri(
             "GET", "https://pypi.org/pypi/dummy/json", json=pypi_projects["variant_b"]
@@ -77,15 +137,12 @@ class TestPyPi(TestCase):
         # when
         result = pypi.project_info("dummy")
         # then
-        self.assertEqual(result.name, "aa-structures")
-        self.assertEqual(result.author, "Erik Kalkoken")
         self.assertEqual(
             result.first_published, dt.datetime(2020, 2, 12, 14, 18, 24, tzinfo=utc)
         )
         self.assertEqual(
             result.last_published, dt.datetime(2023, 11, 16, 0, 40, tzinfo=utc)
         )
-        self.assertEqual(result.description, "description placeholder")
 
     def test_should_convert_markdown_to_html(self):
         # when

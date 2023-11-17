@@ -78,7 +78,7 @@ class TestApp(TestCase):
         self.assertEqual(
             app.homepage_url, "https://gitlab.com/ErikKalkoken/aa-structures"
         )
-        self.assertEqual(app.license, "MIT")
+        self.assertEqual(app.license, "MIT License")
         self.assertEqual(
             app.summary, "App for managing Eve Online structures with Alliance Auth"
         )

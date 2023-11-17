@@ -43,7 +43,7 @@ class Command(BaseCommand):
         if not options["silent"]:
             if created_count:
                 self.stdout.write(
-                    f"Created {created_count} new apps the community list."
+                    f"Created {created_count} new apps from the community list."
                 )
             else:
                 self.stdout.write("No new apps found.")
