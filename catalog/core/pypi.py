@@ -2,6 +2,7 @@
 
 import datetime as dt
 import logging
+import re
 from typing import NamedTuple, Optional, Set, Tuple
 
 import bleach
@@ -59,8 +60,8 @@ class PypiProjectInfo(NamedTuple):
         first_published: Optional[dt.datetime],
         last_published: Optional[dt.datetime],
     ) -> "PypiProjectInfo":
-        obj = PypiProjectInfo(
-            author=info["author"],
+        obj = cls(
+            author=cls._calc_author(info),
             description=info["description"],
             description_content_type=info["description_content_type"],
             first_published=first_published,
@@ -73,6 +74,16 @@ class PypiProjectInfo(NamedTuple):
             version=info["version"],
         )
         return obj
+
+    @staticmethod
+    def _calc_author(info):
+        if info["author"]:
+            return info["author"]
+
+        email = info["author_email"]
+        result = re.sub(r"(<.+>)", "", email)
+        author = result.strip()
+        return author
 
 
 def project_info(name: str) -> Optional[PypiProjectInfo]:
