@@ -33,7 +33,7 @@ class TestPyPi(TestCase):
         self.assertEqual(
             result["last_published"], dt.datetime(2021, 5, 22, 16, 31, 12, tzinfo=utc)
         )
-        self.assertEqual(result["description"][:12], "# Structures")
+        self.assertEqual(result["description"], "description placeholder")
 
     def test_should_convert_markdown_to_html(self):
         # when
