@@ -3,13 +3,17 @@ from unittest.mock import patch
 
 from django.core.management import CommandError, call_command
 from django.test import TestCase
-from django.utils.timezone import now
 from eve_auth.tools.test_tools import create_fake_user
 
 from catalog.core import community_creations
 from catalog.models import App
 
-from .testdata.factories import create_app, create_category, create_default_category
+from .testdata.factories import (
+    create_app,
+    create_category,
+    create_default_category,
+    create_pypi_project_info,
+)
 
 
 @patch(
@@ -51,17 +55,7 @@ class TestRunBatch(TestCase):
 class TestImportPypi(TestCase):
     def test_should_import_new_app_with_default_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = {
-            "author": "author",
-            "description": "description",
-            "description_content_type": "text/markdown",
-            "home_page": "home_page",
-            "first_published": now(),
-            "last_published": now(),
-            "license": "license",
-            "summary": "summary",
-            "version": "version",
-        }
+        pypi_project_info.return_value = create_pypi_project_info()
         category = create_default_category()
         # when
         call_command("appdir_import_pypi", "dummy", stdout=StringIO())
@@ -73,17 +67,7 @@ class TestImportPypi(TestCase):
 
     def test_should_import_multiple_apps_with_default_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = {
-            "author": "author",
-            "description": "description",
-            "description_content_type": "text/markdown",
-            "home_page": "home_page",
-            "first_published": now(),
-            "last_published": now(),
-            "license": "license",
-            "summary": "summary",
-            "version": "version",
-        }
+        pypi_project_info.return_value = create_pypi_project_info()
         create_default_category()
         # when
         call_command("appdir_import_pypi", "dummy-1", "dummy-2", stdout=StringIO())
@@ -93,17 +77,7 @@ class TestImportPypi(TestCase):
 
     def test_should_import_new_app_with_custom_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = {
-            "author": "author",
-            "description": "description",
-            "description_content_type": "text/markdown",
-            "home_page": "home_page",
-            "first_published": now(),
-            "last_published": now(),
-            "license": "license",
-            "summary": "summary",
-            "version": "version",
-        }
+        pypi_project_info.return_value = create_pypi_project_info()
         create_default_category()
         category = create_category(name="custom")
         # when
@@ -123,16 +97,7 @@ class TestImportPypi(TestCase):
 
     def test_should_skip_apps_that_already_exist(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = {
-            "author": "author",
-            "description": "description",
-            "description_content_type": "text/markdown",
-            "home_page": "home_page",
-            "last_published": now(),
-            "license": "license",
-            "summary": "summary",
-            "version": "version",
-        }
+        pypi_project_info.return_value = create_pypi_project_info()
         create_default_category()
         create_app(pypi_name="dummy", description="do-not-update")
         # when

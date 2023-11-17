@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.10.1] - 2023-11-17
+
+### Fixed
+
+- Fetching author not working for pep621 style projects
+
 ## [1.10.0] - 2023-10-13
 
 ### Change

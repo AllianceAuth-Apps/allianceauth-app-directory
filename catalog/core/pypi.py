@@ -2,7 +2,8 @@
 
 import datetime as dt
 import logging
-from typing import Optional, Set, Tuple
+import re
+from typing import NamedTuple, Optional, Set, Tuple
 
 import bleach
 import lxml.html
@@ -39,16 +40,69 @@ BLEACH_ALLOWED_ATTRIBUTES = {
 PYPI_ALL_REPOS = "https://pypi.org/simple/"
 
 
-def project_info(name: str) -> dict:
+class PypiProjectInfo(NamedTuple):
+    """Information about a project on PyPI."""
+
+    author: str
+    description: str
+    description_content_type: str
+    first_published: Optional[dt.datetime]
+    homepage_url: str
+    last_published: Optional[dt.datetime]
+    license: str
+    name: str
+    summary: str
+    version: str
+    requirements: Optional[str] = None
+
+    @classmethod
+    def create_from_info(
+        cls,
+        info: dict,
+        first_published: Optional[dt.datetime],
+        last_published: Optional[dt.datetime],
+    ) -> "PypiProjectInfo":
+        """Create new object from info dict as received from the PyPI API."""
+        obj = cls(
+            author=cls._calc_author(info),
+            description=info["description"],
+            description_content_type=info["description_content_type"],
+            first_published=first_published,
+            homepage_url=info["home_page"],
+            last_published=last_published,
+            license=info["license"],
+            name=info["name"],
+            requirements=info["requires_dist"] if info.get("requires_dist") else None,
+            summary=info["summary"],
+            version=info["version"],
+        )
+        return obj
+
+    @staticmethod
+    def _calc_author(info):
+        if info["author"]:
+            return info["author"]
+
+        email = info["author_email"]
+        result = re.sub(r"(<.+>)", "", email)
+        author = result.strip()
+        return author
+
+
+def project_info(name: str) -> Optional[PypiProjectInfo]:
     """Fetch project info from PyPI and return in."""
     data = _fetch_from_pypi(name)
     if not data:
-        return {}
+        return None
+
     info = data["info"]
     first_published, last_published = _calc_publish_dates(data)
-    info["first_published"] = utc.localize(first_published) if first_published else None
-    info["last_published"] = utc.localize(last_published) if last_published else None
-    return info
+    obj = PypiProjectInfo.create_from_info(
+        info,
+        first_published=utc.localize(first_published) if first_published else None,
+        last_published=utc.localize(last_published) if last_published else None,
+    )
+    return obj
 
 
 def _fetch_from_pypi(name: str) -> dict:

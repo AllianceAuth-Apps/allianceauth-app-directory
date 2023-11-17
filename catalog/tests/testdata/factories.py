@@ -1,5 +1,7 @@
 from django.utils.text import slugify
+from django.utils.timezone import now
 
+from catalog.core.pypi import PypiProjectInfo
 from catalog.models import App, Category
 
 
@@ -39,3 +41,20 @@ def create_app(maintainers: list = None, **kwargs) -> App:
     if maintainers:
         obj.maintainers.add(*maintainers)
     return obj
+
+
+def create_pypi_project_info(**kwargs):
+    params = {
+        "author": "author",
+        "description": "description",
+        "description_content_type": "text/markdown",
+        "homepage_url": "home_page",
+        "first_published": now(),
+        "last_published": now(),
+        "name": "name",
+        "license": "license",
+        "summary": "summary",
+        "version": "version",
+    }
+    params.update(kwargs)
+    return PypiProjectInfo(**params)

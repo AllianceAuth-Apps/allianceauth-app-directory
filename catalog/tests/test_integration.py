@@ -9,10 +9,10 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.models import App, Category, Review, ReviewReply
 from catalog.views import SpecialCategory
 
-from .testdata.load_pypi import _pypi_info
+from .testdata.load_pypi import pypi_info
 
 
-@patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
+@patch("catalog.core.pypi.project_info", lambda x: pypi_info)
 class TestApps(WebTest):
     @classmethod
     def setUpClass(cls) -> None:

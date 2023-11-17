@@ -8,7 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.models import App, Category, Review
 from catalog.views import AddPageTitleMixin, SpecialCategory
 
-from .testdata.load_pypi import _pypi_info
+from .testdata.load_pypi import pypi_info
 
 
 class TemplateViewStub:
@@ -220,7 +220,7 @@ class TestAppListView(TestCase):
         self.assertSetEqual(self.apps_in_response(response), {"App 2", "App 3"})
 
 
-@patch("catalog.core.pypi.project_info", lambda x: _pypi_info)
+@patch("catalog.core.pypi.project_info", lambda x: pypi_info)
 class TestApps(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
