@@ -41,6 +41,8 @@ PYPI_ALL_REPOS = "https://pypi.org/simple/"
 
 
 class PypiProjectInfo(NamedTuple):
+    """Information about a project on PyPI."""
+
     author: str
     description: str
     description_content_type: str
@@ -60,6 +62,7 @@ class PypiProjectInfo(NamedTuple):
         first_published: Optional[dt.datetime],
         last_published: Optional[dt.datetime],
     ) -> "PypiProjectInfo":
+        """Create new object from info dict as received from the PyPI API."""
         obj = cls(
             author=cls._calc_author(info),
             description=info["description"],
