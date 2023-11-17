@@ -12,28 +12,43 @@ MODULE_PATH = "catalog.core.pypi"
 
 
 class TestPyPi(TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        super().setUpClass()
-        cls.pypi_project_data = pypi_projects["variant_a"]
-
     @requests_mock.Mocker()
-    def test_should_return_all_infos(self, request_mocker):
+    def test_should_return_all_infos_variant_a(self, request_mocker):
         # given
         request_mocker.register_uri(
-            "GET", "https://pypi.org/pypi/dummy/json", json=self.pypi_project_data
+            "GET", "https://pypi.org/pypi/dummy/json", json=pypi_projects["variant_a"]
         )
         # when
         result = pypi.project_info("dummy")
         # then
-        self.assertEqual(result["name"], "aa-structures")
+        self.assertEqual(result.name, "aa-structures")
+        self.assertEqual(result.author, "Erik Kalkoken")
         self.assertEqual(
-            result["first_published"], dt.datetime(2020, 2, 12, 14, 18, 24, tzinfo=utc)
+            result.first_published, dt.datetime(2020, 2, 12, 14, 18, 24, tzinfo=utc)
         )
         self.assertEqual(
-            result["last_published"], dt.datetime(2021, 5, 22, 16, 31, 12, tzinfo=utc)
+            result.last_published, dt.datetime(2021, 5, 22, 16, 31, 12, tzinfo=utc)
         )
-        self.assertEqual(result["description"], "description placeholder")
+        self.assertEqual(result.description, "description placeholder")
+
+    # @requests_mock.Mocker()
+    # def test_should_return_all_infos_variant_b(self, request_mocker):
+    #     # given
+    #     request_mocker.register_uri(
+    #         "GET", "https://pypi.org/pypi/dummy/json", json=pypi_projects["variant_b"]
+    #     )
+    #     # when
+    #     result = pypi.project_info("dummy")
+    #     # then
+    #     self.assertEqual(result.name, "aa-structures")
+    #     # self.assertEqual(result["author"], "Erik Kalkoken")
+    #     self.assertEqual(
+    #         result.first_published, dt.datetime(2020, 2, 12, 14, 18, 24, tzinfo=utc)
+    #     )
+    #     self.assertEqual(
+    #         result.last_published, dt.datetime(2023, 11, 16, 0, 40, tzinfo=utc)
+    #     )
+    #     self.assertEqual(result.description, "description placeholder")
 
     def test_should_convert_markdown_to_html(self):
         # when

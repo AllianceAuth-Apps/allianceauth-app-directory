@@ -172,18 +172,18 @@ class App(models.Model):
         if not info:
             return False
 
-        self.author = info["author"][:MAX_LENGTH_CHAR_FIELDS]
-        self.description = info["description"]
+        self.author = info.author[:MAX_LENGTH_CHAR_FIELDS]
+        self.description = info.description
         self.description_content_type = self.ContentType.from_pypi_type(
-            info["description_content_type"]
+            info.description_content_type
         )
-        self.homepage_url = info["home_page"][:MAX_LENGTH_URL_FIELDS]
-        self.first_published = info["first_published"]
-        self.last_published = info["last_published"]
-        self.license = info["license"][:MAX_LENGTH_CHAR_FIELDS]
-        self.summary = info["summary"]
-        self.version = info["version"][:MAX_LENGTH_CHAR_FIELDS]
-        self.requirements = info["requires_dist"] if info.get("requires_dist") else None
+        self.homepage_url = info.homepage_url[:MAX_LENGTH_URL_FIELDS]
+        self.first_published = info.first_published
+        self.last_published = info.last_published
+        self.license = info.license[:MAX_LENGTH_CHAR_FIELDS]
+        self.summary = info.summary
+        self.version = info.version[:MAX_LENGTH_CHAR_FIELDS]
+        self.requirements = info.requirements
 
         if save_model:
             self.save()

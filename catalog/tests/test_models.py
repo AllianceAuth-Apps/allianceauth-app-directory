@@ -10,7 +10,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.models import App, Review, ReviewReply
 
 from .testdata.factories import create_app, create_category
-from .testdata.load_pypi import _gen_pypi_info
+from .testdata.load_pypi import gen_pypi_info
 
 MODULE_PATH = "catalog.models"
 
@@ -54,7 +54,7 @@ class TestApp(TestCase):
     @patch(MODULE_PATH + ".pypi.project_info")
     def test_should_raise_error_when_pypi_name_not_found(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = False
+        pypi_project_info.return_value = None
         app = App(name="Dummy", pypi_name="dummy", category=self.category)
         # when
         with self.assertRaises(ValidationError):
@@ -65,8 +65,8 @@ class TestApp(TestCase):
         # given
         my_first_published = dt.datetime(2020, 1, 2, 3, 12, 0, tzinfo=utc)
         my_last_published = dt.datetime(2021, 6, 11, 14, 12, 0, tzinfo=utc)
-        pypi_project_info.return_value = _gen_pypi_info(
-            my_first_published, my_last_published
+        pypi_project_info.return_value = gen_pypi_info(
+            first_published=my_first_published, last_published=my_last_published
         )
         app = App(name="Dummy", pypi_name="dummy", category=self.category)
         # when
@@ -97,7 +97,7 @@ class TestApp(TestCase):
     @patch(MODULE_PATH + ".pypi.project_info")
     def test_should_not_update_from_pypi_project_on_edit(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = dict()
+        pypi_project_info.return_value = None
         app = create_app(name="Dummy", pypi_name="dummy", category=self.category)
         pypi_project_info.mock_reset()
         # when
