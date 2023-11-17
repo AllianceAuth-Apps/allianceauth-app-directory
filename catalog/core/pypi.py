@@ -64,13 +64,13 @@ class PypiProjectInfo(NamedTuple):
     ) -> "PypiProjectInfo":
         """Create new object from info dict as received from the PyPI API."""
         obj = cls(
-            author=cls.calc_author_from_pypi_info(info),
+            author=cls.extract_author_from_pypi_info(info),
             description=info["description"],
             description_content_type=info["description_content_type"],
             first_published=first_published,
-            homepage_url=cls.calc_homepage_from_pypi_info(info),
+            homepage_url=cls.extract_homepage_from_pypi_info(info),
             last_published=last_published,
-            license=cls.calc_license_from_pypi_info(info),
+            license=cls.extract_license_from_pypi_info(info),
             name=info["name"],
             requirements=info["requires_dist"] if info.get("requires_dist") else None,
             summary=info["summary"],
@@ -79,7 +79,7 @@ class PypiProjectInfo(NamedTuple):
         return obj
 
     @staticmethod
-    def calc_author_from_pypi_info(info: dict) -> str:
+    def extract_author_from_pypi_info(info: dict) -> str:
         if author := info["author"]:
             return author
 
@@ -89,7 +89,7 @@ class PypiProjectInfo(NamedTuple):
         return author
 
     @staticmethod
-    def calc_homepage_from_pypi_info(info: dict):
+    def extract_homepage_from_pypi_info(info: dict):
         if homepage := info["home_page"]:
             return homepage
 
@@ -100,11 +100,17 @@ class PypiProjectInfo(NamedTuple):
         return ""
 
     @staticmethod
-    def calc_license_from_pypi_info(info: dict) -> str:
-        for classifier in info["classifiers"]:
+    def extract_license_from_pypi_info(info: dict) -> str:
+        for classifier in info.get("classifiers") or []:
             parts = classifier.split(" :: ")
             if parts and parts[0].lower() == "license":
-                return parts.pop()
+                license_str = parts.pop()
+                matches = re.findall(r"\((.+)\)", license_str)
+                if matches:
+                    return matches[0]
+                return license_str
+
+        return ""
 
 
 def project_info(name: str) -> Optional[PypiProjectInfo]:

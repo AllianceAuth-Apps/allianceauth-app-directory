@@ -4,8 +4,15 @@
 
 {% comment %} <h4>Install</h4><p><code>pip install {{ object.pypi_name }}</code></p> {% endcomment %}
 <div class="row">
-    <div class="col-6"><h4>Version</h4><p>{{ object.version|default:"?" }}</p></div>
-    <div class="col-6"><h4>License</h4><p>{{ object.license|truncatechars:16|default:"?" }}</p></div>
+    <div class="col-6">
+        <h4>Version</h4>
+        <p>{{ object.version|default:"?" }}</p>
+    </div>
+
+    <div class="col-6">
+        <h4>License</h4>
+        <p title="{{ object.license }}">{{ object.license|truncatechars:16|default:"?" }}</p>
+    </div>
 </div>
 {% if object.homepage_url %}
     <h4>Homepage</h4>

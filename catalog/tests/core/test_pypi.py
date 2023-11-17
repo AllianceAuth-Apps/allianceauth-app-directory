@@ -106,7 +106,53 @@ class TestPyPiProjectInfo(TestCase):
         for num, info, expected in cases:
             with self.subTest(num=num):
                 # when
-                result = pypi.PypiProjectInfo.calc_author_from_pypi_info(info)
+                result = pypi.PypiProjectInfo.extract_author_from_pypi_info(info)
+                # then
+                self.assertEqual(result, expected)
+
+    def test_should_extract_license_from_info(self):
+        # given
+        info = pypi_projects["variant_a"]["info"]
+        # when
+        result = pypi.PypiProjectInfo.extract_license_from_pypi_info(info)
+        # then
+        self.assertEqual(result, "MIT License")
+
+    def test_should_extract_license_from_info_when_empty_1(self):
+        # given
+        info = {"classifiers": []}
+        # when
+        result = pypi.PypiProjectInfo.extract_license_from_pypi_info(info)
+        # then
+        self.assertEqual(result, "")
+
+    def test_should_extract_license_from_info_when_empty_2(self):
+        # given
+        info = {"classifiers": None}
+        # when
+        result = pypi.PypiProjectInfo.extract_license_from_pypi_info(info)
+        # then
+        self.assertEqual(result, "")
+
+    def test_should_extract_license_variants(self):
+        # given
+        cases = [
+            (
+                1,
+                "License :: OSI Approved :: MIT License",
+                "MIT License",
+            ),
+            (
+                2,
+                "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+                "GPLv3",
+            ),
+        ]
+        for num, classifier, expected in cases:
+            with self.subTest(num=num):
+                # when
+                info = {"classifiers": [classifier]}
+                result = pypi.PypiProjectInfo.extract_license_from_pypi_info(info)
                 # then
                 self.assertEqual(result, expected)
 
