@@ -59,13 +59,28 @@
 </div>
 
 <div class="sidemenu-section">
+    <h5>Authors</h5>
+    <ul class="nav flex-column nav-pills">
+        {% for author_name in authors %}
+            <li class="nav-item">
+                <a  class="nav-link {% nav_active '?author=' author_name|urlencode %}"
+                    aria-current="page"
+                    href="{% url 'app-list' %}?author={{ author_name|urlencode }}">
+                        {{ author_name }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="sidemenu-section">
     <h5>Maintainers</h5>
     <ul class="nav flex-column nav-pills">
         {% for maintainer in maintainers %}
             <li class="nav-item">
-                <a  class="nav-link {% nav_active maintainer.username %}"
+                <a  class="nav-link {% nav_active '?maintainer=' maintainer.username|urlencode %}"
                     aria-current="page"
-                    href="{% url 'app-list' %}?maintainer={{ maintainer.username }}">
+                    href="{% url 'app-list' %}?maintainer={{ maintainer.username|urlencode }}">
                         {{ maintainer.character_name }}
                 </a>
             </li>

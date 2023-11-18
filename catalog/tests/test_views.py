@@ -94,7 +94,7 @@ class TestAppListView(TestCase):
             name="App 3",
             pypi_name="app_3",
             category=cls.category_2,
-            authors=[cls.author_lex],
+            authors=[cls.author_batman],
             summary="charlie",
             description="psi",
             is_verified=True,
@@ -179,7 +179,7 @@ class TestAppListView(TestCase):
         response = self.client.get(reverse("app-list") + "?search=" + quote("Batman"))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertSetEqual(self.apps_in_response(response), {"App 1"})
+        self.assertSetEqual(self.apps_in_response(response), {"App 1", "App 3"})
 
     def test_should_show_apps_with_search_by_maintainer(self):
         # when
@@ -231,14 +231,14 @@ class TestAppListView(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertSetEqual(self.apps_in_response(response), {"App 2", "App 3"})
 
-    # def test_should_show_apps_from_authors(self):
-    #     # when
-    #     response = self.client.get(
-    #         reverse("app-list") + f"?author={self.author_lex.name}"
-    #     )
-    #     # then
-    #     self.assertEqual(response.status_code, 200)
-    #     self.assertSetEqual(self.apps_in_response(response), {"App 2", "App 3"})
+    def test_should_show_apps_from_authors(self):
+        # when
+        response = self.client.get(
+            reverse("app-list") + f"?author={self.author_lex.name}"
+        )
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertSetEqual(self.apps_in_response(response), {"App 2"})
 
 
 @patch("catalog.core.pypi.project_info", lambda x: pypi_info)

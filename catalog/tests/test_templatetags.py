@@ -159,6 +159,14 @@ class TestNavActive(TestCase):
         # then
         self.assertEqual(result, "")
 
+    def test_should_return_active_when_key_in_path_and_key_given_in_parts(self):
+        # given
+        context = {"request": FakeRequest(path="alpha-is-glorious")}
+        # when
+        result = catalog.nav_active(context, "alpha", "-is", "-glorious")
+        # then
+        self.assertEqual(result, "active")
+
 
 class TestNavActiveUrl(TestCase):
     def test_should_return_active_when_url_in_path(self):

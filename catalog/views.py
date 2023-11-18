@@ -134,11 +134,11 @@ class AppListView(ListView):
 
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
-        authors = self.request.GET.get("authors")
+        author = self.request.GET.get("author")
         category = self.kwargs.get("category")
         maintainer = self.request.GET.get("maintainer")
         search = self.request.GET.get("search")
-        if not authors and not category and not maintainer and not search:
+        if not author and not category and not maintainer and not search:
             return redirect(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         return super().dispatch(request, *args, **kwargs)
 
@@ -150,7 +150,7 @@ class AppListView(ListView):
             .annotate_rating_avg()
         )
 
-        authors = self.request.GET.get("authors")
+        author = self.request.GET.get("author")
         category = self.kwargs.get("category")
         maintainer = self.request.GET.get("maintainer")
         search = self.request.GET.get("search")
@@ -165,8 +165,8 @@ class AppListView(ListView):
                 )
             )
 
-        elif authors:
-            apps_qs = apps_qs.filter(authors__name=maintainer)
+        elif author:
+            apps_qs = apps_qs.filter(authors__name=author)
 
         elif category in SpecialCategory:
             if category == SpecialCategory.ALL_APPS:
@@ -242,10 +242,17 @@ class AppListView(ListView):
         )
         context["show_all"] = "all" in self.request.GET
         context["show_all_url"] = self._build_show_all_url()
+        authors = (
+            Author.objects.filter(apps__isnull=False)
+            .values_list("name", flat=True)
+            .order_by(Lower("name"))
+            .distinct()
+        )
+        context["authors"] = authors
         maintainers = (
             User.objects.filter(apps__isnull=False)
             .values("username", character_name=F("eve_character__character_name"))
-            .order_by("eve_character__character_name")
+            .order_by(Lower("character_name"))
             .distinct()
         )
         context["maintainers"] = maintainers
