@@ -231,6 +231,15 @@ class TestAppListView(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertSetEqual(self.apps_in_response(response), {"App 2", "App 3"})
 
+    # def test_should_show_apps_from_authors(self):
+    #     # when
+    #     response = self.client.get(
+    #         reverse("app-list") + f"?author={self.author_lex.name}"
+    #     )
+    #     # then
+    #     self.assertEqual(response.status_code, 200)
+    #     self.assertSetEqual(self.apps_in_response(response), {"App 2", "App 3"})
+
 
 @patch("catalog.core.pypi.project_info", lambda x: pypi_info)
 class TestApps(TestCase):

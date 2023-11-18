@@ -9,7 +9,6 @@ from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import F, Q, TextChoices
 from django.db.models.functions import Lower
 from django.http import HttpResponse, HttpResponseRedirect
@@ -21,7 +20,7 @@ from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 
 from .forms import AppCreateForm, AppUpdateForm, ReviewForm, ReviewReplyForm
-from .models import App, Category, Review, ReviewReply
+from .models import App, Author, Category, Review, ReviewReply
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -135,10 +134,11 @@ class AppListView(ListView):
 
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
-        search = self.request.GET.get("search")
-        maintainer = self.request.GET.get("maintainer")
+        authors = self.request.GET.get("authors")
         category = self.kwargs.get("category")
-        if not search and not category and not maintainer:
+        maintainer = self.request.GET.get("maintainer")
+        search = self.request.GET.get("search")
+        if not authors and not category and not maintainer and not search:
             return redirect(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         return super().dispatch(request, *args, **kwargs)
 
@@ -149,9 +149,11 @@ class AppListView(ListView):
             .user_can_access(self.request.user)
             .annotate_rating_avg()
         )
-        search = self.request.GET.get("search")
-        maintainer = self.request.GET.get("maintainer")
+
+        authors = self.request.GET.get("authors")
         category = self.kwargs.get("category")
+        maintainer = self.request.GET.get("maintainer")
+        search = self.request.GET.get("search")
         if search:
             apps_qs = (
                 apps_qs.filter(summary__icontains=search)
@@ -162,6 +164,10 @@ class AppListView(ListView):
                     maintainers__eve_character__character_name__icontains=search
                 )
             )
+
+        elif authors:
+            apps_qs = apps_qs.filter(authors__name=maintainer)
+
         elif category in SpecialCategory:
             if category == SpecialCategory.ALL_APPS:
                 apps_qs = apps_qs.all()
@@ -176,8 +182,10 @@ class AppListView(ListView):
                 apps_qs = apps_qs.filter_user_apps(self.request.user)
             elif category == SpecialCategory.UNVERIFIED:
                 apps_qs = apps_qs.filter_unverified()
+
         elif maintainer:
             apps_qs = apps_qs.filter(maintainers__username=maintainer)
+
         else:
             apps_qs = apps_qs.filter(category__name=category)
 
@@ -193,17 +201,21 @@ class AppListView(ListView):
         context = super().get_context_data(**kwargs)
         title = None
         subtitle = None
-        search = self.request.GET.get("search")
+        author = self.request.GET.get("author")
         maintainer = self.request.GET.get("maintainer")
+        search = self.request.GET.get("search")
         if search:
             title = f'Results for "{search}"'
+
+        elif author:
+            author = get_object_or_404(Author, name=author)
+            title = f"Apps authored by {author.name}"
+
         elif maintainer:
-            try:
-                user = User.objects.get(username=maintainer)
-                maintainer_name = user.eve_character.character_name
-            except ObjectDoesNotExist:
-                maintainer_name = "?"
+            user = get_object_or_404(User, username=maintainer)
+            maintainer_name = user.eve_character.character_name
             title = f"Apps maintained by {maintainer_name}"
+
         else:
             category = self.kwargs.get("category", "")
             if category in SpecialCategory.values:
