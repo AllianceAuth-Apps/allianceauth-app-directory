@@ -62,6 +62,7 @@ class AppAdmin(admin.ModelAdmin):
                     "pypi_name",
                     "authors",
                     "category",
+                    "_authors",
                     "_requirements",
                     "maintainers",
                     "is_verified",
@@ -73,9 +74,17 @@ class AppAdmin(admin.ModelAdmin):
     readonly_fields = ("created_on", "_requirements")
     inlines = [ReviewInline, RequiresInline]
     ordering = ("name",)
-    list_display = ("name", "category", "_maintainers", "is_verified", "created_on")
+    list_display = (
+        "name",
+        "category",
+        "_authors",
+        "_maintainers",
+        "is_verified",
+        "created_on",
+    )
     list_filter = (
         ("category", admin.RelatedOnlyFieldListFilter),
+        ("authors", admin.RelatedOnlyFieldListFilter),
         ("maintainers", admin.RelatedOnlyFieldListFilter),
         "is_verified",
     )
@@ -94,7 +103,12 @@ class AppAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.prefetch_related("maintainers").select_related()
+        return qs.prefetch_related("authors", "maintainers").select_related()
+
+    @admin.display
+    def _authors(self, obj):
+        names = [author.name for author in obj.authors.all()]
+        return sorted(names)
 
     @admin.display
     def _maintainers(self, obj):
