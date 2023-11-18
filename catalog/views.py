@@ -105,6 +105,7 @@ class DependenciesView(AddPageTitleMixin, TemplateView):
             .exclude(is_verified=False)
             .distinct()
             .select_related("category")
+            .prefetch_related("requires")
         )
         nodes = [
             {
