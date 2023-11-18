@@ -16,32 +16,6 @@ from django.utils.html import format_html
 from .models import App, Author, Category, Review
 
 
-class AuthorAppInline(admin.TabularInline):
-    model = App.authors.through
-    fk_name = "author"
-
-    def has_add_permission(self, *args, **kwargs) -> bool:
-        return False
-
-    def has_change_permission(self, *args, **kwargs) -> bool:
-        return False
-
-
-@admin.register(Author)
-class AuthorAdmin(admin.ModelAdmin):
-    list_display = ["name", "email", "_app_count"]
-    ordering = [Lower("name")]
-    inlines = [AuthorAppInline]
-
-    def get_queryset(self, request: HttpRequest) -> QuerySet[Any]:
-        qs = super().get_queryset(request)
-        return qs.annotate(app_count=Count("apps"))
-
-    @admin.display
-    def _app_count(self, obj: Author):
-        return obj.app_count
-
-
 class RequiresInline(admin.TabularInline):
     model = App.requires.through
     fk_name = "from_app"
@@ -74,7 +48,6 @@ class AppAdmin(admin.ModelAdmin):
                     "pypi_name",
                     "authors",
                     "category",
-                    "_authors",
                     "_requirements",
                     "maintainers",
                     "is_verified",
@@ -142,6 +115,32 @@ class AppAdmin(admin.ModelAdmin):
     def bulk_confirm_apps(self, request, queryset):
         queryset.update(is_verified=True)
         self.message_user(request, f"Confirmed {queryset.count()} apps.")
+
+
+class AuthorAppInline(admin.TabularInline):
+    model = App.authors.through
+    fk_name = "author"
+
+    def has_add_permission(self, *args, **kwargs) -> bool:
+        return False
+
+    def has_change_permission(self, *args, **kwargs) -> bool:
+        return False
+
+
+@admin.register(Author)
+class AuthorAdmin(admin.ModelAdmin):
+    list_display = ["name", "email", "_app_count"]
+    ordering = [Lower("name")]
+    inlines = [AuthorAppInline]
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Any]:
+        qs = super().get_queryset(request)
+        return qs.annotate(app_count=Count("apps"))
+
+    @admin.display
+    def _app_count(self, obj: App):
+        return obj.app_count
 
 
 @admin.register(Category)
