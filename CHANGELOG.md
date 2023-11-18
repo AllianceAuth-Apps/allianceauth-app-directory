@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Show app counts for filter categories in sidebar
 - Optional mapping of author names, e.g. to consolidate spelling variants
 
+## Changed
+
+- Improved test suite
+
 ## Fixed
 
 - Dependencies page now runs faster
