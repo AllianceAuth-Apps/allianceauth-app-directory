@@ -182,5 +182,6 @@ LOGIN_REDIRECT_URL = "/"
 # ESI
 ESI_USER_CONTACT_EMAIL = "erik.kalkoken@gmail.com"
 
-# Dependencies
+# Catalog
 DEPENDENCIES_HIGHLIGHT_STYLE = "warning"
+AUTHOR_MAPPING = {}
