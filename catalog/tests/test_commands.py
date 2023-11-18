@@ -8,7 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.core import community_creations
 from catalog.models import App
 
-from .testdata.factories_2 import AppFactory, CategoryFactory, PypiProjectInfoFactory
+from .testdata.factories import AppFactory, CategoryFactory, PypiProjectInfoFactory
 
 
 @patch(

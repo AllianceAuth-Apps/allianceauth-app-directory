@@ -9,7 +9,7 @@ from eve_auth.tools.test_tools import create_fake_user
 
 from catalog.models import App, Review, ReviewReply
 
-from .testdata.factories_2 import AppFactory, CategoryFactory
+from .testdata.factories import AppFactory, CategoryFactory
 from .testdata.load_pypi import gen_pypi_info
 
 MODULE_PATH = "catalog.models"

@@ -8,7 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.models import App, Review
 from catalog.views import AddPageTitleMixin, SpecialCategory
 
-from .testdata.factories_2 import AppFactory, AuthorFactory, CategoryFactory
+from .testdata.factories import AppFactory, AuthorFactory, CategoryFactory
 from .testdata.load_pypi import pypi_info
 
 

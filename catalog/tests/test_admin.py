@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
-from .testdata.factories_2 import AppFactory, AuthorFactory, CategoryFactory
+from .testdata.factories import AppFactory, AuthorFactory, CategoryFactory
 
 
 class TestAdminPages(TestCase):
