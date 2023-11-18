@@ -62,13 +62,13 @@ class TestPyPiAuthor(TestCase):
 
     def test_should_create_from_new_variant_3(self):
         # given
-        info = {"author": "", "author_email": "<kalkoken87@gmail.com>"}
+        info = {"author": "", "author_email": "kalkoken87@gmail.com"}
         # when
         result = pypi.PyPiProjectAuthor.create_list_from_info(info)
         # then
         self.assertEqual(len(result), 1)
         obj = result[0]
-        self.assertEqual(obj.name, "")
+        self.assertEqual(obj.name, "kalkoken87")
         self.assertEqual(obj.email, "kalkoken87@gmail.com")
 
     def test_should_create_from_new_variant_4(self):

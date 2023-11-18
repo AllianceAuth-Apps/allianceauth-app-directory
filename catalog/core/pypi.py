@@ -11,6 +11,8 @@ import markdown
 import requests
 from pytz import utc
 
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.utils.dateparse import parse_datetime
 from django.utils.safestring import mark_safe
 
@@ -53,14 +55,29 @@ class PyPiProjectAuthor(NamedTuple):
             author = cls(name=author_name, email=info.get("author_email", ""))
             return [author]
 
+        author_email = info["author_email"]
         authors = []
-        for part in info["author_email"].split(","):
-            match = re.match(r"([^<>]+)?(<.+>)?", part)
+        for part in author_email.split(","):
+            match = re.match(r"([^<>]+)(<.+>)?", part)
             if match:
                 name_match = match.group(1)
                 email_match = match.group(2)
                 name = name_match.strip() if name_match else ""
                 email = email_match.strip("<>") if email_match else ""
+
+                if name and not email:
+                    try:
+                        validate_email(name)
+                    except ValidationError:
+                        pass
+                    else:
+                        email = name
+                        email_parts = email.split("@")
+                        if email_parts:
+                            name = email_parts[0]
+                        else:
+                            name = ""
+
                 if name or email:
                     author = cls(name=name, email=email)
                     authors.append(author)
