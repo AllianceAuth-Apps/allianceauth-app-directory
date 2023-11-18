@@ -112,9 +112,7 @@ class TestApp(TestCase):
         pypi_project_info.return_value = gen_pypi_info(
             first_published=my_first_published, last_published=my_last_published
         )
-        app = App.objects.create(
-            name="Dummy", pypi_name="dummy", category=self.category
-        )
+        app = create_app(category=self.category)
         # when
         app.update_from_pypi()
         # then

@@ -5,10 +5,10 @@ from django.test import TestCase
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
-from catalog.models import App, Category, Review
+from catalog.models import App, Review
 from catalog.views import AddPageTitleMixin, SpecialCategory
 
-from .testdata.factories import create_app, create_author
+from .testdata.factories import create_app, create_author, create_category
 from .testdata.load_pypi import pypi_info
 
 
@@ -61,10 +61,8 @@ class TestAppListView(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category_1 = Category.objects.create(
-            verbose_name="Category 1", is_default=True
-        )
-        cls.category_2 = Category.objects.create(verbose_name="Category 2")
+        cls.category_1 = create_category(verbose_name="Category 1", is_default=True)
+        cls.category_2 = create_category(verbose_name="Category 2")
         cls.user_bruce = create_fake_user(1001, "Bruce Wayne")
         cls.user_peter = create_fake_user(1002, "Peter Parker")
         cls.author_batman = create_author(name="Batman")
@@ -246,7 +244,7 @@ class TestApps(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category = Category.objects.create(verbose_name="Category", is_default=True)
+        cls.category = create_category(verbose_name="Category", is_default=True)
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
 
@@ -293,7 +291,7 @@ class TestReviews(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        category = Category.objects.create(verbose_name="Category")
+        category = create_category(verbose_name="Category")
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.app_slug = "app-1"
         cls.my_app = create_app(
@@ -322,7 +320,7 @@ class TestReviews(TestCase):
 class TestExportDataView(TestCase):
     def test_can_run_export_data_view(self):
         # given
-        category = Category.objects.create(verbose_name="Category", is_default=True)
+        category = create_category(verbose_name="Category", is_default=True)
         create_app(
             name="App 1",
             pypi_name="app-1",
