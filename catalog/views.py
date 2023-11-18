@@ -244,6 +244,15 @@ class AppListView(ListView):
         context["show_all"] = "all" in self.request.GET
         context["show_all_url"] = self._build_show_all_url()
 
+        context["new_apps_count"] = App.objects.filter_new_apps().count()
+        context["unverified_apps_count"]: App.objects.filter_unverified().count()
+        my_apps_count = (
+            App.objects.filter_user_apps(self.request.user).count()
+            if self.request.user.is_authenticated
+            else None
+        )
+        context["my_apps_count"] = my_apps_count
+
         context["categories"] = (
             Category.objects.filter(apps__isnull=False)
             .annotate(app_count=Count("apps"))
