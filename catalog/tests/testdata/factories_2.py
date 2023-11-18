@@ -1,0 +1,90 @@
+import datetime as dt
+import random
+from typing import Generic, TypeVar
+
+import factory
+import factory.fuzzy
+
+from django.utils.text import slugify
+
+from catalog.models import App, Author, Category
+
+T = TypeVar("T")
+
+faker = factory.faker.faker.Faker()
+
+
+class BaseMetaFactory(Generic[T], factory.base.FactoryMetaClass):
+    def __call__(cls, *args, **kwargs) -> T:
+        return super().__call__(*args, **kwargs)
+
+
+class CategoryFactory(
+    factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[Category]
+):
+    class Meta:
+        model = Category
+        django_get_or_create = ("name",)
+
+    name = factory.Faker("city")
+    summary = factory.Faker("sentence")
+    verbose_name = factory.LazyAttribute(lambda o: o.name)
+    context_style = Category.ContextStyle.INFO
+
+
+class AuthorFactory(
+    factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[Author]
+):
+    class Meta:
+        model = Author
+        django_get_or_create = ("name",)
+
+    name = factory.Faker("name")
+    email = factory.Faker("email")
+
+
+class AppFactory(factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[App]):
+    class Meta:
+        model = App
+        django_get_or_create = ("name",)
+
+    category = factory.SubFactory(CategoryFactory)
+    is_verified = True
+    name = factory.Sequence(lambda n: f"Test App {n + 1}")
+    pypi_name = factory.LazyAttribute(lambda o: slugify(o.name))
+
+    description = factory.Faker("paragraph")
+    description_content_type = App.ContentType.PLAIN
+    first_published = factory.fuzzy.FuzzyDateTime(
+        start_dt=dt.datetime(2020, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
+        end_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
+    )
+    homepage_url = factory.Faker("url")
+    last_published = factory.fuzzy.FuzzyDateTime(
+        start_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
+        end_dt=dt.datetime(2023, 11, 15, 15, 30, tzinfo=dt.timezone.utc),
+    )
+    license = "MIT License"
+    requirements = ["allianceauth>3"]
+    summary = factory.Faker("sentence")
+
+    @factory.lazy_attribute
+    def version(obj):
+        major = random.randint(0, 5)
+        minor = random.randint(0, 20)
+        patch = random.randint(0, 20)
+        return f"{major}.{minor}.{patch}"
+
+    @factory.post_generation
+    def authors(obj, create, extracted, **kwargs):
+        if not create or not extracted:
+            return
+
+        obj.authors.set(extracted)
+
+    @factory.post_generation
+    def maintainers(obj, create, extracted, **kwargs):
+        if not create or not extracted:
+            return
+
+        obj.maintainers.set(extracted)

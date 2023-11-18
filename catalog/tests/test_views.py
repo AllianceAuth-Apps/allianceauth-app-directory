@@ -8,7 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.models import App, Review
 from catalog.views import AddPageTitleMixin, SpecialCategory
 
-from .testdata.factories import create_app, create_author, create_category
+from .testdata.factories_2 import AppFactory, AuthorFactory, CategoryFactory
 from .testdata.load_pypi import pypi_info
 
 
@@ -61,13 +61,13 @@ class TestAppListView(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category_1 = create_category(verbose_name="Category 1", is_default=True)
-        cls.category_2 = create_category(verbose_name="Category 2")
+        cls.category_1 = CategoryFactory(is_default=True)
+        cls.category_2 = CategoryFactory()
         cls.user_bruce = create_fake_user(1001, "Bruce Wayne")
         cls.user_peter = create_fake_user(1002, "Peter Parker")
-        cls.author_batman = create_author(name="Batman")
-        cls.author_lex = create_author(name="Lex Luthor")
-        cls.app_1 = create_app(
+        cls.author_batman = AuthorFactory(name="Batman")
+        cls.author_lex = AuthorFactory(name="Lex Luthor")
+        cls.app_1 = AppFactory(
             name="App 1",
             pypi_name="app_1",
             category=cls.category_1,
@@ -77,7 +77,7 @@ class TestAppListView(TestCase):
             is_verified=True,
             maintainers=[cls.user_bruce],
         )
-        cls.app_2 = create_app(
+        cls.app_2 = AppFactory(
             name="App 2",
             pypi_name="app_2",
             category=cls.category_2,
@@ -88,7 +88,7 @@ class TestAppListView(TestCase):
             maintainers=[cls.user_peter],
         )
         Review.objects.create(app=cls.app_2, author=cls.user_bruce, rating=3)
-        cls.app_3 = create_app(
+        cls.app_3 = AppFactory(
             name="App 3",
             pypi_name="app_3",
             category=cls.category_2,
@@ -99,7 +99,7 @@ class TestAppListView(TestCase):
             maintainers=[cls.user_peter],
         )
         Review.objects.create(app=cls.app_3, author=cls.user_bruce, rating=4)
-        cls.app_4 = create_app(
+        cls.app_4 = AppFactory(
             name="App 4",
             pypi_name="app_4",
             category=cls.category_2,
@@ -244,13 +244,13 @@ class TestApps(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category = create_category(verbose_name="Category", is_default=True)
+        cls.category = CategoryFactory(verbose_name="Category", is_default=True)
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
 
     def test_should_not_update_app_from_someone_else(self):
         # given
-        my_app = create_app(
+        my_app = AppFactory(
             name="App 1",
             pypi_name="app-1",
             category=self.category,
@@ -271,7 +271,7 @@ class TestApps(TestCase):
 
     def test_should_not_delete_app_from_someone_else(self):
         # given
-        my_app = create_app(
+        my_app = AppFactory(
             name="App 1",
             pypi_name="app-1",
             category=self.category,
@@ -291,10 +291,10 @@ class TestReviews(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        category = create_category(verbose_name="Category")
+        category = CategoryFactory(verbose_name="Category")
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.app_slug = "app-1"
-        cls.my_app = create_app(
+        cls.my_app = AppFactory(
             name="App 1",
             pypi_name=cls.app_slug,
             category=category,
@@ -320,8 +320,8 @@ class TestReviews(TestCase):
 class TestExportDataView(TestCase):
     def test_can_run_export_data_view(self):
         # given
-        category = create_category(verbose_name="Category", is_default=True)
-        create_app(
+        category = CategoryFactory(verbose_name="Category", is_default=True)
+        AppFactory(
             name="App 1",
             pypi_name="app-1",
             category=category,

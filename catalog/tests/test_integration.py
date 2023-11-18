@@ -9,7 +9,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.models import App, Review, ReviewReply
 from catalog.views import SpecialCategory
 
-from .testdata.factories import create_app, create_category
+from .testdata.factories_2 import AppFactory, CategoryFactory
 from .testdata.load_pypi import pypi_info
 
 
@@ -18,8 +18,7 @@ class TestApps(WebTest):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        cls.category_1 = create_category(verbose_name="Category 1", is_default=True)
-        cls.category_2 = create_category(verbose_name="Category 2")
+        cls.category = CategoryFactory(is_default=True)
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.user_1002 = create_fake_user(
             1002, "Peter Parker", permissions=["catalog.can_confirm_ownership"]
@@ -45,13 +44,7 @@ class TestApps(WebTest):
     def test_should_update_app_name(self):
         # given
         pypi_name = "app-1"
-        my_app = create_app(
-            name="App 1",
-            pypi_name=pypi_name,
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
-        )
+        my_app = AppFactory(name="App 1", pypi_name=pypi_name, category=self.category)
         my_app.maintainers.add(self.user_1001)
         self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
@@ -69,13 +62,7 @@ class TestApps(WebTest):
     def test_should_add_logo_to_app(self):
         # given
         pypi_name = "app-1"
-        my_app = create_app(
-            name="App 1",
-            pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
-        )
+        my_app = AppFactory(name="App 1", pypi_name="app-1", category=self.category)
         my_app.maintainers.add(self.user_1001)
         self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
@@ -93,13 +80,7 @@ class TestApps(WebTest):
     def test_should_not_add_logo_that_is_too_large(self):
         # given
         pypi_name = "app-1"
-        my_app = create_app(
-            name="App 1",
-            pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
-        )
+        my_app = AppFactory(name="App 1", pypi_name="app-1", category=self.category)
         my_app.maintainers.add(self.user_1001)
         self.app.set_user(self.user_1001)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
@@ -113,13 +94,8 @@ class TestApps(WebTest):
 
     def test_should_delete_app(self):
         # given
-        my_app = create_app(
-            name="App 1",
-            pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
-            is_verified=True,
+        my_app = AppFactory(
+            name="App 1", pypi_name="app-1", category=self.category, is_verified=True
         )
         my_app.maintainers.add(self.user_1001)
         pypi_name = "app-1"
@@ -136,13 +112,8 @@ class TestApps(WebTest):
 
     def test_should_confirm_app(self):
         # given
-        my_app = create_app(
-            name="App 1",
-            pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
-            is_verified=False,
+        my_app = AppFactory(
+            name="App 1", pypi_name="app-1", category=self.category, is_verified=False
         )
         my_app.maintainers.add(self.user_1001)
         pypi_name = "app-1"
@@ -158,7 +129,7 @@ class TestApps(WebTest):
 
     # def test_should_not_see_confirm_button_without_permission(self):
     #     # given
-    #     my_app = create_app(
+    #     my_app = AppFactory(
     #         name="App 1",
     #         pypi_name="app-1",
     #         category=self.category_1,
@@ -181,13 +152,7 @@ class TestApps(WebTest):
 
     def test_should_not_delete_app(self):
         # given
-        my_app = create_app(
-            name="App 1",
-            pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
-        )
+        my_app = AppFactory(name="App 1", pypi_name="app-1", category=self.category)
         my_app.maintainers.add(self.user_1001)
         pypi_name = "app-1"
         self.app.set_user(self.user_1001)
@@ -202,12 +167,10 @@ class TestApps(WebTest):
 
     def test_should_show_app_detail_for_normal_app(self):
         # when
-        my_app = create_app(
+        my_app = AppFactory(
             name="App 1",
             pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
+            category=self.category,
             is_verified=True,
         )
         my_app.maintainers.add(self.user_1001)
@@ -220,12 +183,10 @@ class TestApps(WebTest):
         # given
         self.app.set_user(self.user_1001)
         # when
-        my_app = create_app(
+        my_app = AppFactory(
             name="App 1",
             pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
+            category=self.category,
             is_verified=False,
         )
         my_app.maintainers.add(self.user_1001)
@@ -238,12 +199,10 @@ class TestApps(WebTest):
         # given
         self.app.set_user(self.user_1002)
         # when
-        my_app = create_app(
+        my_app = AppFactory(
             name="App 1",
             pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
+            category=self.category,
             is_verified=False,
         )
         my_app.maintainers.add(self.user_1001)
@@ -254,12 +213,10 @@ class TestApps(WebTest):
 
     def test_should_not_show_detail_of_unverified_app_to_regular(self):
         # when
-        my_app = create_app(
+        my_app = AppFactory(
             name="App 1",
             pypi_name="app-1",
-            category=self.category_1,
-            summary="alpha",
-            description="omega",
+            category=self.category,
             is_verified=False,
         )
         my_app.maintainers.add(self.user_1001)
@@ -272,15 +229,13 @@ class TestReviews(WebTest):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        category = create_category(verbose_name="Category 1")
+        category = CategoryFactory(verbose_name="Category 1")
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.app_slug = "app-1"
-        cls.my_app = create_app(
+        cls.my_app = AppFactory(
             name="App 1",
             pypi_name=cls.app_slug,
             category=category,
-            summary="alpha",
-            description="omega",
             is_verified=True,
         )
         cls.my_app.maintainers.add(cls.user_1001)
@@ -342,10 +297,10 @@ class TestReviewReplies(WebTest):
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        category = create_category(verbose_name="Category 1")
+        category = CategoryFactory(verbose_name="Category 1")
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.app_slug = "app-1"
-        cls.my_app = create_app(
+        cls.my_app = AppFactory(
             name="App 1",
             pypi_name=cls.app_slug,
             category=category,
