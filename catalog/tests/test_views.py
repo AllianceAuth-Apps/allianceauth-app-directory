@@ -65,52 +65,52 @@ class TestAppListView(TestCase):
             verbose_name="Category 1", is_default=True
         )
         cls.category_2 = Category.objects.create(verbose_name="Category 2")
-        cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
-        cls.user_1002 = create_fake_user(1002, "Peter Parker")
-        author_batman = create_author(name="Batman")
-        author_lex = create_author(name="Lex Luthor")
+        cls.user_bruce = create_fake_user(1001, "Bruce Wayne")
+        cls.user_peter = create_fake_user(1002, "Peter Parker")
+        cls.author_batman = create_author(name="Batman")
+        cls.author_lex = create_author(name="Lex Luthor")
         cls.app_1 = create_app(
             name="App 1",
             pypi_name="app_1",
             category=cls.category_1,
-            authors=[author_batman],
+            authors=[cls.author_batman],
             summary="alpha",
             description="omega",
             is_verified=True,
+            maintainers=[cls.user_bruce],
         )
-        cls.app_1.maintainers.add(cls.user_1001)
         cls.app_2 = create_app(
             name="App 2",
             pypi_name="app_2",
             category=cls.category_2,
-            authors=[author_lex],
+            authors=[cls.author_lex],
             summary="bravo",
             description="tau",
             is_verified=True,
+            maintainers=[cls.user_peter],
         )
-        cls.app_2.maintainers.add(cls.user_1002)
-        Review.objects.create(app=cls.app_2, author=cls.user_1001, rating=3)
+        Review.objects.create(app=cls.app_2, author=cls.user_bruce, rating=3)
         cls.app_3 = create_app(
             name="App 3",
             pypi_name="app_3",
             category=cls.category_2,
-            authors=[author_lex],
+            authors=[cls.author_lex],
             summary="charlie",
             description="psi",
             is_verified=True,
+            maintainers=[cls.user_peter],
         )
-        cls.app_3.maintainers.add(cls.user_1002)
-        Review.objects.create(app=cls.app_3, author=cls.user_1001, rating=4)
+        Review.objects.create(app=cls.app_3, author=cls.user_bruce, rating=4)
         cls.app_4 = create_app(
             name="App 4",
             pypi_name="app_4",
             category=cls.category_2,
-            authors=[author_lex],
+            authors=[cls.author_lex],
             summary="delta",
             description="delta x",
             is_verified=False,
+            maintainers=[cls.user_peter],
         )
-        cls.app_4.maintainers.add(cls.user_1002)
 
     @staticmethod
     def apps_in_response(response) -> set:
@@ -131,7 +131,7 @@ class TestAppListView(TestCase):
 
     def test_should_show_users_apps_incl_not_verified(self):
         # given
-        self.client.force_login(self.user_1002)
+        self.client.force_login(self.user_peter)
         # when
         response = self.client.get(reverse("app-list", args=[SpecialCategory.MY_APPS]))
         # then
@@ -151,7 +151,7 @@ class TestAppListView(TestCase):
 
     def test_should_filter_unverified(self):
         # given
-        self.client.force_login(self.user_1002)
+        self.client.force_login(self.user_peter)
         # when
         response = self.client.get(
             reverse("app-list", args=[SpecialCategory.UNVERIFIED])
@@ -181,6 +181,15 @@ class TestAppListView(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertSetEqual(self.apps_in_response(response), {"App 1"})
 
+    def test_should_show_apps_with_search_by_maintainer(self):
+        # when
+        response = self.client.get(
+            reverse("app-list") + "?search=" + quote("Peter Parker")
+        )
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertSetEqual(self.apps_in_response(response), {"App 2", "App 3"})
+
     def test_should_show_apps_with_search_by_summary(self):
         # when
         response = self.client.get(reverse("app-list") + "?search=" + quote("alpha"))
@@ -197,7 +206,7 @@ class TestAppListView(TestCase):
 
     def test_should_redirect_to_all_by_default(self):
         # given
-        self.client.force_login(self.user_1001)
+        self.client.force_login(self.user_bruce)
         # when
         response = self.client.get(reverse("app-list"))
         # then
@@ -213,10 +222,10 @@ class TestAppListView(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertSetEqual(self.apps_in_response(response), set())
 
-    def test_should_show_apps_from_maintainer(self):
+    def test_should_show_apps_from_maintainers(self):
         # when
         response = self.client.get(
-            reverse("app-list") + f"?maintainer={self.user_1002.username}"
+            reverse("app-list") + f"?maintainer={self.user_peter.username}"
         )
         # then
         self.assertEqual(response.status_code, 200)
