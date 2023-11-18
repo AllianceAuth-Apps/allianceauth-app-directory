@@ -138,7 +138,7 @@ class AuthorAdmin(admin.ModelAdmin):
         qs = super().get_queryset(request)
         return qs.annotate(app_count=Count("apps"))
 
-    @admin.display
+    @admin.display(ordering="app_count")
     def _app_count(self, obj: App):
         return obj.app_count
 
