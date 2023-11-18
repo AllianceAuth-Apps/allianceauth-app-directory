@@ -45,12 +45,14 @@ class Command(BaseCommand):
                     )
                 )
                 continue
+
             app = App(
                 category=category, name=pypi_name, pypi_name=pypi_name, is_verified=True
             )
             if app.update_from_pypi():
                 added_count += 1
                 self.stdout.write(self.style.SUCCESS(f"{pypi_name}: ADDED"))
+
             else:
                 self.stdout.write(
                     self.style.ERROR(

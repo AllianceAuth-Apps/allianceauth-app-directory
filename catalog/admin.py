@@ -2,11 +2,32 @@
 
 # pylint: disable=missing-class-docstring,missing-function-docstring
 
+
 from django.contrib import admin
+from django.contrib.auth import get_user_model
 from django.db.models import Count
+from django.db.models.functions import Lower
 from django.utils.html import format_html
 
-from .models import App, Category, Review
+from .models import App, Author, Category, Review
+
+
+class AuthorAppInline(admin.TabularInline):
+    model = App.authors.through
+    fk_name = "author"
+
+    def has_add_permission(self, *args, **kwargs) -> bool:
+        return False
+
+    def has_change_permission(self, *args, **kwargs) -> bool:
+        return False
+
+
+@admin.register(Author)
+class AuthorAdmin(admin.ModelAdmin):
+    list_display = ["name", "email"]
+    ordering = [Lower("name")]
+    inlines = [AuthorAppInline]
 
 
 class RequiresInline(admin.TabularInline):
@@ -39,6 +60,7 @@ class AppAdmin(admin.ModelAdmin):
                 "fields": (
                     "name",
                     "pypi_name",
+                    "authors",
                     "category",
                     "_requirements",
                     "maintainers",
@@ -58,8 +80,17 @@ class AppAdmin(admin.ModelAdmin):
         "is_verified",
     )
     search_fields = ("name",)
-    filter_horizontal = ("maintainers",)
+    filter_horizontal = ("authors", "maintainers")
     actions = ["update_from_pypi", "bulk_confirm_apps"]
+
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name == "authors":
+            kwargs["queryset"] = Author.objects.order_by(Lower("name"))
+
+        if db_field.name == "maintainers":
+            kwargs["queryset"] = get_user_model().objects.order_by(Lower("username"))
+
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

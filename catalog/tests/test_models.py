@@ -73,7 +73,6 @@ class TestApp(TestCase):
         app.clean()
         # then
         self.assertTrue(pypi_project_info.called)
-        self.assertEqual(app.author, "Erik Kalkoken")
         self.assertEqual(app.description_content_type, App.ContentType.MARKDOWN)
         self.assertEqual(
             app.homepage_url, "https://gitlab.com/ErikKalkoken/aa-structures"
@@ -104,6 +103,45 @@ class TestApp(TestCase):
         app.clean()
         # then
         self.assertFalse(pypi_project_info.called)
+
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_update_existing_app_from_pypi(self, pypi_project_info):
+        # given
+        my_first_published = dt.datetime(2020, 1, 2, 3, 12, 0, tzinfo=utc)
+        my_last_published = dt.datetime(2021, 6, 11, 14, 12, 0, tzinfo=utc)
+        pypi_project_info.return_value = gen_pypi_info(
+            first_published=my_first_published, last_published=my_last_published
+        )
+        app = App.objects.create(
+            name="Dummy", pypi_name="dummy", category=self.category
+        )
+        # when
+        app.update_from_pypi()
+        # then
+        self.assertTrue(pypi_project_info.called)
+        self.assertEqual(app.authors.count(), 1)
+        author_obj = app.authors.first()
+        self.assertEqual(author_obj.name, "Erik Kalkoken")
+        self.assertEqual(author_obj.email, "kalkoken87@gmail.com")
+        self.assertEqual(app.description_content_type, App.ContentType.MARKDOWN)
+        self.assertEqual(
+            app.homepage_url, "https://gitlab.com/ErikKalkoken/aa-structures"
+        )
+        self.assertEqual(app.license, "MIT License")
+        self.assertEqual(
+            app.summary, "App for managing Eve Online structures with Alliance Auth"
+        )
+        self.assertEqual(app.version, "1.12.0")
+        self.assertEqual(app.first_published, my_first_published)
+        self.assertEqual(app.last_published, my_last_published)
+        self.assertListEqual(
+            app.requirements,
+            [
+                "allianceauth (>=2.9)",
+                "django-eveuniverse (>=0.16)",
+                "allianceauth-app-utils (>=1.13)",
+            ],
+        )
 
     def test_should_return_description_in_html_from_markdown(self):
         # given
@@ -226,7 +264,6 @@ class TestReview(TestCase):
             name="App 1",
             pypi_name="app_1",
             category=cls.category_1,
-            author="Batman",
             summary="alpha",
             description="omega",
             is_verified=True,
@@ -253,7 +290,6 @@ class TestReviewReply(TestCase):
             name="App 1",
             pypi_name="app_1",
             category=cls.category_1,
-            author="Batman",
             summary="alpha",
             description="omega",
             is_verified=True,

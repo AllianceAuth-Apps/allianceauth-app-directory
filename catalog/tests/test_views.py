@@ -8,6 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.models import App, Category, Review
 from catalog.views import AddPageTitleMixin, SpecialCategory
 
+from .testdata.factories import create_app, create_author
 from .testdata.load_pypi import pypi_info
 
 
@@ -66,43 +67,45 @@ class TestAppListView(TestCase):
         cls.category_2 = Category.objects.create(verbose_name="Category 2")
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.user_1002 = create_fake_user(1002, "Peter Parker")
-        cls.app_1 = App.objects.create(
+        author_batman = create_author(name="Batman")
+        author_lex = create_author(name="Lex Luthor")
+        cls.app_1 = create_app(
             name="App 1",
             pypi_name="app_1",
             category=cls.category_1,
-            author="Batman",
+            authors=[author_batman],
             summary="alpha",
             description="omega",
             is_verified=True,
         )
         cls.app_1.maintainers.add(cls.user_1001)
-        cls.app_2 = App.objects.create(
+        cls.app_2 = create_app(
             name="App 2",
             pypi_name="app_2",
             category=cls.category_2,
-            author="Lex Luthor",
+            authors=[author_lex],
             summary="bravo",
             description="tau",
             is_verified=True,
         )
         cls.app_2.maintainers.add(cls.user_1002)
         Review.objects.create(app=cls.app_2, author=cls.user_1001, rating=3)
-        cls.app_3 = App.objects.create(
+        cls.app_3 = create_app(
             name="App 3",
             pypi_name="app_3",
             category=cls.category_2,
-            author="Lex Luthor",
+            authors=[author_lex],
             summary="charlie",
             description="psi",
             is_verified=True,
         )
         cls.app_3.maintainers.add(cls.user_1002)
         Review.objects.create(app=cls.app_3, author=cls.user_1001, rating=4)
-        cls.app_4 = App.objects.create(
+        cls.app_4 = create_app(
             name="App 4",
             pypi_name="app_4",
             category=cls.category_2,
-            author="Lex Luthor",
+            authors=[author_lex],
             summary="delta",
             description="delta x",
             is_verified=False,
@@ -231,11 +234,10 @@ class TestApps(TestCase):
 
     def test_should_not_update_app_from_someone_else(self):
         # given
-        my_app = App.objects.create(
+        my_app = create_app(
             name="App 1",
             pypi_name="app-1",
             category=self.category,
-            author="Batman",
             summary="alpha",
             description="omega",
         )
@@ -253,11 +255,10 @@ class TestApps(TestCase):
 
     def test_should_not_delete_app_from_someone_else(self):
         # given
-        my_app = App.objects.create(
+        my_app = create_app(
             name="App 1",
             pypi_name="app-1",
             category=self.category,
-            author="Batman",
             summary="alpha",
             description="omega",
         )
@@ -277,11 +278,10 @@ class TestReviews(TestCase):
         category = Category.objects.create(verbose_name="Category")
         cls.user_1001 = create_fake_user(1001, "Bruce Wayne")
         cls.app_slug = "app-1"
-        cls.my_app = App.objects.create(
+        cls.my_app = create_app(
             name="App 1",
             pypi_name=cls.app_slug,
             category=category,
-            author="Batman",
             summary="alpha",
             description="omega",
         )
@@ -305,11 +305,10 @@ class TestExportDataView(TestCase):
     def test_can_run_export_data_view(self):
         # given
         category = Category.objects.create(verbose_name="Category", is_default=True)
-        App.objects.create(
+        create_app(
             name="App 1",
             pypi_name="app-1",
             category=category,
-            author="Batman",
             summary="alpha",
             description="omega",
         )

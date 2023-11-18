@@ -11,14 +11,86 @@ from catalog.tests.testdata.load_pypi import pypi_projects
 MODULE_PATH = "catalog.core.pypi"
 
 
+class TestPyPiAuthor(TestCase):
+    def test_should_create_from_old_variant(self):
+        # given
+        info = {"author": "Erik Kalkoken", "author_email": "kalkoken@email.com"}
+        # when
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+        # then
+        obj = result[0]
+        self.assertEqual(obj.name, "Erik Kalkoken")
+        self.assertEqual(obj.email, "kalkoken@email.com")
+
+    def test_should_create_from_new_variant_1(self):
+        # given
+        info = {"author": "", "author_email": "Erik Kalkoken <kalkoken87@gmail.com>"}
+        # when
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+        # then
+        self.assertEqual(len(result), 1)
+        obj = result[0]
+        self.assertEqual(obj.name, "Erik Kalkoken")
+        self.assertEqual(obj.email, "kalkoken87@gmail.com")
+
+    def test_should_create_from_new_variant_2(self):
+        # given
+        info = {
+            "author": "",
+            "author_email": (
+                "Erik Kalkoken <kalkoken87@gmail.com>, "
+                "Peter Pfeufer <develop@ppfeufer.de>, "
+                "Rebecca Murphy <rebecca@rcmurphy.me>"
+            ),
+        }
+        # when
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+        # then
+        self.assertEqual(len(result), 3)
+
+        obj = result[0]
+        self.assertEqual(obj.name, "Erik Kalkoken")
+        self.assertEqual(obj.email, "kalkoken87@gmail.com")
+
+        obj = result[1]
+        self.assertEqual(obj.name, "Peter Pfeufer")
+        self.assertEqual(obj.email, "develop@ppfeufer.de")
+
+        obj = result[2]
+        self.assertEqual(obj.name, "Rebecca Murphy")
+        self.assertEqual(obj.email, "rebecca@rcmurphy.me")
+
+    def test_should_create_from_new_variant_3(self):
+        # given
+        info = {"author": "", "author_email": "<kalkoken87@gmail.com>"}
+        # when
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+        # then
+        self.assertEqual(len(result), 1)
+        obj = result[0]
+        self.assertEqual(obj.name, "")
+        self.assertEqual(obj.email, "kalkoken87@gmail.com")
+
+    def test_should_create_from_new_variant_4(self):
+        # given
+        info = {"author": "", "author_email": ""}
+        # when
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+        # then
+        self.assertListEqual(result, [])
+
+
 class TestPyPiProjectInfo(TestCase):
     def test_should_create_from_variant_a_info(self):
         # given
         info = pypi_projects["variant_a"]["info"]
         # when
-        result = pypi.PypiProjectInfo.create_from_info(info, None, None)
+        result = pypi.PypiProjectInfo.create_list_from_info(info, None, None)
         # then
-        self.assertEqual(result.author, "Erik Kalkoken")
+        self.assertEqual(
+            result.authors,
+            [pypi.PyPiProjectAuthor("Erik Kalkoken", "kalkoken87@gmail.com")],
+        )
         self.assertEqual(result.description, "description placeholder")
         self.assertEqual(result.description_content_type, "text/markdown")
         self.assertIsNone(result.first_published)
@@ -44,9 +116,12 @@ class TestPyPiProjectInfo(TestCase):
         # given
         info = pypi_projects["variant_b"]["info"]
         # when
-        result = pypi.PypiProjectInfo.create_from_info(info, None, None)
+        result = pypi.PypiProjectInfo.create_list_from_info(info, None, None)
         # then
-        self.assertEqual(result.author, "Erik Kalkoken")
+        self.assertEqual(
+            result.authors,
+            [pypi.PyPiProjectAuthor("Erik Kalkoken", "kalkoken87@gmail.com")],
+        )
         self.assertEqual(result.description, "description placeholder")
         self.assertEqual(result.description_content_type, "text/markdown")
         self.assertIsNone(result.first_published)
@@ -74,41 +149,6 @@ class TestPyPiProjectInfo(TestCase):
             result.summary, "App for managing Eve Online structures with Alliance Auth."
         )
         self.assertEqual(result.version, "2.7.0")
-
-    def test_should_extract_author(self):
-        # given
-        cases = [
-            (
-                1,
-                {
-                    "author": "Erik Kalkoken",
-                    "author_email": "xx",
-                },
-                "Erik Kalkoken",
-            ),
-            (
-                2,
-                {
-                    "author": "",
-                    "author_email": "Erik Kalkoken <kalkoken87@gmail.com>",
-                },
-                "Erik Kalkoken",
-            ),
-            (
-                3,
-                {
-                    "author": "",
-                    "author_email": "Erik Kalkoken <kalkoken87@gmail.com>, Peter Pfeufer <develop@ppfeufer.de>, Rebecca Murphy <rebecca@rcmurphy.me>",
-                },
-                "Erik Kalkoken",
-            ),
-        ]
-        for num, info, expected in cases:
-            with self.subTest(num=num):
-                # when
-                result = pypi.PypiProjectInfo.extract_author_from_pypi_info(info)
-                # then
-                self.assertEqual(result, expected)
 
     def test_should_extract_license_from_info(self):
         # given

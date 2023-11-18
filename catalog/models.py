@@ -18,7 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from .core import pypi
 from .managers import AppManager, CategoryManager
 
-MAX_LENGTH_CHAR_FIELDS = 255
+MAX_LENGTH_CHAR_FIELDS = 254
 MAX_LENGTH_URL_FIELDS = 1024
 
 
@@ -66,7 +66,6 @@ class App(models.Model):
     name = models.CharField(
         max_length=MAX_LENGTH_CHAR_FIELDS,
         unique=True,
-        db_index=True,
         help_text="Verbose name of this app.",
     )
     pypi_name = models.CharField(
@@ -77,7 +76,7 @@ class App(models.Model):
     updated_on = models.DateTimeField(auto_now=True, blank=True)
 
     # fields updated from PyPI
-    author = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS, default="")
+    authors = models.ManyToManyField("Author", related_name="apps", blank=True)
     description = models.TextField()
     description_content_type = models.CharField(
         max_length=2, choices=ContentType.choices, default=ContentType.UNKNOWN
@@ -86,12 +85,12 @@ class App(models.Model):
     homepage_url = models.URLField(max_length=MAX_LENGTH_URL_FIELDS, default="")
     last_published = models.DateTimeField(default=None, null=True)
     license = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS, default="")
+    requirements = models.JSONField(default=None, null=True)
+    requires = models.ManyToManyField("self", symmetrical=False, related_name="used_by")
     summary = models.TextField()
     version = models.CharField(
         max_length=MAX_LENGTH_CHAR_FIELDS, default=None, null=True
     )
-    requirements = models.JSONField(default=None, null=True)
-    requires = models.ManyToManyField("self", symmetrical=False, related_name="used_by")
 
     objects = AppManager()
 
@@ -172,7 +171,6 @@ class App(models.Model):
         if not info:
             return False
 
-        self.author = info.author[:MAX_LENGTH_CHAR_FIELDS]
         self.description = info.description
         self.description_content_type = self.ContentType.from_pypi_type(
             info.description_content_type
@@ -191,7 +189,21 @@ class App(models.Model):
         if self.pk:
             self.update_requires()
 
+            author_objs = self._author_objs_from_info(info)
+            if author_objs:
+                self.authors.set(author_objs, clear=True)
+
         return True
+
+    def _author_objs_from_info(self, info: pypi.PypiProjectInfo) -> List["Author"]:
+        author_objs = []
+        for author in info.authors:
+            author_name = author.name[:MAX_LENGTH_CHAR_FIELDS]
+            author_obj, _ = Author.objects.get_or_create(
+                name=author_name, defaults={"email": author.email}
+            )
+            author_objs.append(author_obj)
+        return author_objs
 
     @transaction.atomic()
     def update_requires(self):
@@ -221,6 +233,16 @@ class App(models.Model):
                 }
             )
         return requirements
+
+
+class Author(models.Model):
+    """An author of an app."""
+
+    name = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS, unique=True)
+    email = models.EmailField(default="")
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class Category(models.Model):

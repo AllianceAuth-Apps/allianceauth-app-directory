@@ -62,15 +62,24 @@
 
 <div class="row">
     <div class="col-6">
-        <h4>Author</h4><p>{{ object.author|default:"?" }}</p>
+        <h4>Authors</h4>
+        <p>
+            {% for author in object.authors.all|dictsort:"name" %}
+                {{ author.name }}<br>
+            {% empty %}
+                -
+            {% endfor %}
+        </p>
     </div>
     <div class="col-6">
-        <h4>Maintainer(s)</h4>
-        {% for maintainer in object.maintainers.all|dictsort:"username" %}
-            <p>{% user_icon maintainer %} {{ maintainer.eve_character }}</p>
-        {% empty %}
-            <p>None registered yet</p>
-        {% endfor %}
+        <h4>Maintainers</h4>
+        <p>
+            {% for maintainer in object.maintainers.all|dictsort:"username" %}
+                {% user_icon maintainer %} {{ maintainer.eve_character }}<br>
+            {% empty %}
+                -
+            {% endfor %}
+        </p>
     </div>
 </div>
 

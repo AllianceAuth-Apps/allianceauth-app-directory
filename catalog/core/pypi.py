@@ -40,10 +40,38 @@ BLEACH_ALLOWED_ATTRIBUTES = {
 PYPI_ALL_REPOS = "https://pypi.org/simple/"
 
 
+class PyPiProjectAuthor(NamedTuple):
+    """An author of a PyPi project."""
+
+    name: str
+    email: str
+
+    @classmethod
+    def create_list_from_info(cls, info: dict) -> List["PyPiProjectAuthor"]:
+        """Create list of new objects from info dict as received from the PyPI API."""
+        if author_name := info["author"]:
+            author = cls(name=author_name, email=info.get("author_email", ""))
+            return [author]
+
+        authors = []
+        for part in info["author_email"].split(","):
+            match = re.match(r"([^<>]+)?(<.+>)?", part)
+            if match:
+                name_match = match.group(1)
+                email_match = match.group(2)
+                name = name_match.strip() if name_match else ""
+                email = email_match.strip("<>") if email_match else ""
+                if name or email:
+                    author = cls(name=name, email=email)
+                    authors.append(author)
+
+        return authors
+
+
 class PypiProjectInfo(NamedTuple):
     """Information about a project on PyPI."""
 
-    author: str
+    authors: List[PyPiProjectAuthor]
     description: str
     description_content_type: str
     first_published: Optional[dt.datetime]
@@ -56,7 +84,7 @@ class PypiProjectInfo(NamedTuple):
     version: str
 
     @classmethod
-    def create_from_info(
+    def create_list_from_info(
         cls,
         info: dict,
         first_published: Optional[dt.datetime],
@@ -64,7 +92,7 @@ class PypiProjectInfo(NamedTuple):
     ) -> "PypiProjectInfo":
         """Create new object from info dict as received from the PyPI API."""
         obj = cls(
-            author=cls.extract_author_from_pypi_info(info),
+            authors=PyPiProjectAuthor.create_list_from_info(info),
             description=info["description"],
             description_content_type=info["description_content_type"],
             first_published=first_published,
@@ -79,17 +107,8 @@ class PypiProjectInfo(NamedTuple):
         return obj
 
     @staticmethod
-    def extract_author_from_pypi_info(info: dict) -> str:
-        if author := info["author"]:
-            return author
-
-        email = info["author_email"]
-        result = re.sub(r"(<.+>)", "", email)
-        author = result.strip()
-        return author
-
-    @staticmethod
     def extract_homepage_from_pypi_info(info: dict):
+        """Return homepage URL from a PyPI info dict."""
         if homepage := info["home_page"]:
             return homepage
 
@@ -101,6 +120,7 @@ class PypiProjectInfo(NamedTuple):
 
     @staticmethod
     def extract_license_from_pypi_info(info: dict) -> str:
+        """Return license from a PyPI info dict."""
         for classifier in info.get("classifiers") or []:
             parts = classifier.split(" :: ")
             if parts and parts[0].lower() == "license":
@@ -121,7 +141,7 @@ def project_info(name: str) -> Optional[PypiProjectInfo]:
 
     info = data["info"]
     first_published, last_published = _calc_publish_dates(data)
-    obj = PypiProjectInfo.create_from_info(
+    obj = PypiProjectInfo.create_list_from_info(
         info,
         first_published=utc.localize(first_published) if first_published else None,
         last_published=utc.localize(last_published) if last_published else None,

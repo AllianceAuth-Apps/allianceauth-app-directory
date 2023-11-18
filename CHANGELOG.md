@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.11.0] - 2023-11-18
+
+## Changed
+
+- Show multiple authors for apps
+
 ## Fixed
 
-- Homepage and license not shown for pep621 projects
+- Homepage, license and authors not shown for pep621 projects
 
 ## [1.10.1] - 2023-11-17
 

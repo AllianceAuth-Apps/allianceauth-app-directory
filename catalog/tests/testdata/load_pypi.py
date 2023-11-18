@@ -16,7 +16,7 @@ def _load_pypi_projects() -> dict:
 def gen_pypi_info(
     first_published: dt = None, last_published: dt = None
 ) -> PypiProjectInfo:
-    obj = PypiProjectInfo.create_from_info(
+    obj = PypiProjectInfo.create_list_from_info(
         info=pypi_projects["variant_a"]["info"],
         first_published=first_published if first_published else now(),
         last_published=last_published if last_published else now(),

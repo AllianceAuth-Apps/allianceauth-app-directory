@@ -157,7 +157,7 @@ class AppListView(ListView):
                 apps_qs.filter(summary__icontains=search)
                 | apps_qs.filter(name__icontains=search)
                 | apps_qs.filter(description__icontains=search)
-                | apps_qs.filter(author__icontains=search)
+                | apps_qs.filter(authors__name__icontains=search)
             )
         elif category in SpecialCategory:
             if category == SpecialCategory.ALL_APPS:
