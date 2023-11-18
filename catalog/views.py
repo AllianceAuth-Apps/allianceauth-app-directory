@@ -9,7 +9,7 @@ from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import F, Q, TextChoices
+from django.db.models import Count, F, Q, TextChoices
 from django.db.models.functions import Lower
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
@@ -204,6 +204,7 @@ class AppListView(ListView):
         author = self.request.GET.get("author")
         maintainer = self.request.GET.get("maintainer")
         search = self.request.GET.get("search")
+
         if search:
             title = f'Results for "{search}"'
 
@@ -242,17 +243,25 @@ class AppListView(ListView):
         )
         context["show_all"] = "all" in self.request.GET
         context["show_all_url"] = self._build_show_all_url()
+
+        context["categories"] = (
+            Category.objects.filter(apps__isnull=False)
+            .annotate(app_count=Count("apps"))
+            .distinct()
+        )
+
         authors = (
             Author.objects.filter(apps__isnull=False)
-            .values_list("name", flat=True)
+            .annotate(app_count=Count("apps"))
             .order_by(Lower("name"))
             .distinct()
         )
         context["authors"] = authors
         maintainers = (
             User.objects.filter(apps__isnull=False)
-            .values("username", character_name=F("eve_character__character_name"))
-            .order_by(Lower("character_name"))
+            .annotate(app_count=Count("apps"))
+            .annotate(character_name=F("eve_character__character_name"))
+            .order_by(Lower("eve_character__character_name"))
             .distinct()
         )
         context["maintainers"] = maintainers

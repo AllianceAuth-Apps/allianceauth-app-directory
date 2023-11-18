@@ -2,7 +2,7 @@
 
 from django.conf import settings
 
-from .models import App, Category
+from .models import App
 
 
 def common_context(request):
@@ -14,7 +14,6 @@ def common_context(request):
     )
     return {
         "settings": settings,
-        "categories": Category.objects.filter(apps__isnull=False).distinct(),
         "unverified_apps_count": App.objects.filter_unverified().count(),
         "new_apps_count": App.objects.filter_new_apps().count(),
         "my_apps_count": my_apps_count,
