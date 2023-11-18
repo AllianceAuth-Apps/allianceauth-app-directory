@@ -30,10 +30,13 @@ def rating_stars(score):
 
 
 @register.simple_tag(takes_context=True)
-def nav_active(context, key: str) -> str:
-    """Return 'active' when key is in current path."""
+def nav_active(context, *fragments) -> str:
+    """Return 'active' when the string fragment is in the current path.
+    When multiple fragments are given they are be concatenated.
+    """
+    complete_fragment = "".join(fragments)
     try:
-        if key in context["request"].get_full_path():
+        if complete_fragment in context["request"].get_full_path():
             return "active"
     except (KeyError, AttributeError):
         pass

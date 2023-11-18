@@ -9,8 +9,7 @@ from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import F, Q, TextChoices
+from django.db.models import Count, F, Q, TextChoices
 from django.db.models.functions import Lower
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
@@ -21,7 +20,7 @@ from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
 
 from .forms import AppCreateForm, AppUpdateForm, ReviewForm, ReviewReplyForm
-from .models import App, Category, Review, ReviewReply
+from .models import App, Author, Category, Review, ReviewReply
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -79,6 +78,12 @@ class IndexView(AddPageTitleMixin, TemplateView):
     template_name = "catalog/index.html"
     page_title = "Home"
 
+    def get_context_data(self, **kwargs):
+        """Add data to the context."""
+        context = super().get_context_data(**kwargs)
+        context["all_apps_count"] = App.objects.count()
+        return context
+
 
 class FaqView(AddPageTitleMixin, TemplateView):
     """View to render the FAQ page."""
@@ -100,6 +105,7 @@ class DependenciesView(AddPageTitleMixin, TemplateView):
             .exclude(is_verified=False)
             .distinct()
             .select_related("category")
+            .prefetch_related("requires")
         )
         nodes = [
             {
@@ -135,10 +141,11 @@ class AppListView(ListView):
 
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
-        search = self.request.GET.get("search")
-        maintainer = self.request.GET.get("maintainer")
+        author = self.request.GET.get("author")
         category = self.kwargs.get("category")
-        if not search and not category and not maintainer:
+        maintainer = self.request.GET.get("maintainer")
+        search = self.request.GET.get("search")
+        if not author and not category and not maintainer and not search:
             return redirect(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
         return super().dispatch(request, *args, **kwargs)
 
@@ -149,32 +156,31 @@ class AppListView(ListView):
             .user_can_access(self.request.user)
             .annotate_rating_avg()
         )
-        search = self.request.GET.get("search")
-        maintainer = self.request.GET.get("maintainer")
+
+        author = self.request.GET.get("author")
         category = self.kwargs.get("category")
+        maintainer = self.request.GET.get("maintainer")
+        search = self.request.GET.get("search")
         if search:
             apps_qs = (
                 apps_qs.filter(summary__icontains=search)
                 | apps_qs.filter(name__icontains=search)
                 | apps_qs.filter(description__icontains=search)
                 | apps_qs.filter(authors__name__icontains=search)
+                | apps_qs.filter(
+                    maintainers__eve_character__character_name__icontains=search
+                )
             )
+
+        elif author:
+            apps_qs = apps_qs.filter(authors__name=author)
+
         elif category in SpecialCategory:
-            if category == SpecialCategory.ALL_APPS:
-                apps_qs = apps_qs.all()
-            elif category == SpecialCategory.TOP_RATED:
-                apps_qs = apps_qs.filter(rating_avg__gt=1)
-            elif category == SpecialCategory.NEW_APPS:
-                apps_qs = apps_qs.filter_new_apps()
-            elif (
-                self.request.user.is_authenticated
-                and category == SpecialCategory.MY_APPS
-            ):
-                apps_qs = apps_qs.filter_user_apps(self.request.user)
-            elif category == SpecialCategory.UNVERIFIED:
-                apps_qs = apps_qs.filter_unverified()
+            apps_qs = self._qs_add_special_category(apps_qs, category)
+
         elif maintainer:
             apps_qs = apps_qs.filter(maintainers__username=maintainer)
+
         else:
             apps_qs = apps_qs.filter(category__name=category)
 
@@ -186,21 +192,86 @@ class AppListView(ListView):
             apps_qs = apps_qs.order_by("name")
         return apps_qs
 
+    def _qs_add_special_category(self, apps_qs, category):
+        if category == SpecialCategory.ALL_APPS:
+            apps_qs = apps_qs.all()
+        elif category == SpecialCategory.TOP_RATED:
+            apps_qs = apps_qs.filter(rating_avg__gt=1)
+        elif category == SpecialCategory.NEW_APPS:
+            apps_qs = apps_qs.filter_new_apps()
+        elif self.request.user.is_authenticated and category == SpecialCategory.MY_APPS:
+            apps_qs = apps_qs.filter_user_apps(self.request.user)
+        elif category == SpecialCategory.UNVERIFIED:
+            apps_qs = apps_qs.filter_unverified()
+        return apps_qs
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
+        title, subtitle = self._calc_titles()
+        context["page_title"] = title
+        context["page_subtitle"] = subtitle
+
+        context["SpecialCategory"] = SpecialCategory
+        page_obj = context["page_obj"]
+        context["page_range"] = page_obj.paginator.get_elided_page_range(
+            page_obj.number, on_each_side=2
+        )
+        context["show_all"] = "all" in self.request.GET
+        context["show_all_url"] = self._build_show_all_url()
+
+        context["all_apps_count"] = App.objects.count()
+        context["new_apps_count"] = App.objects.filter_new_apps().count()
+        context["unverified_apps_count"] = App.objects.filter_unverified().count()
+        my_apps_count = (
+            App.objects.filter_user_apps(self.request.user).count()
+            if self.request.user.is_authenticated
+            else None
+        )
+        context["my_apps_count"] = my_apps_count
+
+        context["categories"] = (
+            Category.objects.filter(apps__isnull=False)
+            .annotate(app_count=Count("apps"))
+            .distinct()
+        )
+
+        authors = (
+            Author.objects.filter(apps__isnull=False)
+            .annotate(app_count=Count("apps"))
+            .order_by(Lower("name"))
+            .distinct()
+        )
+        context["authors"] = authors
+        maintainers = (
+            User.objects.filter(apps__isnull=False)
+            .annotate(app_count=Count("apps"))
+            .annotate(character_name=F("eve_character__character_name"))
+            .order_by(Lower("eve_character__character_name"))
+            .distinct()
+        )
+        context["maintainers"] = maintainers
+        return context
+
+    def _calc_titles(self):
         title = None
         subtitle = None
-        search = self.request.GET.get("search")
+        author = self.request.GET.get("author")
         maintainer = self.request.GET.get("maintainer")
+        search = self.request.GET.get("search")
+
         if search:
             title = f'Results for "{search}"'
+
+        elif author:
+            author = get_object_or_404(Author, name=author)
+            title = f"Apps authored by {author.name}"
+
         elif maintainer:
-            try:
-                user = User.objects.get(username=maintainer)
-                maintainer_name = user.eve_character.character_name
-            except ObjectDoesNotExist:
-                maintainer_name = "?"
+            user = get_object_or_404(User, username=maintainer)
+            maintainer_name = user.eve_character.character_name
             title = f"Apps maintained by {maintainer_name}"
+
         else:
             category = self.kwargs.get("category", "")
             if category in SpecialCategory.values:
@@ -217,24 +288,7 @@ class AppListView(ListView):
                 else:
                     title = category_obj.verbose_name
                     subtitle = category_obj.summary
-
-        context["page_title"] = title
-        context["page_subtitle"] = subtitle
-        context["SpecialCategory"] = SpecialCategory
-        page_obj = context["page_obj"]
-        context["page_range"] = page_obj.paginator.get_elided_page_range(
-            page_obj.number, on_each_side=2
-        )
-        context["show_all"] = "all" in self.request.GET
-        context["show_all_url"] = self._build_show_all_url()
-        maintainers = (
-            User.objects.filter(apps__isnull=False)
-            .values("username", character_name=F("eve_character__character_name"))
-            .order_by("eve_character__character_name")
-            .distinct()
-        )
-        context["maintainers"] = maintainers
-        return context
+        return title, subtitle
 
     def _build_show_all_url(self) -> str:
         parts = urlparse(self.request.get_full_path())

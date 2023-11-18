@@ -22,7 +22,9 @@
                 <div class="col-6">
                     {% if user.is_authenticated and user.eve_character %}
                         <p class="text-end">
-                            <a id="btnCreateApp" class="btn btn-outline-success" href="{% url 'app-create' %}">Add new app</a>
+                            <a id="btnCreateApp" class="btn btn-outline-success" href="{% url 'app-create' %}">
+                                Add new app
+                            </a>
                         </p>
                     {% endif %}
                 </div>

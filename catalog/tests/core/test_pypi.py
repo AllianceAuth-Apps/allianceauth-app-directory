@@ -3,7 +3,7 @@ import datetime as dt
 import requests_mock
 from pytz import utc
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from catalog.core import pypi
 from catalog.tests.testdata.load_pypi import pypi_projects
@@ -11,16 +11,17 @@ from catalog.tests.testdata.load_pypi import pypi_projects
 MODULE_PATH = "catalog.core.pypi"
 
 
+@override_settings(AUTHOR_MAPPING={"Erik Kalkoken": ["erik"]})
 class TestPyPiAuthor(TestCase):
     def test_should_create_from_old_variant(self):
         # given
-        info = {"author": "Erik Kalkoken", "author_email": "kalkoken@email.com"}
+        info = {"author": "Erik Kalkoken", "author_email": "kalkoken87@gmail.com"}
         # when
         result = pypi.PyPiProjectAuthor.create_list_from_info(info)
         # then
         obj = result[0]
         self.assertEqual(obj.name, "Erik Kalkoken")
-        self.assertEqual(obj.email, "kalkoken@email.com")
+        self.assertEqual(obj.email, "kalkoken87@gmail.com")
 
     def test_should_create_from_new_variant_1(self):
         # given
@@ -62,13 +63,13 @@ class TestPyPiAuthor(TestCase):
 
     def test_should_create_from_new_variant_3(self):
         # given
-        info = {"author": "", "author_email": "<kalkoken87@gmail.com>"}
+        info = {"author": "", "author_email": "kalkoken87@gmail.com"}
         # when
         result = pypi.PyPiProjectAuthor.create_list_from_info(info)
         # then
         self.assertEqual(len(result), 1)
         obj = result[0]
-        self.assertEqual(obj.name, "")
+        self.assertEqual(obj.name, "kalkoken87")
         self.assertEqual(obj.email, "kalkoken87@gmail.com")
 
     def test_should_create_from_new_variant_4(self):
@@ -78,6 +79,26 @@ class TestPyPiAuthor(TestCase):
         result = pypi.PyPiProjectAuthor.create_list_from_info(info)
         # then
         self.assertListEqual(result, [])
+
+    def test_should_map_author_name_old_variant(self):
+        # given
+        info = {"author": "erik", "author_email": "kalkoken87@gmail.com"}
+        # when
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+        # then
+        obj = result[0]
+        self.assertEqual(obj.name, "Erik Kalkoken")
+        self.assertEqual(obj.email, "kalkoken87@gmail.com")
+
+    def test_should_map_author_name_new_variant(self):
+        # given
+        info = {"author": "", "author_email": "erik <kalkoken87@gmail.com>"}
+        # when
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+        # then
+        obj = result[0]
+        self.assertEqual(obj.name, "Erik Kalkoken")
+        self.assertEqual(obj.email, "kalkoken87@gmail.com")
 
 
 class TestPyPiProjectInfo(TestCase):

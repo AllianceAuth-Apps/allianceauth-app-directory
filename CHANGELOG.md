@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.12.0] - 2023-11-18
+
+## Add
+
+- Filter apps list by author in sidebar
+- Show app counts for filter categories in sidebar
+- Optional mapping of author names, e.g. to consolidate spelling variants
+
+## Changed
+
+- Improved test suite
+
+## Fixed
+
+- Dependencies page now runs faster
+
 ## [1.11.0] - 2023-11-18
 
 ## Changed

@@ -3,10 +3,14 @@
 # pylint: disable=missing-class-docstring,missing-function-docstring
 
 
+from typing import Any
+
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.db.models import Count
 from django.db.models.functions import Lower
+from django.db.models.query import QuerySet
+from django.http.request import HttpRequest
 from django.utils.html import format_html
 
 from .models import App, Author, Category, Review
@@ -25,9 +29,17 @@ class AuthorAppInline(admin.TabularInline):
 
 @admin.register(Author)
 class AuthorAdmin(admin.ModelAdmin):
-    list_display = ["name", "email"]
+    list_display = ["name", "email", "_app_count"]
     ordering = [Lower("name")]
     inlines = [AuthorAppInline]
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Any]:
+        qs = super().get_queryset(request)
+        return qs.annotate(app_count=Count("apps"))
+
+    @admin.display
+    def _app_count(self, obj: Author):
+        return obj.app_count
 
 
 class RequiresInline(admin.TabularInline):
@@ -62,6 +74,7 @@ class AppAdmin(admin.ModelAdmin):
                     "pypi_name",
                     "authors",
                     "category",
+                    "_authors",
                     "_requirements",
                     "maintainers",
                     "is_verified",
@@ -73,9 +86,17 @@ class AppAdmin(admin.ModelAdmin):
     readonly_fields = ("created_on", "_requirements")
     inlines = [ReviewInline, RequiresInline]
     ordering = ("name",)
-    list_display = ("name", "category", "_maintainers", "is_verified", "created_on")
+    list_display = (
+        "name",
+        "category",
+        "_authors",
+        "_maintainers",
+        "is_verified",
+        "created_on",
+    )
     list_filter = (
         ("category", admin.RelatedOnlyFieldListFilter),
+        ("authors", admin.RelatedOnlyFieldListFilter),
         ("maintainers", admin.RelatedOnlyFieldListFilter),
         "is_verified",
     )
@@ -94,7 +115,12 @@ class AppAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.prefetch_related("maintainers").select_related()
+        return qs.prefetch_related("authors", "maintainers").select_related()
+
+    @admin.display
+    def _authors(self, obj):
+        names = [author.name for author in obj.authors.all()]
+        return sorted(names)
 
     @admin.display
     def _maintainers(self, obj):
