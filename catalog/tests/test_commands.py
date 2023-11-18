@@ -8,8 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.core import community_creations
 from catalog.models import App
 
-from .testdata.factories import create_pypi_project_info
-from .testdata.factories_2 import AppFactory, CategoryFactory
+from .testdata.factories_2 import AppFactory, CategoryFactory, PypiProjectInfoFactory
 
 
 @patch(
@@ -51,7 +50,7 @@ class TestRunBatch(TestCase):
 class TestImportPypi(TestCase):
     def test_should_import_new_app_with_default_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = create_pypi_project_info()
+        pypi_project_info.return_value = PypiProjectInfoFactory()
         category = CategoryFactory(is_default=True)
         # when
         call_command("appdir_import_pypi", "dummy", stdout=StringIO())
@@ -63,7 +62,7 @@ class TestImportPypi(TestCase):
 
     def test_should_import_multiple_apps_with_default_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = create_pypi_project_info()
+        pypi_project_info.return_value = PypiProjectInfoFactory()
         CategoryFactory(is_default=True)
         # when
         call_command("appdir_import_pypi", "dummy-1", "dummy-2", stdout=StringIO())
@@ -73,7 +72,7 @@ class TestImportPypi(TestCase):
 
     def test_should_import_new_app_with_custom_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = create_pypi_project_info()
+        pypi_project_info.return_value = PypiProjectInfoFactory()
         CategoryFactory(is_default=True)
         category = CategoryFactory(name="custom")
         # when
@@ -93,7 +92,7 @@ class TestImportPypi(TestCase):
 
     def test_should_skip_apps_that_already_exist(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = create_pypi_project_info()
+        pypi_project_info.return_value = PypiProjectInfoFactory()
         CategoryFactory(is_default=True)
         AppFactory(pypi_name="dummy", description="do-not-update")
         # when

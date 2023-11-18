@@ -7,6 +7,7 @@ import factory.fuzzy
 
 from django.utils.text import slugify
 
+from catalog.core.pypi import PyPiProjectAuthor, PypiProjectInfo
 from catalog.models import App, Author, Category
 
 T = TypeVar("T")
@@ -88,3 +89,50 @@ class AppFactory(factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[Ap
             return
 
         obj.maintainers.set(extracted)
+
+
+class PyPiProjectAuthorFactory(
+    factory.Factory, metaclass=BaseMetaFactory[PyPiProjectAuthor]
+):
+    class Meta:
+        model = PyPiProjectAuthor
+
+    name = factory.Faker("name")
+    email = factory.Faker("email")
+
+
+class PypiProjectInfoFactory(
+    factory.Factory, metaclass=BaseMetaFactory[PypiProjectInfo]
+):
+    class Meta:
+        model = PypiProjectInfo
+        exclude = ("_name",)
+
+    _name = factory.Sequence(lambda n: f"Test App {n + 1}")
+
+    name = factory.LazyAttribute(lambda o: slugify(o._name))
+    description = factory.Faker("paragraph")
+    description_content_type = "text/plain"
+    first_published = factory.fuzzy.FuzzyDateTime(
+        start_dt=dt.datetime(2020, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
+        end_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
+    )
+    homepage_url = factory.Faker("url")
+    last_published = factory.fuzzy.FuzzyDateTime(
+        start_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
+        end_dt=dt.datetime(2023, 11, 15, 15, 30, tzinfo=dt.timezone.utc),
+    )
+    license = "MIT License"
+    requirements = ["allianceauth>3"]
+    summary = factory.Faker("sentence")
+
+    @factory.lazy_attribute
+    def authors(obj):
+        return [PyPiProjectAuthorFactory()]
+
+    @factory.lazy_attribute
+    def version(obj):
+        major = random.randint(0, 5)
+        minor = random.randint(0, 20)
+        patch = random.randint(0, 20)
+        return f"{major}.{minor}.{patch}"
