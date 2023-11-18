@@ -3,10 +3,14 @@
 # pylint: disable=missing-class-docstring,missing-function-docstring
 
 
+from typing import Any
+
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.db.models import Count
 from django.db.models.functions import Lower
+from django.db.models.query import QuerySet
+from django.http.request import HttpRequest
 from django.utils.html import format_html
 
 from .models import App, Author, Category, Review
@@ -25,9 +29,17 @@ class AuthorAppInline(admin.TabularInline):
 
 @admin.register(Author)
 class AuthorAdmin(admin.ModelAdmin):
-    list_display = ["name", "email"]
+    list_display = ["name", "email", "_app_count"]
     ordering = [Lower("name")]
     inlines = [AuthorAppInline]
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Any]:
+        qs = super().get_queryset(request)
+        return qs.annotate(app_count=Count("apps"))
+
+    @admin.display
+    def _app_count(self, obj: Author):
+        return obj.app_count
 
 
 class RequiresInline(admin.TabularInline):
