@@ -175,19 +175,7 @@ class AppListView(ListView):
             apps_qs = apps_qs.filter(authors__name=author)
 
         elif category in SpecialCategory:
-            if category == SpecialCategory.ALL_APPS:
-                apps_qs = apps_qs.all()
-            elif category == SpecialCategory.TOP_RATED:
-                apps_qs = apps_qs.filter(rating_avg__gt=1)
-            elif category == SpecialCategory.NEW_APPS:
-                apps_qs = apps_qs.filter_new_apps()
-            elif (
-                self.request.user.is_authenticated
-                and category == SpecialCategory.MY_APPS
-            ):
-                apps_qs = apps_qs.filter_user_apps(self.request.user)
-            elif category == SpecialCategory.UNVERIFIED:
-                apps_qs = apps_qs.filter_unverified()
+            apps_qs = self._qs_add_special_category(apps_qs, category)
 
         elif maintainer:
             apps_qs = apps_qs.filter(maintainers__username=maintainer)
@@ -203,45 +191,26 @@ class AppListView(ListView):
             apps_qs = apps_qs.order_by("name")
         return apps_qs
 
+    def _qs_add_special_category(self, apps_qs, category):
+        if category == SpecialCategory.ALL_APPS:
+            apps_qs = apps_qs.all()
+        elif category == SpecialCategory.TOP_RATED:
+            apps_qs = apps_qs.filter(rating_avg__gt=1)
+        elif category == SpecialCategory.NEW_APPS:
+            apps_qs = apps_qs.filter_new_apps()
+        elif self.request.user.is_authenticated and category == SpecialCategory.MY_APPS:
+            apps_qs = apps_qs.filter_user_apps(self.request.user)
+        elif category == SpecialCategory.UNVERIFIED:
+            apps_qs = apps_qs.filter_unverified()
+        return apps_qs
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        title = None
-        subtitle = None
-        author = self.request.GET.get("author")
-        maintainer = self.request.GET.get("maintainer")
-        search = self.request.GET.get("search")
 
-        if search:
-            title = f'Results for "{search}"'
-
-        elif author:
-            author = get_object_or_404(Author, name=author)
-            title = f"Apps authored by {author.name}"
-
-        elif maintainer:
-            user = get_object_or_404(User, username=maintainer)
-            maintainer_name = user.eve_character.character_name
-            title = f"Apps maintained by {maintainer_name}"
-
-        else:
-            category = self.kwargs.get("category", "")
-            if category in SpecialCategory.values:
-                special_category = SpecialCategory(category)
-                title = special_category.label
-                subtitle = special_category.subtitle
-                if special_category is SpecialCategory.MY_APPS:
-                    subtitle = f"Apps maintained by {self.request.user.eve_character}"
-            else:
-                try:
-                    category_obj = Category.objects.get(name=category)
-                except Category.DoesNotExist:
-                    pass
-                else:
-                    title = category_obj.verbose_name
-                    subtitle = category_obj.summary
-
+        title, subtitle = self._calc_titles()
         context["page_title"] = title
         context["page_subtitle"] = subtitle
+
         context["SpecialCategory"] = SpecialCategory
         page_obj = context["page_obj"]
         context["page_range"] = page_obj.paginator.get_elided_page_range(
@@ -282,6 +251,43 @@ class AppListView(ListView):
         )
         context["maintainers"] = maintainers
         return context
+
+    def _calc_titles(self):
+        title = None
+        subtitle = None
+        author = self.request.GET.get("author")
+        maintainer = self.request.GET.get("maintainer")
+        search = self.request.GET.get("search")
+
+        if search:
+            title = f'Results for "{search}"'
+
+        elif author:
+            author = get_object_or_404(Author, name=author)
+            title = f"Apps authored by {author.name}"
+
+        elif maintainer:
+            user = get_object_or_404(User, username=maintainer)
+            maintainer_name = user.eve_character.character_name
+            title = f"Apps maintained by {maintainer_name}"
+
+        else:
+            category = self.kwargs.get("category", "")
+            if category in SpecialCategory.values:
+                special_category = SpecialCategory(category)
+                title = special_category.label
+                subtitle = special_category.subtitle
+                if special_category is SpecialCategory.MY_APPS:
+                    subtitle = f"Apps maintained by {self.request.user.eve_character}"
+            else:
+                try:
+                    category_obj = Category.objects.get(name=category)
+                except Category.DoesNotExist:
+                    pass
+                else:
+                    title = category_obj.verbose_name
+                    subtitle = category_obj.summary
+        return title, subtitle
 
     def _build_show_all_url(self) -> str:
         parts = urlparse(self.request.get_full_path())

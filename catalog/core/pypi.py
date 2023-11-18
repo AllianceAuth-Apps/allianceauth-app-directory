@@ -52,45 +52,60 @@ class PyPiProjectAuthor(NamedTuple):
     @classmethod
     def create_list_from_info(cls, info: dict) -> List["PyPiProjectAuthor"]:
         """Create list of new objects from info dict as received from the PyPI API."""
-        authors_raw: List[PyPiProjectAuthor] = []
 
-        if author_name := info["author"]:
-            author = cls(name=author_name, email=info.get("author_email", ""))
-            authors_raw.append(author)
-
+        if info["author"]:
+            authors = cls._extract_author_old_variant(info)
         else:
-            author_email = info["author_email"]
-            for part in author_email.split(","):
-                match = re.match(r"([^<>]+)(<.+>)?", part)
-                if match:
-                    name_match = match.group(1)
-                    email_match = match.group(2)
-                    name = name_match.strip() if name_match else ""
-                    email = email_match.strip("<>") if email_match else ""
+            authors = cls._extract_author_new_variant(info)
 
-                    if name and not email:
-                        try:
-                            validate_email(name)
-                        except ValidationError:
-                            pass
+        return cls._map_author_names(authors)
+
+    @classmethod
+    def _extract_author_old_variant(cls, info: dict) -> List["PyPiProjectAuthor"]:
+        author_name = info["author"]
+        author = cls(name=author_name, email=info.get("author_email", ""))
+        return [author]
+
+    @classmethod
+    def _extract_author_new_variant(cls, info: dict) -> List["PyPiProjectAuthor"]:
+        authors_raw = []
+        author_email = info["author_email"]
+        for part in author_email.split(","):
+            match = re.match(r"([^<>]+)(<.+>)?", part)
+            if match:
+                name_match = match.group(1)
+                email_match = match.group(2)
+                name = name_match.strip() if name_match else ""
+                email = email_match.strip("<>") if email_match else ""
+
+                if name and not email:
+                    try:
+                        validate_email(name)
+                    except ValidationError:
+                        pass
+                    else:
+                        email = name
+                        email_parts = email.split("@")
+                        if email_parts:
+                            name = email_parts[0]
                         else:
-                            email = name
-                            email_parts = email.split("@")
-                            if email_parts:
-                                name = email_parts[0]
-                            else:
-                                name = ""
+                            name = ""
 
-                    if name or email:
-                        author = cls(name=name, email=email)
-                        authors_raw.append(author)
+                if name or email:
+                    author = cls(name=name, email=email)
+                    authors_raw.append(author)
 
+        return authors_raw
+
+    @classmethod
+    def _map_author_names(
+        cls, authors_raw: List["PyPiProjectAuthor"]
+    ) -> List["PyPiProjectAuthor"]:
         authors_clean = []
         inverted_author_mapping = cls._create_inverted_author_mapping()
         for author in authors_raw:
             name = inverted_author_mapping.get(author.name, author.name)
             authors_clean.append(cls(name=name, email=author.email))
-
         return authors_clean
 
     @staticmethod
