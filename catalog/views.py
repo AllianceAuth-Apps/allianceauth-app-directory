@@ -78,6 +78,12 @@ class IndexView(AddPageTitleMixin, TemplateView):
     template_name = "catalog/index.html"
     page_title = "Home"
 
+    def get_context_data(self, **kwargs):
+        """Add data to the context."""
+        context = super().get_context_data(**kwargs)
+        context["all_apps_count"] = App.objects.count()
+        return context
+
 
 class FaqView(AddPageTitleMixin, TemplateView):
     """View to render the FAQ page."""
