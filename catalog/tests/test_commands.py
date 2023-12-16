@@ -8,12 +8,7 @@ from eve_auth.tools.test_tools import create_fake_user
 from catalog.core import community_creations
 from catalog.models import App
 
-from .testdata.factories import (
-    create_app,
-    create_category,
-    create_default_category,
-    create_pypi_project_info,
-)
+from .testdata.factories import AppFactory, CategoryFactory, PypiProjectInfoFactory
 
 
 @patch(
@@ -26,9 +21,9 @@ class TestRunBatch(TestCase):
     def setUpClass(cls) -> None:
         super().setUpClass()
         user = create_fake_user(1001, "Bruce Wayne")
-        create_default_category()
-        create_app(name="Dummy 1", maintainers=[user])
-        create_app(name="Dummy 2", maintainers=[user])
+        CategoryFactory(is_default=True)
+        AppFactory(maintainers=[user])
+        AppFactory(maintainers=[user])
 
     def test_should_run_update_of_all_apps(self, App_update_from_pypi):
         # given
@@ -55,8 +50,8 @@ class TestRunBatch(TestCase):
 class TestImportPypi(TestCase):
     def test_should_import_new_app_with_default_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = create_pypi_project_info()
-        category = create_default_category()
+        pypi_project_info.return_value = PypiProjectInfoFactory()
+        category = CategoryFactory(is_default=True)
         # when
         call_command("appdir_import_pypi", "dummy", stdout=StringIO())
         # then
@@ -67,8 +62,8 @@ class TestImportPypi(TestCase):
 
     def test_should_import_multiple_apps_with_default_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = create_pypi_project_info()
-        create_default_category()
+        pypi_project_info.return_value = PypiProjectInfoFactory()
+        CategoryFactory(is_default=True)
         # when
         call_command("appdir_import_pypi", "dummy-1", "dummy-2", stdout=StringIO())
         # then
@@ -77,9 +72,9 @@ class TestImportPypi(TestCase):
 
     def test_should_import_new_app_with_custom_category(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = create_pypi_project_info()
-        create_default_category()
-        category = create_category(name="custom")
+        pypi_project_info.return_value = PypiProjectInfoFactory()
+        CategoryFactory(is_default=True)
+        category = CategoryFactory(name="custom")
         # when
         call_command(
             "appdir_import_pypi", "dummy", "--category", "custom", stdout=StringIO()
@@ -97,9 +92,9 @@ class TestImportPypi(TestCase):
 
     def test_should_skip_apps_that_already_exist(self, pypi_project_info):
         # given
-        pypi_project_info.return_value = create_pypi_project_info()
-        create_default_category()
-        create_app(pypi_name="dummy", description="do-not-update")
+        pypi_project_info.return_value = PypiProjectInfoFactory()
+        CategoryFactory(is_default=True)
+        AppFactory(pypi_name="dummy", description="do-not-update")
         # when
         call_command("appdir_import_pypi", "dummy", stdout=StringIO())
         # then
@@ -109,7 +104,7 @@ class TestImportPypi(TestCase):
     def test_should_skip_apps_that_pypi_does_not_know(self, pypi_project_info):
         # given
         pypi_project_info.return_value = None
-        create_default_category()
+        CategoryFactory(is_default=True)
         # when
         call_command("appdir_import_pypi", "dummy", stdout=StringIO())
         # then
@@ -137,7 +132,7 @@ class TestCreateFromCommunityCreationList(TestCase):
         mock_pypi.projects.return_value = {"aa-freight"}
         mock_update_apps_from_pypi.return_value = None
         mock_update_from_pypi.return_value = None
-        create_default_category()
+        CategoryFactory(is_default=True)
         # when
         out = StringIO()
         call_command("appdir_run_batch", stdout=out)
@@ -164,8 +159,8 @@ class TestCreateFromCommunityCreationList(TestCase):
         mock_pypi.projects.return_value = {"aa-freight", "aa-moonmining"}
         mock_update_apps_from_pypi.return_value = None
         mock_update_from_pypi.return_value = None
-        category = create_default_category()
-        existing_app = create_app(
+        category = CategoryFactory(is_default=True)
+        existing_app = AppFactory(
             name="Dummy", pypi_name="aa-moonmining", category=category
         )
         # when

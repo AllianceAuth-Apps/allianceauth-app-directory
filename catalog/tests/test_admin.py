@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
-from .testdata.factories import create_app, create_author, create_category
+from .testdata.factories import AppFactory, AuthorFactory, CategoryFactory
 
 
 class TestAdminPages(TestCase):
@@ -13,9 +13,9 @@ class TestAdminPages(TestCase):
             username="Superman", is_staff=True, is_superuser=True
         )
         cls.maintainer = create_fake_user(1001, "Bruce Wayne")
-        cls.category = create_category()
-        cls.author = create_author()
-        cls.app = create_app(authors=[cls.author], maintainers=[cls.maintainer])
+        cls.category = CategoryFactory()
+        cls.author = AuthorFactory()
+        cls.app = AppFactory(authors=[cls.author], maintainers=[cls.maintainer])
 
     def setUp(self) -> None:
         self.client.force_login(self.superuser)
