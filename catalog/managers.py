@@ -59,6 +59,9 @@ class AppQuerySet(models.QuerySet):
         """Apply filter for apps belonging to a user."""
         return self.filter(id__in=list(user.apps.values_list("id", flat=True)))
 
+    def filter_aa4_compatible(self):
+        return self.filter(classifiers__name="Framework :: Django :: 4.2")
+
 
 class AppManagerBase(models.Manager):
     pass
