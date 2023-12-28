@@ -5,7 +5,7 @@
 import datetime as dt
 import logging
 from concurrent import futures
-from typing import Optional
+from typing import Iterable, Optional
 
 from django.contrib.auth.models import User
 from django.db import models
@@ -78,3 +78,13 @@ class CategoryManagerBase(models.Manager):
 
 
 CategoryManager = CategoryManagerBase.from_queryset(CategoryQuerySet)
+
+
+class ClassifierManager(models.Manager):
+    def get_or_create_many(self, classifiers: Iterable[str]):
+        objs = []
+        for classifier in classifiers:
+            obj, _ = self.get_or_create(name=classifier)
+            objs.append(obj)
+
+        return objs

@@ -122,6 +122,7 @@ class PypiProjectInfo(NamedTuple):
     """Information about a project on PyPI."""
 
     authors: List[PyPiProjectAuthor]
+    classifiers: List[str]
     description: str
     description_content_type: str
     first_published: Optional[dt.datetime]
@@ -143,6 +144,7 @@ class PypiProjectInfo(NamedTuple):
         """Create new object from info dict as received from the PyPI API."""
         obj = cls(
             authors=PyPiProjectAuthor.create_list_from_info(info),
+            classifiers=info["classifiers"],
             description=info["description"],
             description_content_type=info["description_content_type"],
             first_published=first_published,

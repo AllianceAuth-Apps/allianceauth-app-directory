@@ -322,6 +322,9 @@ class AppDetailView(DetailView):
             "author", "author__eve_character"
         )
         context["requirements"] = self.object.requirement_list()
+        context["classifiers"] = self.object.classifiers.order_by("name").values_list(
+            "name", flat=True
+        )
         context["used_by_apps"] = self.object.used_by.order_by(Lower("name"))
         context["requires_apps"] = self.object.requires.order_by(Lower("name"))
         context["depencies_count"] = (

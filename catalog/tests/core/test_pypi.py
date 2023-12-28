@@ -170,6 +170,24 @@ class TestPyPiProjectInfo(TestCase):
             result.summary, "App for managing Eve Online structures with Alliance Auth."
         )
         self.assertEqual(result.version, "2.7.0")
+        self.assertListEqual(
+            result.classifiers,
+            [
+                "Environment :: Web Environment",
+                "Framework :: Django",
+                "Framework :: Django :: 4.0",
+                "Intended Audience :: End Users/Desktop",
+                "License :: OSI Approved :: MIT License",
+                "Operating System :: OS Independent",
+                "Programming Language :: Python",
+                "Programming Language :: Python :: 3.10",
+                "Programming Language :: Python :: 3.11",
+                "Programming Language :: Python :: 3.8",
+                "Programming Language :: Python :: 3.9",
+                "Topic :: Internet :: WWW/HTTP",
+                "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+            ],
+        )
 
     def test_should_extract_license_from_info(self):
         # given

@@ -69,8 +69,10 @@ class TestApp(TestCase):
             first_published=my_first_published, last_published=my_last_published
         )
         app = App(name="Dummy", pypi_name="dummy", category=self.category)
+
         # when
         app.clean()
+
         # then
         self.assertTrue(pypi_project_info.called)
         self.assertEqual(app.description_content_type, App.ContentType.MARKDOWN)
@@ -139,6 +141,23 @@ class TestApp(TestCase):
                 "django-eveuniverse (>=0.16)",
                 "allianceauth-app-utils (>=1.13)",
             ],
+        )
+        self.assertSetEqual(
+            set(app.classifiers.values_list("name", flat=True)),
+            {
+                "Environment :: Web Environment",
+                "Framework :: Django",
+                "Framework :: Django :: 3.1",
+                "Intended Audience :: End Users/Desktop",
+                "License :: OSI Approved :: MIT License",
+                "Operating System :: OS Independent",
+                "Programming Language :: Python",
+                "Programming Language :: Python :: 3.6",
+                "Programming Language :: Python :: 3.7",
+                "Programming Language :: Python :: 3.8",
+                "Topic :: Internet :: WWW/HTTP",
+                "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+            },
         )
 
     def test_should_return_description_in_html_from_markdown(self):
