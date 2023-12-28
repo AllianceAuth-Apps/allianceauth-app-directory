@@ -60,6 +60,7 @@ class AppQuerySet(models.QuerySet):
         return self.filter(id__in=list(user.apps.values_list("id", flat=True)))
 
     def filter_aa4_compatible(self):
+        """Apply filter for AA 4 compatible apps."""
         return self.filter(classifiers__name="Framework :: Django :: 4.2")
 
 
@@ -85,6 +86,7 @@ CategoryManager = CategoryManagerBase.from_queryset(CategoryQuerySet)
 
 class ClassifierManager(models.Manager):
     def get_or_create_many(self, classifiers: Iterable[str]):
+        """Get or create many classifiers. Returns list of matching classifier objects."""
         objs = []
         for classifier in classifiers:
             obj, _ = self.get_or_create(name=classifier)

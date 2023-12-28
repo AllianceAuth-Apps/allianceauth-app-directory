@@ -9,4 +9,4 @@ good-names = i,j,k,ex
 max-line-length = 120
 
 [MESSAGES CONTROL]
-disable=too-few-public-methods,too-many-instance-attributes,imported-auth-user
+disable=too-few-public-methods,too-many-instance-attributes,imported-auth-user,too-many-return-statements
