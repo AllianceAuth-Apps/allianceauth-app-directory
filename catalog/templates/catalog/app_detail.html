@@ -54,6 +54,12 @@
                 {% if object.has_requirements %}{{ depencies_count }}{% else %}?{% endif %} App Dependencies
             </button>
         </li>
+        <li class="nav-item" role="presentation">
+            <button
+                class="nav-link" id="classifier-tab" data-bs-toggle="tab" data-bs-target="#tab-classifiers" type="button" role="tab" aria-controls="dependenciesviews" aria-selected="false">
+                {{ object.classifiers.count }} Classifiers
+            </button>
+        </li>
     </ul>
 
     <br>
@@ -71,6 +77,9 @@
                 </div>
                 <div class="tab-pane" id="tab-dependencies" role="tabpanel" aria-labelledby="dependencies-tab">
                     {% include "catalog/partials/app_detail_dependencies.html" %}
+                </div>
+                <div class="tab-pane" id="tab-classifiers" role="tabpanel" aria-labelledby="classifier-tab">
+                    {% include "catalog/partials/app_detail_classifiers.html" %}
                 </div>
             </div>
 

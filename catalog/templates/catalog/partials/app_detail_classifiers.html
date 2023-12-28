@@ -1,0 +1,8 @@
+<h3>Classifiers</h3>
+<ul>
+    {% for classifier in classifiers %}
+        <li>{{ classifier }}</li>
+    {% empty %}
+        <p class="text-muted">No classfiers</p>
+    {% endfor %}
+</ul>

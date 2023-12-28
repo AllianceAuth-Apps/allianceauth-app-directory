@@ -8,11 +8,17 @@ import factory.fuzzy
 from django.utils.text import slugify
 
 from catalog.core.pypi import PyPiProjectAuthor, PypiProjectInfo
-from catalog.models import App, Author, Category
+from catalog.models import App, Author, Category, Classifier
 
 T = TypeVar("T")
 
 faker = factory.faker.faker.Faker()
+
+
+def random_classifier_name() -> str:
+    words = faker.words()
+    result = " :: ".join(words)
+    return result
 
 
 class BaseMetaFactory(Generic[T], factory.base.FactoryMetaClass):
@@ -31,6 +37,16 @@ class CategoryFactory(
     summary = factory.Faker("sentence")
     verbose_name = factory.LazyAttribute(lambda o: o.name)
     context_style = Category.ContextStyle.INFO
+
+
+class ClassifierFactory(
+    factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[Classifier]
+):
+    class Meta:
+        model = Classifier
+        django_get_or_create = ("name",)
+
+    name = factory.LazyFunction(random_classifier_name)
 
 
 class AuthorFactory(
@@ -110,7 +126,6 @@ class PypiProjectInfoFactory(
 
     _name = factory.Sequence(lambda n: f"Test App {n + 1}")
 
-    name = factory.LazyAttribute(lambda o: slugify(o._name))
     description = factory.Faker("paragraph")
     description_content_type = "text/plain"
     first_published = factory.fuzzy.FuzzyDateTime(
@@ -123,12 +138,19 @@ class PypiProjectInfoFactory(
         end_dt=dt.datetime(2023, 11, 15, 15, 30, tzinfo=dt.timezone.utc),
     )
     license = "MIT License"
+    name = factory.LazyAttribute(lambda o: slugify(o._name))
     requirements = ["allianceauth>3"]
     summary = factory.Faker("sentence")
 
     @factory.lazy_attribute
     def authors(obj):
         return [PyPiProjectAuthorFactory()]
+
+    @factory.lazy_attribute
+    def classifiers(obj):
+        amount = random.randint(0, 10)
+        result = [random_classifier_name for _ in range(amount)]
+        return result
 
     @factory.lazy_attribute
     def version(obj):

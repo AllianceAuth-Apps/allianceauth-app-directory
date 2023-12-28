@@ -13,7 +13,7 @@ from django.db.models.query import QuerySet
 from django.http.request import HttpRequest
 from django.utils.html import format_html
 
-from .models import App, Author, Category, Review
+from .models import App, Author, Category, Classifier, Review
 
 
 class RequiresInline(admin.TabularInline):
@@ -157,3 +157,15 @@ class CategoryAdmin(admin.ModelAdmin):
     @admin.display(ordering="app_count")
     def _app_count(self, obj):
         return obj.app_count
+
+
+@admin.register(Classifier)
+class ClassifierAdmin(admin.ModelAdmin):
+    ordering = ("name",)
+    list_display_links = None
+
+    def has_add_permission(self, *args, **kwargs) -> bool:
+        return False
+
+    def has_change_permission(self, *args, **kwargs) -> bool:
+        return False

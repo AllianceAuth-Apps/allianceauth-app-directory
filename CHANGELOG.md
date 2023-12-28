@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.13.0] - 2023-12-27
+
+## Added
+
+- New filter for AA 4 compatible apps
+- Now shows classifiers for apps on detail tab
+
 ## [1.12.0] - 2023-11-18
 
-## Add
+## Added
 
 - Filter apps list by author in sidebar
 - Show app counts for filter categories in sidebar

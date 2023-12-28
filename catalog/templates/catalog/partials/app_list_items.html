@@ -16,7 +16,7 @@
 <div class="row">
     <div class="col">
         <p class="text-muted">Total entries: {{ page_obj.paginator.count }}
-        {% if not show_all %}
+        {% if not show_all and page_obj.has_next %}
             | <a href="{{ show_all_url }}">Show all</a>
         {% endif %}
         </p>

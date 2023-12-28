@@ -16,7 +16,7 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from .core import pypi
-from .managers import AppManager, CategoryManager
+from .managers import AppManager, CategoryManager, ClassifierManager
 
 MAX_LENGTH_CHAR_FIELDS = 254
 MAX_LENGTH_URL_FIELDS = 1024
@@ -77,6 +77,8 @@ class App(models.Model):
 
     # fields updated from PyPI
     authors = models.ManyToManyField("Author", related_name="apps", blank=True)
+    classifiers = models.ManyToManyField("Classifier", related_name="apps")
+
     description = models.TextField()
     description_content_type = models.CharField(
         max_length=2, choices=ContentType.choices, default=ContentType.UNKNOWN
@@ -193,6 +195,10 @@ class App(models.Model):
             if author_objs:
                 self.authors.set(author_objs, clear=True)
 
+            classifier_objs = Classifier.objects.get_or_create_many(info.classifiers)
+            if classifier_objs:
+                self.classifiers.set(classifier_objs, clear=True)
+
         return True
 
     def _author_objs_from_info(self, info: pypi.PypiProjectInfo) -> List["Author"]:
@@ -286,6 +292,17 @@ class Category(models.Model):
     def save(self, *args, **kwargs) -> None:
         self.name = slugify(self.verbose_name)
         return super().save(*args, **kwargs)
+
+
+class Classifier(models.Model):
+    """A PyPI classifier."""
+
+    name = models.CharField(max_length=MAX_LENGTH_CHAR_FIELDS, unique=True)
+
+    objects = ClassifierManager()
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class Review(models.Model):

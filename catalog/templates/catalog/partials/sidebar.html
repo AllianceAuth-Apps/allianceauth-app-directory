@@ -59,6 +59,17 @@
             </li>
         {% endif %}
 
+        <li class="nav-item">
+            <a  class="nav-link {% nav_active_url 'app-list' SpecialCategory.AA4 %}"
+                aria-current="page"
+                href="{% url 'app-list' SpecialCategory.AA4 %}">
+                AA 4 compatible
+                {% if aa4_apps_count > 0 %}
+                    <span class="badge rounded-pill bg-info">{{ aa4_apps_count }}</span>
+                {% endif %}
+            </a>
+        </li>
+
     </ul>
 </div>
 

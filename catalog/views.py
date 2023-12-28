@@ -33,6 +33,7 @@ class SpecialCategory(TextChoices):
     MY_APPS = "my-apps", "My Apps"
     TOP_RATED = "top-rated", "Top Rated"
     NEW_APPS = "new-apps", "Newly added"
+    AA4 = "aa4", "AA 4 compatible"
     UNVERIFIED = "unverified", "Unverified"
 
     @property
@@ -137,7 +138,7 @@ class AppListView(ListView):
     """Render list of apps with different filters applied."""
 
     model = App
-    paginate_by = 10
+    paginate_by = 25
 
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
@@ -147,6 +148,7 @@ class AppListView(ListView):
         search = self.request.GET.get("search")
         if not author and not category and not maintainer and not search:
             return redirect(reverse("app-list", args=[SpecialCategory.ALL_APPS]))
+
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
@@ -189,20 +191,28 @@ class AppListView(ListView):
         elif category and category == SpecialCategory.NEW_APPS:
             apps_qs = apps_qs.order_by("-created_on")
         else:
-            apps_qs = apps_qs.order_by("name")
+            apps_qs = apps_qs.order_by(Lower("name"))
         return apps_qs
 
     def _qs_add_special_category(self, apps_qs, category):
         if category == SpecialCategory.ALL_APPS:
-            apps_qs = apps_qs.all()
-        elif category == SpecialCategory.TOP_RATED:
-            apps_qs = apps_qs.filter(rating_avg__gt=1)
-        elif category == SpecialCategory.NEW_APPS:
-            apps_qs = apps_qs.filter_new_apps()
-        elif self.request.user.is_authenticated and category == SpecialCategory.MY_APPS:
-            apps_qs = apps_qs.filter_user_apps(self.request.user)
-        elif category == SpecialCategory.UNVERIFIED:
-            apps_qs = apps_qs.filter_unverified()
+            return apps_qs.all()
+
+        if category == SpecialCategory.TOP_RATED:
+            return apps_qs.filter(rating_avg__gt=1)
+
+        if category == SpecialCategory.NEW_APPS:
+            return apps_qs.filter_new_apps()
+
+        if self.request.user.is_authenticated and category == SpecialCategory.MY_APPS:
+            return apps_qs.filter_user_apps(self.request.user)
+
+        if category == SpecialCategory.UNVERIFIED:
+            return apps_qs.filter_unverified()
+
+        if category == SpecialCategory.AA4:
+            return apps_qs.filter_aa4_compatible()
+
         return apps_qs
 
     def get_context_data(self, **kwargs):
@@ -222,6 +232,7 @@ class AppListView(ListView):
 
         context["all_apps_count"] = App.objects.count()
         context["new_apps_count"] = App.objects.filter_new_apps().count()
+        context["aa4_apps_count"] = App.objects.filter_aa4_compatible().count()
         context["unverified_apps_count"] = App.objects.filter_unverified().count()
         my_apps_count = (
             App.objects.filter_user_apps(self.request.user).count()
@@ -322,6 +333,9 @@ class AppDetailView(DetailView):
             "author", "author__eve_character"
         )
         context["requirements"] = self.object.requirement_list()
+        context["classifiers"] = self.object.classifiers.order_by("name").values_list(
+            "name", flat=True
+        )
         context["used_by_apps"] = self.object.used_by.order_by(Lower("name"))
         context["requires_apps"] = self.object.requires.order_by(Lower("name"))
         context["depencies_count"] = (
