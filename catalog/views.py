@@ -138,7 +138,7 @@ class AppListView(ListView):
     """Render list of apps with different filters applied."""
 
     model = App
-    paginate_by = 10
+    paginate_by = 25
 
     def dispatch(self, request, *args, **kwargs):
         """Redirect to default category if nothing else is specified."""
