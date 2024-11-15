@@ -13,6 +13,8 @@ import lxml.html
 import markdown
 import requests
 
+from catalog.app_settings import blacklist
+
 README_URL = (
     "https://gitlab.com/allianceauth/community-creations/-/raw/master/README.md"
 )
@@ -24,7 +26,7 @@ logger = logging.getLogger(__name__)
 class _Repo:
     """A repository mentioned in the README."""
 
-    _HOSTNAMES = {"github.com", "gitlab.com", "bitbucket.org"}
+    _HOST_NAMES = {"github.com", "gitlab.com", "bitbucket.org"}
 
     hostname: str
     path: PurePosixPath
@@ -50,16 +52,17 @@ class _Repo:
         repos = []
         for url in urls:
             url_parts = urlparse(url)
-            if url_parts.hostname and url_parts.hostname in cls._HOSTNAMES:
+            if url_parts.hostname and url_parts.hostname in cls._HOST_NAMES:
                 repos.append(_Repo.create_from_url_parts(url))
         return repos
 
 
 def repositories() -> List[_Repo]:
-    """Identify all repositories mentioned in the README."""
+    """Return all identified repositories mentioned in the README."""
     response = requests.get(README_URL, timeout=10)
     response.raise_for_status()
     html = markdown.markdown(response.text)
     root = lxml.html.fromstring(html)
     urls = [element.attrib["href"] for element in root.iter() if element.tag == "a"]
-    return _Repo.create_from_urls(urls)
+    b = blacklist()
+    return [o for o in _Repo.create_from_urls(urls) if o.name not in b]

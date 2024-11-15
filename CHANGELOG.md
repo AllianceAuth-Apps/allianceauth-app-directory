@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
-## [1.13.0] - 2023-12-27
+## [1.15.0] - 2024-11-25
+
+## Added
+
+- Ability to blacklist apps
+
+## [1.14.0] - 2023-12-27
 
 ## Added
 

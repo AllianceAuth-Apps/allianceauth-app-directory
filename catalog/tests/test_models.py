@@ -4,7 +4,7 @@ from unittest.mock import patch
 from pytz import utc
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from eve_auth.tools.test_tools import create_fake_user
 
 from catalog.models import App, Review, ReviewReply
@@ -159,6 +159,21 @@ class TestApp(TestCase):
                 "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
             },
         )
+
+    @override_settings(BLACKLIST=["blocked"])
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_raise_error_when_app_is_blacklisted(self, pypi_project_info):
+        # given
+        my_first_published = dt.datetime(2020, 1, 2, 3, 12, 0, tzinfo=utc)
+        my_last_published = dt.datetime(2021, 6, 11, 14, 12, 0, tzinfo=utc)
+        pypi_project_info.return_value = gen_pypi_info(
+            first_published=my_first_published,
+            last_published=my_last_published,
+        )
+        app = AppFactory(category=self.category, pypi_name="blocked")
+        # when
+        with self.assertRaises(ValidationError):
+            app.clean()
 
     def test_should_return_description_in_html_from_markdown(self):
         # given
