@@ -1,4 +1,5 @@
 """Settings."""
+
 from typing import Set
 
 from django.conf import settings

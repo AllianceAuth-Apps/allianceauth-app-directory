@@ -1,4 +1,5 @@
 """Generate fake icons for all letters of the alphabet and store them as static file."""
+
 import random
 import string
 from pathlib import Path
