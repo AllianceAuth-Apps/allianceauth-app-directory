@@ -15,6 +15,7 @@ from django.utils.functional import cached_property
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
+from .app_settings import blacklist
 from .core import pypi
 from .managers import AppManager, CategoryManager, ClassifierManager
 
@@ -127,6 +128,16 @@ class App(models.Model):
                     {
                         "icon": [
                             _("File is too large. Max allowed size is 200 KB."),
+                        ]
+                    }
+                )
+        if self.pypi_name:
+            b = blacklist()
+            if self.pypi_name in b:
+                raise ValidationError(
+                    {
+                        "pypi_name": [
+                            _("Can not add blacklisted app."),
                         ]
                     }
                 )
