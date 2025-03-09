@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [1.15.1] - 2024-03-09
+
+## Fixed
+
+- Can not handle PyPI entries without summary
+
 ## [1.15.0] - 2024-11-25
 
 ## Added
