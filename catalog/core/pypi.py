@@ -135,7 +135,7 @@ class PypiProjectInfo(NamedTuple):
     version: str
 
     @classmethod
-    def create_list_from_info(
+    def create_from_pypi_info(
         cls,
         info: dict,
         first_published: Optional[dt.datetime],
@@ -153,7 +153,7 @@ class PypiProjectInfo(NamedTuple):
             license=cls.extract_license_from_pypi_info(info),
             name=info["name"],
             requirements=info["requires_dist"] if info.get("requires_dist") else None,
-            summary=info["summary"],
+            summary=info["summary"] or "",
             version=info["version"],
         )
         return obj
@@ -193,7 +193,7 @@ def project_info(name: str) -> Optional[PypiProjectInfo]:
 
     info = data["info"]
     first_published, last_published = _calc_publish_dates(data)
-    obj = PypiProjectInfo.create_list_from_info(
+    obj = PypiProjectInfo.create_from_pypi_info(
         info,
         first_published=utc.localize(first_published) if first_published else None,
         last_published=utc.localize(last_published) if last_published else None,

@@ -1,4 +1,5 @@
 import datetime as dt
+from copy import deepcopy
 
 import requests_mock
 from pytz import utc
@@ -106,7 +107,7 @@ class TestPyPiProjectInfo(TestCase):
         # given
         info = pypi_projects["variant_a"]["info"]
         # when
-        result = pypi.PypiProjectInfo.create_list_from_info(info, None, None)
+        result = pypi.PypiProjectInfo.create_from_pypi_info(info, None, None)
         # then
         self.assertEqual(
             result.authors,
@@ -137,7 +138,7 @@ class TestPyPiProjectInfo(TestCase):
         # given
         info = pypi_projects["variant_b"]["info"]
         # when
-        result = pypi.PypiProjectInfo.create_list_from_info(info, None, None)
+        result = pypi.PypiProjectInfo.create_from_pypi_info(info, None, None)
         # then
         self.assertEqual(
             result.authors,
@@ -189,6 +190,17 @@ class TestPyPiProjectInfo(TestCase):
             ],
         )
 
+    def test_can_handle_null_summary(self):
+        # given
+        info = deepcopy(pypi_projects["variant_a"]["info"])
+        info["summary"] = None
+        # when
+        result = pypi.PypiProjectInfo.create_from_pypi_info(info, None, None)
+        # then
+        self.assertEqual(result.summary, "")
+
+
+class TestPyPiProjectInfoExtractLicense(TestCase):
     def test_should_extract_license_from_info(self):
         # given
         info = pypi_projects["variant_a"]["info"]
