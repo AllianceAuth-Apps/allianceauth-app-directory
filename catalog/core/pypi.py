@@ -63,7 +63,7 @@ class PyPiProjectAuthor(NamedTuple):
     @classmethod
     def _extract_author_old_variant(cls, info: dict) -> List["PyPiProjectAuthor"]:
         author_name = info["author"]
-        author = cls(name=author_name, email=info.get("author_email", ""))
+        author = cls(name=author_name, email=info.get("author_email") or "")
         return [author]
 
     @classmethod

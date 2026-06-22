@@ -1,6 +1,6 @@
 <div class="row row-cols">
     <div class="col-sm-3 text-center text-sm-start">
-        <p>(c) 2021-22 by Erik Kalkoken</p>
+        <p>(c) {{ settings.SITE_COPYRIGHT }} by {{ settings.SITE_AUTHOR }}</p>
     </div>
 
     <div class="col-sm-6 text-center">
@@ -11,6 +11,6 @@
     </div>
 
     <div class="col-sm-3 text-center text-sm-end">
-        <p>{{ settings.SITE_NAME }} v{{ settings.APPDIR_VERSION }}</p>
+        <p>{{ settings.SITE_NAME }} v{{ settings.SITE_VERSION }}</p>
     </div>
 </div>
