@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [2.0.0] - 2026-06-22
 
+This release updates the site for Alliance Auth V5 and contains some fixes.
+
 ### Changed
 
 - Replaced django-bootstrap-v5 with django-bootstrap5
