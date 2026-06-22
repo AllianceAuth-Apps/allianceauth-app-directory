@@ -15,7 +15,7 @@ MODULE_PATH = "catalog.core.pypi"
 
 
 @override_settings(AUTHOR_MAPPING={"Erik Kalkoken": ["erik"]})
-class TestPyPiAuthor(TestCase):
+class TestPyPiAuthor_CreateListFromInfo(TestCase):
     def test_should_create_from_old_variant(self):
         # given
         info = {"author": "Erik Kalkoken", "author_email": "kalkoken87@gmail.com"}
@@ -103,8 +103,18 @@ class TestPyPiAuthor(TestCase):
         self.assertEqual(obj.name, "Erik Kalkoken")
         self.assertEqual(obj.email, "kalkoken87@gmail.com")
 
+    def test_should_handle_null_email(self):
+        # given
+        info = {"author": "Erik Kalkoken", "author_email": None}
+        # when
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+        # then
+        obj = result[0]
+        self.assertEqual(obj.name, "Erik Kalkoken")
+        self.assertEqual(obj.email, "")
 
-class TestPyPiProjectInfo(TestCase):
+
+class TestPyPiProjectInfo_CreateFromPypiInfo(TestCase):
     def test_should_create_from_variant_a_info(self):
         # given
         info = pypi_projects["variant_a"]["info"]
@@ -202,7 +212,7 @@ class TestPyPiProjectInfo(TestCase):
         self.assertEqual(result.summary, "")
 
 
-class TestPyPiProjectInfoExtractLicense(TestCase):
+class TestPyPiProjectInfo_ExtractLicenseFromPypiInfo(TestCase):
     def test_should_extract_license_from_info(self):
         # given
         info = pypi_projects["variant_a"]["info"]
@@ -250,7 +260,7 @@ class TestPyPiProjectInfoExtractLicense(TestCase):
                 self.assertEqual(result, expected)
 
 
-class TestPyPi(NoSocketsTestCase):
+class TestPyPi_ProjectInfo(NoSocketsTestCase):
     @pook.on
     def test_should_return_infos_for_variant_a(self):
         # given

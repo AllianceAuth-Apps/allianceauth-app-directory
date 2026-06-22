@@ -284,7 +284,7 @@ class AppListView(ListView):
             title = f"Apps maintained by {maintainer_name}"
 
         else:
-            category = self.kwargs.get("category", "")
+            category = self.kwargs.get("category") or ""
             if category in SpecialCategory.values:
                 special_category = SpecialCategory(category)
                 title = special_category.label

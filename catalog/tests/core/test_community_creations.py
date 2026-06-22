@@ -12,11 +12,11 @@ PACKAGE_PATH = "appdir.catalog.core"
 md_text = """
 # Repos
 
-## Alpha
+## Alpha<a name="alpha"></a>
 - [colcrunch / fittings](https://gitlab.com/colcrunch/fittings) - abc.
 - [Erik Kalkoken / aa-freight](https://gitlab.com/ErikKalkoken/aa-freight.git) - efg
 
-## Bravo
+## Bravo<a name="bravo"></a>
 - [Erik Kalkoken / aa-moonmining](https://gitlab.com/ErikKalkoken/aa-moonmining) - hij
 """
 

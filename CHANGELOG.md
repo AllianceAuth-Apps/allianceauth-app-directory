@@ -9,10 +9,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [2.0.0] - 2026-06-22
 
-## Changed
+### Changed
 
 - Replaced django-bootstrap-v5 with django-bootstrap5
 - Updated to Django 5
+
+### Fixed
+
+- Update batch aborts with `KeyError: 'href'`
+- Update batch aborts with `NOT NULL constraint failed: catalog_author.email` when author has no email
 
 ## [1.15.1] - 2024-03-09
 
