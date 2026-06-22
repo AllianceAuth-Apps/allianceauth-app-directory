@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Replaced django-bootstrap-v5 with django-bootstrap5
 - Updated to Django 5
+- Show AAv5 compatibility instead of AAv4
 
 ### Fixed
 
