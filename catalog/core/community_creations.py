@@ -63,6 +63,8 @@ def repositories() -> List[_Repo]:
     response.raise_for_status()
     html = markdown.markdown(response.text)
     root = lxml.html.fromstring(html)
-    urls = [element.attrib["href"] for element in root.iter() if element.tag == "a"]
+    urls = [
+        element.attrib["href"] for element in root.iter() if "href" in element.attrib
+    ]
     b = blacklist()
     return [o for o in _Repo.create_from_urls(urls) if o.name not in b]

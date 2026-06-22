@@ -33,7 +33,7 @@ class SpecialCategory(TextChoices):
     MY_APPS = "my-apps", "My Apps"
     TOP_RATED = "top-rated", "Top Rated"
     NEW_APPS = "new-apps", "Newly added"
-    AA4 = "aa4", "AA 4 compatible"
+    AA5 = "aa5", "AA v5 compatible"
     UNVERIFIED = "unverified", "Unverified"
 
     @property
@@ -210,8 +210,8 @@ class AppListView(ListView):
         if category == SpecialCategory.UNVERIFIED:
             return apps_qs.filter_unverified()
 
-        if category == SpecialCategory.AA4:
-            return apps_qs.filter_aa4_compatible()
+        if category == SpecialCategory.AA5:
+            return apps_qs.filter_aa5_compatible()
 
         return apps_qs
 
@@ -232,7 +232,7 @@ class AppListView(ListView):
 
         context["all_apps_count"] = App.objects.count()
         context["new_apps_count"] = App.objects.filter_new_apps().count()
-        context["aa4_apps_count"] = App.objects.filter_aa4_compatible().count()
+        context["aa5_apps_count"] = App.objects.filter_aa5_compatible().count()
         context["unverified_apps_count"] = App.objects.filter_unverified().count()
         my_apps_count = (
             App.objects.filter_user_apps(self.request.user).count()
@@ -284,7 +284,7 @@ class AppListView(ListView):
             title = f"Apps maintained by {maintainer_name}"
 
         else:
-            category = self.kwargs.get("category", "")
+            category = self.kwargs.get("category") or ""
             if category in SpecialCategory.values:
                 special_category = SpecialCategory(category)
                 title = special_category.label

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [2.0.0] - 2026-06-22
+
+This release updates the site for Alliance Auth V5 and contains some fixes.
+
+### Changed
+
+- Replaced django-bootstrap-v5 with django-bootstrap5
+- Updated to Django 5
+- Show AAv5 compatibility instead of AAv4
+
+### Fixed
+
+- Update batch aborts with `KeyError: 'href'`
+- Update batch aborts with `NOT NULL constraint failed: catalog_author.email` when author has no email
+
 ## [1.15.1] - 2024-03-09
 
 ## Fixed
