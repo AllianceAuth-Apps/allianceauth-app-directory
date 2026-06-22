@@ -15,7 +15,7 @@ ALLOWED_HOSTS = []
 # Basic site infos
 SITE_NAME = "Alliance Auth Apps"
 SITE_AUTHOR = "Erik Kalkoken"
-APPDIR_VERSION = "1.15.1"
+APPDIR_VERSION = "2.0.0dev1"
 SITE_DESCRIPTION = "Quickly find the apps you are looking for, discover new and interesting apps for your Alliance Auth installation or give developers feedback on their work by writing a review."
 SITE_URL = "https://apps.allianceauth.org"
 
@@ -29,7 +29,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
-    "bootstrap5",
+    "django_bootstrap5",
     "esi",
     "django_starfield",
     "eve_auth",

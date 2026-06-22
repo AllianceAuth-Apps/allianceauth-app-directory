@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## UNRELEASED
 
+## [2.0.0] - 2026-06-22
+
+## Changed
+
+- Replaced django-bootstrap-v5 with django-bootstrap5
+- Updated to Django 5
+
 ## [1.15.1] - 2024-03-09
 
 ## Fixed

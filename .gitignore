@@ -23,3 +23,5 @@ appdir_supervisor.conf
 media/uploads/
 temp/
 .idea/
+.env
+.temp/
