@@ -1,8 +1,11 @@
-import requests_mock
+from http import HTTPStatus
 
-from django.test import TestCase, override_settings
+import pook
+
+from django.test import override_settings
 
 from catalog.core import community_creations
+from catalog.tests.helpers import NoSocketsTestCase
 
 PACKAGE_PATH = "appdir.catalog.core"
 
@@ -18,17 +21,19 @@ md_text = """
 """
 
 
-@requests_mock.Mocker()
-class TestCommunityCreations(TestCase):
-    def test_should_identify_all_repos(self, request_mocker):
+class TestCommunityCreations(NoSocketsTestCase):
+    @pook.on
+    def test_should_identify_all_repos(self):
         # given
-        request_mocker.register_uri(
-            "GET",
+        pook.get(
             "https://gitlab.com/allianceauth/community-creations/-/raw/master/README.md",
-            text=md_text,
+            reply=HTTPStatus.OK,
+            response_body=md_text,
         )
+
         # when
         result = community_creations.repositories()
+
         # then
         repos = {obj.name: obj for obj in result}
         self.assertSetEqual(
@@ -36,15 +41,18 @@ class TestCommunityCreations(TestCase):
         )
 
     @override_settings(BLACKLIST=["aa-freight"])
-    def test_should_ignore_repos_from_blacklist(self, request_mocker):
+    @pook.on
+    def test_should_ignore_repos_from_blacklist(self):
         # given
-        request_mocker.register_uri(
-            "GET",
+        pook.get(
             "https://gitlab.com/allianceauth/community-creations/-/raw/master/README.md",
-            text=md_text,
+            reply=HTTPStatus.OK,
+            response_body=md_text,
         )
+
         # when
         result = community_creations.repositories()
+
         # then
         repos = {obj.name: obj for obj in result}
         self.assertSetEqual(set(repos.keys()), {"fittings", "aa-moonmining"})

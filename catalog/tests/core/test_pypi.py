@@ -1,12 +1,14 @@
 import datetime as dt
 from copy import deepcopy
+from http import HTTPStatus
 
-import requests_mock
+import pook
 from pytz import utc
 
 from django.test import TestCase, override_settings
 
 from catalog.core import pypi
+from catalog.tests.helpers import NoSocketsTestCase
 from catalog.tests.testdata.load_pypi import pypi_projects
 
 MODULE_PATH = "catalog.core.pypi"
@@ -248,15 +250,19 @@ class TestPyPiProjectInfoExtractLicense(TestCase):
                 self.assertEqual(result, expected)
 
 
-class TestPyPi(TestCase):
-    @requests_mock.Mocker()
-    def test_should_return_infos_for_variant_a(self, request_mocker):
+class TestPyPi(NoSocketsTestCase):
+    @pook.on
+    def test_should_return_infos_for_variant_a(self):
         # given
-        request_mocker.register_uri(
-            "GET", "https://pypi.org/pypi/dummy/json", json=pypi_projects["variant_a"]
+        pook.get(
+            "https://pypi.org/pypi/dummy/json",
+            reply=HTTPStatus.OK,
+            response_json=pypi_projects["variant_a"],
         )
+
         # when
         result = pypi.project_info("dummy")
+
         # then
         self.assertEqual(
             result.first_published, dt.datetime(2020, 2, 12, 14, 18, 24, tzinfo=utc)
@@ -265,14 +271,18 @@ class TestPyPi(TestCase):
             result.last_published, dt.datetime(2021, 5, 22, 16, 31, 12, tzinfo=utc)
         )
 
-    @requests_mock.Mocker()
-    def test_should_return_infos_for_variant_b(self, request_mocker):
+    @pook.on
+    def test_should_return_infos_for_variant_b(self):
         # given
-        request_mocker.register_uri(
-            "GET", "https://pypi.org/pypi/dummy/json", json=pypi_projects["variant_b"]
+        pook.get(
+            "https://pypi.org/pypi/dummy/json",
+            reply=HTTPStatus.OK,
+            response_json=pypi_projects["variant_b"],
         )
+
         # when
         result = pypi.project_info("dummy")
+
         # then
         self.assertEqual(
             result.first_published, dt.datetime(2020, 2, 12, 14, 18, 24, tzinfo=utc)
@@ -301,8 +311,8 @@ class TestPyPi(TestCase):
         # then
         self.assertEqual(result, "&lt;script&gt;evil()&lt;/script&gt;")
 
-    @requests_mock.Mocker()
-    def test_should_return_all_projects(self, request_mocker):
+    @pook.on
+    def test_should_return_all_projects(self):
         # given
         html = """
             <body>
@@ -311,7 +321,12 @@ class TestPyPi(TestCase):
                 <a href="#">Charlie</a>
             </body>
         """
-        request_mocker.register_uri("GET", "https://pypi.org/simple/", text=html)
+        pook.get(
+            "https://pypi.org/simple/",
+            reply=HTTPStatus.OK,
+            response_body=html,
+        )
+
         # when
         result = pypi.projects()
         # then
