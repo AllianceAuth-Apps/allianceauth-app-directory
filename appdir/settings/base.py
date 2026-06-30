@@ -18,7 +18,7 @@ SITE_COPYRIGHT = "2021-26"
 SITE_DESCRIPTION = "Quickly find the apps you are looking for, discover new and interesting apps for your Alliance Auth installation or give developers feedback on their work by writing a review."
 SITE_NAME = "Alliance Auth Apps"
 SITE_URL = "https://apps.allianceauth.org"
-SITE_VERSION = "2.0.0"
+SITE_VERSION = "2.0.1"
 
 # Application definition
 

@@ -1,13 +1,8 @@
 # Alliance Auth Apps
 
-This is the repository for the website "Alliance Auth Apps".
+This is the repository for the website: Alliance Auth Apps.
 
-[![release](https://img.shields.io/badge/release-1.9.5-orange)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
-[![python](https://img.shields.io/badge/python-3.11-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
-[![django](https://img.shields.io/badge/django-4.2-blue)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory)
-[![pipeline](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/badges/master/pipeline.svg)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/pipelines)
-[![coverage report](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/badges/master/coverage.svg)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/commits/master)
-[![license](https://img.shields.io/badge/license-MIT-green)](https://gitlab.com/ErikKalkoken/allianceauth-app-directory/-/blob/master/LICENSE)
+[![CI/CD Pipeline](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/actions/workflows/ci-ci.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/actions/workflows/ci-ci.yaml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
@@ -27,7 +22,7 @@ The purpose of this website is:
 - Allow users to discover new and interesting apps
 - Allow users to give feedback on apps
 
-The live website canbe found here: [Alliance Auth Apps](https://apps.allianceauth.org/)
+The live website can be found here: [Alliance Auth Apps](https://apps.allianceauth.org/)
 
 ## Key features
 
@@ -93,7 +88,7 @@ python3.11 -m venv venv
 source venv/bin/activate
 pip install -U pip setuptools
 pip install wheel
-git clone https://gitlab.com/ErikKalkoken/allianceauth-app-directory.git appdir
+git clone https://github.com/AllianceAuth-Apps/allianceauth-app-directory.git appdir
 cd appdir
 pip install -r requirements.txt
 ```
