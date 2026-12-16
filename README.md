@@ -1,6 +1,6 @@
 # Alliance Auth Apps
 
-This is the repository for the website: Alliance Auth Apps.
+The independent directory of community apps for Alliance Auth.
 
 [![CI/CD Pipeline](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/actions/workflows/ci-ci.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/actions/workflows/ci-ci.yaml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)

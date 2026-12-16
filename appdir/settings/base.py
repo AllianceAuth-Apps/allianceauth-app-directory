@@ -15,7 +15,11 @@ ALLOWED_HOSTS = []
 # Basic site infos
 SITE_AUTHOR = "Erik Kalkoken"
 SITE_COPYRIGHT = "2021-26"
-SITE_DESCRIPTION = "Quickly find the apps you are looking for, discover new and interesting apps for your Alliance Auth installation or give developers feedback on their work by writing a review."
+SITE_TAGLINE = "The independent directory of community apps for Alliance Auth"
+SITE_DESCRIPTION = (
+    f"{SITE_TAGLINE}. Find and discover apps for your installation, "
+    "or give developers feedback by writing a review."
+)
 SITE_NAME = "Alliance Auth Apps"
 SITE_URL = "https://apps.allianceauth.org"
 SITE_VERSION = "2.0.1"
