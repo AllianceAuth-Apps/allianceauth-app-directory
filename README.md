@@ -1,143 +1,165 @@
-# Alliance Auth Apps
+<div align="center">
+
+<h1>Alliance Auth Apps</h1>
+
+[![python](https://img.shields.io/badge/python-3.11-blue)](https://www.python.org/)
+[![django](https://img.shields.io/badge/django-5.2-blue)](https://www.djangoproject.com/)
+[![CI/CD](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/actions/workflows/ci-ci.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/actions/workflows/ci-ci.yaml)
 
 The independent directory of community apps for Alliance Auth.
 
-[![CI/CD Pipeline](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/actions/workflows/ci-ci.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/actions/workflows/ci-ci.yaml)
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+**[Visit the site](https://apps.allianceauth.org/)** · **[Installation](#installation)** · **[FAQ](https://apps.allianceauth.org/faq)** · **[Change Log](CHANGELOG.md)**
 
-## Contents
+<img src="https://raw.githubusercontent.com/AllianceAuth-Apps/allianceauth-app-directory/master/assets/app_list.png" width="700" alt="Alliance Auth Apps list of all apps">
+<br><br>
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Installation](#installation-guide)
-- [Contributions](#contributions)
-- [Change Log](CHANGELOG.md)
+</div>
 
-## Overview
+## Features
 
-The purpose of this website is:
+- **App catalog**: Browse all community apps and filter them, e.g. by category or author
+- **Search**: Find apps by name, description, author or maintainer
+- **App details**: See description, version, license and requirements at a glance
+- **Dependencies**: See how apps depend on each other
+- **Add your own app**: List your app in the directory
+- **Verified ownership**: Admins confirm the owner of an app before it goes public
 
-- Allow users to quickly find the Allianceauth community app they are looking for
-- Allow users to discover new and interesting apps
-- Allow users to give feedback on apps
+## Limitations
 
-The live website can be found here: [Alliance Auth Apps](https://apps.allianceauth.org/)
+- **PyPI only**: Apps need an entry on PyPI, because that is where the app details come from
+- **No installation**: The site lists apps. To install one, follow the instructions of that app.
+- **AA v5 compatibility is not tested**: It is based on the Django 5.2 classifier the app has on PyPI
 
-## Key features
+## Installation
 
-- Users can browse the app catalog by category
-- Users can search the app catalog by key word
-- Users can see all relevant details of an apps at a glance
-- Users can sign-up with their Eve accounts
-- Users can submit reviews for apps (required login)
-- Users can submit their apps to the catalog (requires login)
-- App maintainers can post replies to reviews
+This guide sets up your own instance of the site on an Ubuntu server. It uses `apps.example.com` as domain, please replace it with your own.
 
-## Installation guide
+### Step 1 - Install system packages
 
-This guide is for installing this website for production use on Ubuntu 16.04+.
-
-### Linux Distribution
-
-You need the following packages installed on Ubuntu:
+You need Python 3.11 and MySQL 8.0.11 or newer. If your Ubuntu version does not offer Python 3.11, you need to install it from another source.
 
 ```shell
-sudo apt install build-essentials libmysqlclient-dev
+sudo apt install python3.11 python3.11-dev python3.11-venv build-essential pkg-config libmysqlclient-dev mysql-server git supervisor
 ```
 
-### Eve Online app
+### Step 2 - Create an Eve Online app
 
-Create a Eve app on developer.eveonline.com.
+Create an app on [developers.eveonline.com](https://developers.eveonline.com/) with these settings:
 
 - Type: Authentication only
-- Callback: `https://my-app.example.com/sso/callback`
+- Callback: `https://apps.example.com/sso/callback`
 
-### Database
+### Step 3 - Create the database
 
-Create a database for the app on mysql:
+Run these statements in MySQL with your own password:
 
 ```sql
 CREATE USER 'allianceauth_appdir'@'localhost' IDENTIFIED BY 'PASSWORD';
 CREATE DATABASE allianceauth_appdir CHARACTER SET utf8mb4;
-GRANT ALL PRIVILEGES ON allianceauth_appdir . * TO 'allianceauth_appdir'@'localhost';
+GRANT ALL PRIVILEGES ON allianceauth_appdir.* TO 'allianceauth_appdir'@'localhost';
 ```
 
-### OS
+### Step 4 - Create the user and folders
 
-Install Python 3.11:
-
-```shell
-sudo apt install python3.11 python3.11-dev python3.11-venv
-```
-
-Create a dedicated user for the website:
+Create a dedicated user for the site:
 
 ```shell
 sudo adduser --disabled-login appdir
 ```
 
-### Django server
-
-Switch to the new user and create a venv in the home folder:
+Create the folders for static files and uploaded icons:
 
 ```shell
-sudo su appdir
-cd ~
+sudo mkdir -p /var/www/appdir/static /var/www/appdir/media
+```
+
+Give the new user ownership of the folders:
+
+```shell
+sudo chown -R appdir:appdir /var/www/appdir
+```
+
+### Step 5 - Install the site
+
+Switch to the new user:
+
+```shell
+sudo su - appdir
+```
+
+Create and activate a virtual environment:
+
+```shell
 python3.11 -m venv venv
 source venv/bin/activate
-pip install -U pip setuptools
-pip install wheel
+```
+
+Download the site:
+
+```shell
 git clone https://github.com/AllianceAuth-Apps/allianceauth-app-directory.git appdir
 cd appdir
+```
+
+Install the Python packages:
+
+```shell
+pip install -U pip setuptools wheel
 pip install -r requirements.txt
+pip install mysqlclient gunicorn
 ```
 
-Create the local settings by copying and modifying the example file:
+### Step 6 - Configure the site
+
+Create your local settings and URLs from the example files:
 
 ```shell
-cd appdir/settings
-cp local_example.py local.py
+cp appdir/settings/local_example.py appdir/settings/local.py
+cp appdir/urls/local_example.py appdir/urls/local.py
 ```
 
-Create the local urls file by copying and modifying the example file:
+Then edit `appdir/settings/local.py`:
 
-```shell
-cd ../urls
-cp local_example.py local.py
+- Set `SECRET_KEY` to a long random value
+- Enable `DATABASES` and enter your database password
+- Enter the client ID, client secret and callback URL of your Eve Online app
+- Add or change these settings:
+
+```python
+ALLOWED_HOSTS = ["apps.example.com"]
+CSRF_TRUSTED_ORIGINS = ["https://apps.example.com"]
+SITE_URL = "https://apps.example.com"
+STATIC_ROOT = "/var/www/appdir/static"
+MEDIA_ROOT = "/var/www/appdir/media"
+ESI_USER_CONTACT_EMAIL = "you@example.com"
 ```
 
-Install additional packages for production:
+See [Settings](#settings) for more options.
 
-```shell
-pip install mysqlclient
-pip install gunicorn
-```
+### Step 7 - Prepare the database and static files
 
-Create the folder for the static files and give ownership to the Django app:
-
-```shell
-sudo mkdir /var/www/appdir
-chown appdir:appdir /var/www/appdir
-```
-
-Run migrations & collectstatic
+Run these commands in `/home/appdir/appdir`:
 
 ```shell
 python manage.py migrate
+python manage.py createcachetable
 python manage.py collectstatic
 ```
 
-### Supervisor
+Create your admin user:
 
-Setup the Django server to run via supervisor.
+```shell
+python manage.py createsuperuser
+```
 
-Create a configuration file for supervisor named `appdir_supervisor.conf` in `/home/appdir/appdir`:
+### Step 8 - Set up Supervisor
 
-```config
+Create the file `/home/appdir/appdir/appdir_supervisor.conf`:
+
+```ini
 [program:appdir]
 directory=/home/appdir/appdir
-command=/home/appdir/venv/bin/gunicorn --bind 0.0.0.0:8200 appdir.wsgi
+command=/home/appdir/venv/bin/gunicorn --bind 127.0.0.1:8000 appdir.wsgi
 user=appdir
 autostart=true
 autorestart=true
@@ -147,41 +169,81 @@ stderr_logfile=/home/appdir/appdir/log/gunicorn.err.log
 stdout_logfile=/home/appdir/appdir/log/gunicorn.out.log
 ```
 
-Add the new configuration to supervisor by creating a symbolic link and enable the configuration:
+Switch back to your normal user:
+
+```shell
+exit
+```
+
+Link the configuration:
 
 ```shell
 sudo ln -s /home/appdir/appdir/appdir_supervisor.conf /etc/supervisor/conf.d/
-sudo supervisorctl reload
 ```
 
-### NGINX
+Start the site:
 
-Appdir specific configuration:
+```shell
+sudo supervisorctl update
+```
+
+### Step 9 - Set up the web server
+
+Use either NGINX or Apache.
+
+> [!NOTE]
+> The examples don't include HTTPS. You need to add a certificate for your domain, e.g. with [Certbot](https://certbot.eff.org/).
+
+<details>
+<summary>NGINX</summary>
 
 ```nginx
-# Ignore missing favicon
-location = /favicon.ico { access_log off; log_not_found off; }
+server {
+    listen 80;
+    server_name apps.example.com;
 
-# Alias for static files
-location /static {
-    alias /var/www/myapp/static;
-    autoindex off;
-}
+    location = /favicon.ico { access_log off; log_not_found off; }
 
-# Set gunicorn as proxy
-location / {
-    include proxy_params;
-    proxy_pass http://127.0.0.1:8000;
+    location = /robots.txt {
+        alias /var/www/appdir/static/robots.txt;
+    }
+
+    location /static/ {
+        alias /var/www/appdir/static/;
+        autoindex off;
+    }
+
+    location /media/ {
+        alias /var/www/appdir/media/;
+        autoindex off;
+    }
+
+    location / {
+        include proxy_params;
+        proxy_pass http://127.0.0.1:8000;
+    }
 }
 ```
 
-### Apache2
+</details>
+
+<details>
+<summary>Apache</summary>
+
+Enable the proxy modules:
+
+```shell
+sudo a2enmod proxy proxy_http
+```
+
+Then add the site:
 
 ```apache
 <VirtualHost *:80>
-    ServerName allianceauth-apps.local # Change to your URL
+    ServerName apps.example.com
 
     ProxyPassMatch ^/static !
+    ProxyPassMatch ^/media !
     ProxyPassMatch ^/robots.txt !
 
     ProxyPass / http://127.0.0.1:8000/
@@ -189,20 +251,93 @@ location / {
 
     ProxyPreserveHost On
 
-    Alias "/robots.txt" "/var/www/myapp/static/robots.txt"
-    Alias "/static" "/var/www/myapp/static/"
+    Alias "/robots.txt" "/var/www/appdir/static/robots.txt"
+    Alias "/static/" "/var/www/appdir/static/"
+    Alias "/media/" "/var/www/appdir/media/"
 
-    <Directory "/var/www/myapp/static/">
+    <Directory "/var/www/appdir/">
         Require all granted
     </Directory>
-
-    <Location "/robots.txt">
-        SetHandler None
-        Require all granted
-    </Location>
 </VirtualHost>
 ```
 
-## Contributions
+</details>
 
-This website is open source. Contributions and feedback are very welcome!
+### Step 10 - Add the first apps
+
+Log in to `https://apps.example.com/admin/` with your admin user. Create at least one category and mark it as default.
+
+Then switch to the `appdir` user and load the apps:
+
+```shell
+/home/appdir/venv/bin/python /home/appdir/appdir/manage.py appdir_run_batch
+```
+
+New apps stay hidden until you confirm them. To do that, select them on the admin site and run the action "Confirm selected apps".
+
+To keep the apps up to date, add the batch to the crontab of the `appdir` user. This example runs it once a day:
+
+```text
+0 4 * * * /home/appdir/venv/bin/python /home/appdir/appdir/manage.py appdir_run_batch --silent
+```
+
+## Updating
+
+Check the [change log](CHANGELOG.md) first. Then switch to the `appdir` user:
+
+```shell
+sudo su - appdir
+```
+
+Update the site:
+
+```shell
+source venv/bin/activate
+cd appdir
+git pull
+pip install -U -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic
+```
+
+Switch back to your normal user with `exit` and restart the site:
+
+```shell
+sudo supervisorctl restart appdir
+```
+
+## Permissions
+
+Name | Purpose | Code
+-- | -- | --
+Can confirm app ownership | See unverified apps and confirm their ownership | `catalog.can_confirm_ownership`
+
+## Settings
+
+Name | Description | Default
+-- | -- | --
+`AUTHOR_MAPPING` | Merges different names of an author into one, e.g. `{"Main Name": ["other name"]}` | `{}`
+`BLACKLIST` | List of PyPI names of apps that can not be added | Not set
+`DEPENDENCIES_HIGHLIGHT_STYLE` | Highlight style on the Dependencies page | `"warning"`
+`ESI_USER_CONTACT_EMAIL` | Contact email sent with requests to the Eve Online API. Set this to your own address. | Maintainer's address
+`SITE_URL` | URL of your site, without a trailing slash | `"https://apps.allianceauth.org"`
+
+## Management Commands
+
+Name | Description
+-- | --
+`appdir_import_pypi` | Add one or more apps by their PyPI name. These apps are verified automatically.
+`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI.
+
+> [!TIP]
+> Run any command with `-h` to see all options.
+
+## Support & Contribution
+
+For bugs and feature requests, please open an [issue](https://github.com/AllianceAuth-Apps/allianceauth-app-directory/issues). For questions, join our [Discord](https://discord.gg/zmh52wnfvM) server.
+
+Contributions are welcome! Please discuss your idea on Discord first. To run the tests, install [tox](https://tox.wiki/) and run `tox`.
+
+## Credits
+
+"EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf.
