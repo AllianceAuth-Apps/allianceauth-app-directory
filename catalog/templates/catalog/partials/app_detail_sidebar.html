@@ -91,7 +91,7 @@
         {% if user not in object.maintainers.all %}
             {% if user_has_review %}
                 <p class="text-muted">Thank you for your feedback!</p>
-            {% else %}
+            {% elif object.is_verified %}
                 <a id="btnAddReview" class="btn btn-outline-primary" href="{% url 'review-create' object.pypi_name %}" role="button">Add review</a>
             {% endif %}
         {% endif %}

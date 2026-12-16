@@ -21,6 +21,7 @@ The independent directory of community apps for Alliance Auth.
 - **Search**: Find apps by name, description, author or maintainer
 - **App details**: See description, version, license and requirements at a glance
 - **Dependencies**: See how apps depend on each other
+- **Reviews**: Rate apps and give feedback to maintainers
 - **Add your own app**: List your app in the directory
 - **Verified ownership**: Admins confirm the owner of an app before it goes public
 

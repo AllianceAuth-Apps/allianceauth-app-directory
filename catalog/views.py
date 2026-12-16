@@ -15,6 +15,7 @@ from django.db.models.functions import Lower
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.utils.functional import cached_property
 from django.views.generic.base import TemplateView, View
 from django.views.generic.detail import DetailView, SingleObjectMixin
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
@@ -412,22 +413,29 @@ class ReviewCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
 
     model = Review
     form_class = ReviewForm
-    page_view = "Add review"
+    page_title = "Add review"
 
-    def get_initial(self):
-        """Preselect the app given in the URL."""
-        app = get_object_or_404(App, pypi_name=self.kwargs.get("slug"))
-        return {"app": app}
+    @cached_property
+    def reviewed_app(self) -> App:
+        """Return the app from the URL, if the user can review it."""
+        user = self.request.user
+        return get_object_or_404(
+            App.objects.filter(is_verified=True)
+            .exclude(maintainers=user)
+            .exclude(reviews__author=user),
+            pypi_name=self.kwargs["slug"],
+        )
 
     def form_valid(self, form):
         """Save the review with the current user as author."""
+        form.instance.app = self.reviewed_app
         form.instance.author = self.request.user
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         """Add the reviewed app to the context."""
         context = super().get_context_data(**kwargs)
-        context["app"] = get_object_or_404(App, pypi_name=self.kwargs.get("slug"))
+        context["app"] = self.reviewed_app
         return context
 
 
@@ -455,20 +463,26 @@ class ReviewReplyCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
     form_class = ReviewReplyForm
     page_title = "Reply to review"
 
-    def get_initial(self):
-        """Preselect the review given in the URL."""
-        review = get_object_or_404(Review, pk=self.kwargs.get("pk"))
-        return {"review": review}
+    @cached_property
+    def review(self) -> Review:
+        """Return the review from the URL, if the user can reply to it."""
+        return get_object_or_404(
+            Review,
+            pk=self.kwargs["pk"],
+            app__maintainers=self.request.user,
+            reply__isnull=True,
+        )
 
     def form_valid(self, form):
         """Save the reply with the current user as author."""
+        form.instance.review = self.review
         form.instance.author = self.request.user
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         """Add the related review to the context."""
         context = super().get_context_data(**kwargs)
-        context["review"] = get_object_or_404(Review, pk=self.kwargs.get("pk"))
+        context["review"] = self.review
         return context
 
 
@@ -484,9 +498,9 @@ class ReviewReviewDeleteView(AddPageTitleMixin, LoginRequiredMixin, DeleteView):
         return f"{url}?tab=reviews"
 
     def get_queryset(self):
-        """Return only replies that the current user has created."""
+        """Return only replies to reviews of apps that the current user maintains."""
         qs = super().get_queryset()
-        return qs.filter(author=self.request.user)
+        return qs.filter(review__app__maintainers=self.request.user)
 
 
 @staff_member_required

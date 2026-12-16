@@ -17,10 +17,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Replaced black, isort, flake8 and pylint with ruff
 - Dependencies page now uses a fixed version of vis-network from the vendor folder
 
+### Removed
+
+- Dependency django-starfield
+
 ### Fixed
 
 - Confirming app ownership did not work as intended
 - Requirements were not always shown correctly on the admin site
+- Adding, replying to and deleting replies to reviews did not work as intended
+- Add review page aborts with a server error
 - "Browse apps" link on app pages did not return to the right page of a search
 
 ## [2.0.0] - 2026-06-22
