@@ -10,7 +10,7 @@ The independent directory of community apps for Alliance Auth.
 
 **[Visit the site](https://apps.allianceauth.org/)** · **[Installation](#installation)** · **[FAQ](https://apps.allianceauth.org/faq)** · **[Change Log](CHANGELOG.md)**
 
-<img src="https://raw.githubusercontent.com/AllianceAuth-Apps/allianceauth-app-directory/master/assets/app_list.png" width="700" alt="Alliance Auth Apps list of all apps">
+<img src="https://raw.githubusercontent.com/AllianceAuth-Apps/allianceauth-app-directory/main/assets/app_list.png" width="700" alt="Alliance Auth Apps list of all apps">
 <br><br>
 
 </div>
@@ -23,12 +23,6 @@ The independent directory of community apps for Alliance Auth.
 - **Dependencies**: See how apps depend on each other
 - **Add your own app**: List your app in the directory
 - **Verified ownership**: Admins confirm the owner of an app before it goes public
-
-## Limitations
-
-- **PyPI only**: Apps need an entry on PyPI, because that is where the app details come from
-- **No installation**: The site lists apps. To install one, follow the instructions of that app.
-- **AA v5 compatibility is not tested**: It is based on the Django 5.2 classifier the app has on PyPI
 
 ## Installation
 
