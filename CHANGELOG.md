@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - Confirming app ownership did not work as intended
+- Requirements were not always shown correctly on the admin site
 
 ## [2.0.0] - 2026-06-22
 

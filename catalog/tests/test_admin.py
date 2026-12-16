@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.contrib.auth.models import Permission, User
 from django.test import TestCase
@@ -36,6 +38,37 @@ class TestAdminPages(TestCase):
         # then
         self.assertEqual(response.status_code, 200)
 
+    def open_app_change_with_requirements(self, requirements):
+        app = AppFactory(requirements=requirements)
+        return self.client.get(reverse("admin:catalog_app_change", args=[app.id]))
+
+    def test_should_escape_html_in_requirements(self):
+        # when
+        response = self.open_app_change_with_requirements(
+            ['foo; extra == "<img src=x onerror=alert(1)>"']
+        )
+        # then
+        self.assertNotContains(response, "<img src=x")
+        self.assertContains(response, "&lt;img src=x onerror=alert(1)&gt;")
+
+    def test_should_show_requirements_with_curly_braces(self):
+        # when
+        response = self.open_app_change_with_requirements(['foo; extra == "{x}"'])
+        # then
+        self.assertContains(response, "foo; extra == &quot;{x}&quot;")
+
+    def test_should_show_each_requirement_on_its_own_line(self):
+        # when
+        response = self.open_app_change_with_requirements(["alpha", "bravo"])
+        # then
+        self.assertContains(response, "alpha<br>bravo")
+
+    def test_should_show_placeholder_when_no_requirements(self):
+        # when
+        response = self.open_app_change_with_requirements(None)
+        # then
+        self.assertContains(response, "(None)")
+
     def test_should_open_author_changelist(self):
         # when
         response = self.client.get(reverse("admin:catalog_author_changelist"))
@@ -65,13 +98,7 @@ class TestAdminPages(TestCase):
         self.assertEqual(response.status_code, 200)
 
 
-class TestAppAdminConfirmOwnership(TestCase):
-    @classmethod
-    def setUpTestData(cls) -> None:
-        cls.app = AppFactory(is_verified=False)
-        cls.changelist_url = reverse("admin:catalog_app_changelist")
-        cls.change_url = reverse("admin:catalog_app_change", args=[cls.app.id])
-
+class StaffUserMixin:
     def login_staff_user(self, *codenames):
         user = User.objects.create(username="Alfred", is_staff=True)
         permissions = Permission.objects.filter(
@@ -80,6 +107,14 @@ class TestAppAdminConfirmOwnership(TestCase):
         self.assertEqual(permissions.count(), len(codenames))
         user.user_permissions.set(permissions)
         self.client.force_login(user)
+
+
+class TestAppAdminConfirmOwnership(StaffUserMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.app = AppFactory(is_verified=False)
+        cls.changelist_url = reverse("admin:catalog_app_changelist")
+        cls.change_url = reverse("admin:catalog_app_change", args=[cls.app.id])
 
     def submit_confirm_action(self):
         return self.client.post(
@@ -151,3 +186,33 @@ class TestAppAdminConfirmOwnership(TestCase):
         self.assertRedirects(response, self.changelist_url)
         self.app.refresh_from_db()
         self.assertTrue(self.app.is_verified)
+
+
+@patch("catalog.managers.AppQuerySet.bulk_update_from_pypi")
+class TestAppAdminUpdateFromPypi(StaffUserMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.app = AppFactory()
+        cls.changelist_url = reverse("admin:catalog_app_changelist")
+
+    def submit_update_action(self):
+        return self.client.post(
+            self.changelist_url,
+            {"action": "update_from_pypi", ACTION_CHECKBOX_NAME: [self.app.id]},
+        )
+
+    def test_should_not_update_apps_without_change_permission(self, mock_update):
+        # given
+        self.login_staff_user("view_app")
+        # when
+        self.submit_update_action()
+        # then
+        mock_update.assert_not_called()
+
+    def test_should_update_apps_with_change_permission(self, mock_update):
+        # given
+        self.login_staff_user("view_app", "change_app")
+        # when
+        self.submit_update_action()
+        # then
+        mock_update.assert_called_once_with()
