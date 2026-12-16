@@ -1,7 +1,7 @@
 {% extends "catalog/base.html" %}
 
 {% block content %}
-    <h2>{{ page_tile }}</h2>
+    <h2>{{ page_title }}</h2>
 
     {% with review=object.review %}
         {% include "catalog/partials/review.html" %}

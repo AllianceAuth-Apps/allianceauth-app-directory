@@ -8,7 +8,8 @@ from django.db.models import Count
 from django.db.models.functions import Lower
 from django.db.models.query import QuerySet
 from django.http.request import HttpRequest
-from django.utils.html import format_html
+from django.utils.html import format_html_join
+from django.utils.safestring import mark_safe
 
 from .models import App, Author, Category, Classifier, Review
 
@@ -74,6 +75,15 @@ class AppAdmin(admin.ModelAdmin):
     filter_horizontal = ("authors", "maintainers")
     actions = ["update_from_pypi", "bulk_confirm_apps"]
 
+    def has_confirm_ownership_permission(self, request: HttpRequest) -> bool:
+        return request.user.has_perm("catalog.can_confirm_ownership")
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if self.has_confirm_ownership_permission(request):
+            return fields
+        return (*fields, "is_verified")
+
     def formfield_for_manytomany(self, db_field, request, **kwargs):
         if db_field.name == "authors":
             kwargs["queryset"] = Author.objects.order_by(Lower("name"))
@@ -99,16 +109,20 @@ class AppAdmin(admin.ModelAdmin):
 
     @admin.display
     def _requirements(self, obj):
-        return (
-            format_html("<br>".join(obj.requirements)) if obj.requirements else "(None)"
+        if not obj.requirements:
+            return "(None)"
+        return format_html_join(
+            mark_safe("<br>"), "{}", ((req,) for req in obj.requirements)
         )
 
-    @admin.action(description="Update selected apps from PyPI")
+    @admin.action(description="Update selected apps from PyPI", permissions=["change"])
     def update_from_pypi(self, request, queryset):
         queryset.bulk_update_from_pypi()
         self.message_user(request, f"Updated {queryset.count()} apps from PyPI.")
 
-    @admin.action(description="Confirm selected apps")
+    @admin.action(
+        description="Confirm selected apps", permissions=["confirm_ownership"]
+    )
     def bulk_confirm_apps(self, request, queryset):
         queryset.update(is_verified=True)
         self.message_user(request, f"Confirmed {queryset.count()} apps.")

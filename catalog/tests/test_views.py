@@ -1,11 +1,14 @@
+import json
+import re
 from unittest.mock import patch
 from urllib.parse import quote
 
-from django.test import TestCase
+from django.conf import settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
-from catalog.models import App, Review
+from catalog.models import App, Category, Review, ReviewReply
 from catalog.views import AddPageTitleMixin, SpecialCategory
 
 from .testdata.factories import AppFactory, AuthorFactory, CategoryFactory
@@ -315,6 +318,452 @@ class TestReviews(TestCase):
         # then
         self.assertEqual(res.status_code, 404)
         self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+
+
+class TestDependenciesView(TestCase):
+    def fetch_context(self):
+        res = self.client.get(reverse("dependencies"))
+        self.assertEqual(res.status_code, 200)
+        return res.context
+
+    def test_should_return_nodes_and_edge_for_required_app(self):
+        # given
+        category = CategoryFactory(context_style=Category.ContextStyle.SUCCESS)
+        app_1 = AppFactory(name="App 1", summary="alpha", category=category)
+        app_2 = AppFactory(name="App 2", summary="bravo", category=category)
+        app_1.requires.add(app_2)
+        # when
+        context = self.fetch_context()
+        # then
+        self.assertCountEqual(
+            context["nodes"],
+            [
+                {
+                    "id": app_1.pk,
+                    "label": "App 1",
+                    "title": "alpha",
+                    "group": "success",
+                },
+                {
+                    "id": app_2.pk,
+                    "label": "App 2",
+                    "title": "bravo",
+                    "group": "success",
+                },
+            ],
+        )
+        self.assertEqual(context["edges"], [{"from": app_1.pk, "to": app_2.pk}])
+
+    def test_should_return_all_edges_without_duplicate_nodes(self):
+        # given
+        app_1, app_2, app_3 = AppFactory.create_batch(3)
+        app_1.requires.add(app_2, app_3)
+        app_2.requires.add(app_3)
+        # when
+        context = self.fetch_context()
+        # then
+        self.assertCountEqual(
+            [node["id"] for node in context["nodes"]], [app_1.pk, app_2.pk, app_3.pk]
+        )
+        self.assertCountEqual(
+            context["edges"],
+            [
+                {"from": app_1.pk, "to": app_2.pk},
+                {"from": app_1.pk, "to": app_3.pk},
+                {"from": app_2.pk, "to": app_3.pk},
+            ],
+        )
+
+    def test_should_not_include_unrelated_and_unverified_apps(self):
+        # given
+        app_1, app_2 = AppFactory.create_batch(2)
+        app_1.requires.add(app_2)
+        AppFactory()  # has no dependencies
+        unverified_app = AppFactory(is_verified=False)
+        unverified_app.requires.add(app_2)
+        # when
+        context = self.fetch_context()
+        # then
+        self.assertCountEqual(
+            [node["id"] for node in context["nodes"]], [app_1.pk, app_2.pk]
+        )
+        self.assertEqual(context["edges"], [{"from": app_1.pk, "to": app_2.pk}])
+
+    def test_should_return_urls_of_apps(self):
+        # given
+        app_1 = AppFactory(pypi_name="app-1")
+        app_2 = AppFactory(pypi_name="app-2")
+        app_1.requires.add(app_2)
+        # when
+        context = self.fetch_context()
+        # then
+        self.assertEqual(
+            context["urls"],
+            {
+                app_1.pk: reverse("app-detail", args=["app-1"]),
+                app_2.pk: reverse("app-detail", args=["app-2"]),
+            },
+        )
+
+    @override_settings(DEPENDENCIES_HIGHLIGHT_STYLE="danger")
+    def test_should_use_highlight_style_from_settings(self):
+        self.assertEqual(self.fetch_context()["highlight_style"], "danger")
+
+    @override_settings()
+    def test_should_use_default_highlight_style_when_not_set(self):
+        del settings.DEPENDENCIES_HIGHLIGHT_STYLE
+        self.assertEqual(self.fetch_context()["highlight_style"], "warning")
+
+
+class TestAppListLastPage(TestCase):
+    """Test the address stored for the "Browse apps" link on app pages."""
+
+    def fetch_stored_address(self, url: str) -> str:
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, 200)
+        match = re.search(r"appListLastPage = '(.*)';", res.content.decode())
+        self.assertIsNotNone(match)
+        return json.loads(f'"{match[1]}"')  # decodes escapes like JavaScript
+
+    def test_should_store_address_with_multiple_parameters(self):
+        # given
+        AppFactory.create_batch(26, summary="alpha", category=CategoryFactory())
+        url = f"{reverse('app-list')}?search=alpha&page=2"
+        # when
+        result = self.fetch_stored_address(url)
+        # then
+        self.assertEqual(result, url)
+
+    def test_should_store_address_of_category(self):
+        # given
+        url = reverse("app-list", args=[SpecialCategory.ALL_APPS])
+        # when
+        result = self.fetch_stored_address(url)
+        # then
+        self.assertEqual(result, url)
+
+
+class TestAppDetailViewReviewButton(TestCase):
+    def test_should_not_show_button_for_unverified_app(self):
+        # given
+        AppFactory(pypi_name="app-1", is_verified=False)
+        moderator = create_fake_user(
+            1001, "Bruce Wayne", permissions=["catalog.can_confirm_ownership"]
+        )
+        self.client.force_login(moderator)
+        # when
+        res = self.client.get(reverse("app-detail", args=["app-1"]))
+        # then
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, "btnAddReview")
+
+    def test_should_show_button_for_verified_app(self):
+        # given
+        AppFactory(pypi_name="app-1")
+        self.client.force_login(create_fake_user(1001, "Bruce Wayne"))
+        # when
+        res = self.client.get(reverse("app-detail", args=["app-1"]))
+        # then
+        self.assertContains(res, "btnAddReview")
+
+
+class TestReviewCreateView(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.maintainer = create_fake_user(1001, "Bruce Wayne")
+        cls.user = create_fake_user(1002, "Peter Parker")
+        cls.my_app = AppFactory(pypi_name="app-1", maintainers=[cls.maintainer])
+        cls.unverified_app = AppFactory(pypi_name="app-2", is_verified=False)
+
+    def post_review(self, slug: str, **kwargs):
+        data = {"summary": "Great app", "details": "x", "rating": 5, **kwargs}
+        return self.client.post(reverse("review-create", args=[slug]), data)
+
+    def test_should_open_form_with_ratings(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        res = self.client.get(reverse("review-create", args=["app-1"]))
+        # then
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.context["page_title"], "Add review")
+        for rating in range(1, 6):
+            self.assertContains(res, f'value="{rating}"')
+
+    def test_should_show_error_when_rating_is_missing_or_invalid(self):
+        self.client.force_login(self.user)
+        for rating in ("", "0", "6", "x"):
+            with self.subTest(rating=rating):
+                # when
+                res = self.post_review("app-1", rating=rating)
+                # then
+                self.assertEqual(res.status_code, 200)
+                self.assertIn("rating", res.context["form"].errors)
+                self.assertFalse(Review.objects.exists())
+
+    def test_should_create_review_for_app_in_url(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        res = self.post_review("app-1")
+        # then
+        self.assertEqual(res.status_code, 302)
+        review = Review.objects.get()
+        self.assertEqual(res.url, review.get_absolute_url())
+        self.assertEqual(review.app, self.my_app)
+        self.assertEqual(review.author, self.user)
+        self.assertEqual(review.rating, 5)
+
+    def test_should_ignore_app_from_form_data(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        self.post_review("app-1", app=self.unverified_app.pk)
+        # then
+        self.assertEqual(Review.objects.get().app, self.my_app)
+
+    def test_should_not_review_own_app(self):
+        # given
+        self.client.force_login(self.maintainer)
+        # when
+        res = self.post_review("app-1", app=self.my_app.pk)
+        # then
+        self.assertFalse(Review.objects.exists())
+        self.assertEqual(res.status_code, 404)
+
+    def test_should_not_review_unverified_app(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        res = self.post_review("app-2", app=self.unverified_app.pk)
+        # then
+        self.assertFalse(Review.objects.exists())
+        self.assertEqual(res.status_code, 404)
+
+    def test_should_not_review_app_twice(self):
+        # given
+        Review.objects.create(
+            app=self.my_app, author=self.user, summary="first", rating=3
+        )
+        self.client.force_login(self.user)
+        # when
+        res = self.post_review("app-1", app=self.my_app.pk)
+        # then
+        self.assertEqual(res.status_code, 404)
+        self.assertEqual(Review.objects.get().summary, "first")
+
+    def test_should_redirect_when_not_logged_in(self):
+        # when
+        res = self.post_review("app-1", app=self.my_app.pk)
+        # then
+        url = reverse("review-create", args=["app-1"])
+        self.assertRedirects(res, f"{reverse('index')}?next={url}")
+        self.assertFalse(Review.objects.exists())
+
+
+class TestReviewReplyCreateView(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.maintainer = create_fake_user(1001, "Bruce Wayne")
+        cls.other_maintainer = create_fake_user(1002, "Peter Parker")
+        reviewer = create_fake_user(1003, "Clark Kent")
+        my_app = AppFactory(pypi_name="app-1", maintainers=[cls.maintainer])
+        other_app = AppFactory(pypi_name="app-2", maintainers=[cls.other_maintainer])
+        cls.review = Review.objects.create(
+            app=my_app, author=reviewer, summary="summary", rating=3
+        )
+        cls.other_review = Review.objects.create(
+            app=other_app, author=reviewer, summary="summary", rating=3
+        )
+        cls.url = reverse("review-reply-create", args=[cls.review.pk])
+
+    def test_should_not_open_form_when_not_maintainer(self):
+        # given
+        self.client.force_login(self.other_maintainer)
+        # when
+        res = self.client.get(self.url)
+        # then
+        self.assertEqual(res.status_code, 404)
+
+    def test_should_not_create_reply_when_not_maintainer(self):
+        # given
+        self.client.force_login(self.other_maintainer)
+        # when
+        res = self.client.post(self.url, {"details": "x", "review": self.review.pk})
+        # then
+        self.assertFalse(ReviewReply.objects.exists())
+        self.assertEqual(res.status_code, 404)
+
+    def test_should_ignore_review_from_form_data(self):
+        # given
+        self.client.force_login(self.maintainer)
+        # when
+        self.client.post(self.url, {"details": "x", "review": self.other_review.pk})
+        # then
+        reply = ReviewReply.objects.get()
+        self.assertEqual(reply.review, self.review)
+
+    def test_should_create_reply_for_review_in_url(self):
+        # given
+        self.client.force_login(self.maintainer)
+        # when
+        res = self.client.post(self.url, {"details": "x"})
+        # then
+        self.assertRedirects(res, self.review.get_absolute_url())
+        reply = ReviewReply.objects.get()
+        self.assertEqual(reply.review, self.review)
+        self.assertEqual(reply.author, self.maintainer)
+        self.assertEqual(reply.details, "x")
+
+    def test_should_not_allow_second_reply(self):
+        # given
+        ReviewReply.objects.create(
+            review=self.review, author=self.maintainer, details="first"
+        )
+        self.client.force_login(self.maintainer)
+        for method in ("get", "post"):
+            with self.subTest(method=method):
+                # when
+                res = getattr(self.client, method)(
+                    self.url, {"details": "second", "review": self.review.pk}
+                )
+                # then
+                self.assertEqual(ReviewReply.objects.get().details, "first")
+                self.assertEqual(res.status_code, 404)
+
+    def test_should_redirect_when_not_logged_in(self):
+        # when
+        res = self.client.post(self.url, {"details": "x", "review": self.review.pk})
+        # then
+        self.assertRedirects(res, f"{reverse('index')}?next={self.url}")
+        self.assertFalse(ReviewReply.objects.exists())
+
+
+class TestReviewReplyDeleteView(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.maintainer = create_fake_user(1001, "Bruce Wayne")
+        cls.other_maintainer = create_fake_user(1002, "Peter Parker")
+        cls.reply_author = create_fake_user(1003, "Clark Kent")
+        my_app = AppFactory(pypi_name="app-1", maintainers=[cls.maintainer])
+        AppFactory(pypi_name="app-2", maintainers=[cls.other_maintainer])
+        review = Review.objects.create(
+            app=my_app,
+            author=create_fake_user(1004, "Lex Luthor"),
+            summary="summary",
+            rating=3,
+        )
+        cls.reply = ReviewReply.objects.create(
+            review=review, author=cls.reply_author, details="x"
+        )
+        cls.url = reverse("review-reply-delete", args=[cls.reply.pk])
+
+    def test_should_delete_reply_by_someone_else_as_maintainer(self):
+        # given
+        self.client.force_login(self.maintainer)
+        # when
+        res = self.client.post(self.url)
+        # then
+        self.assertRedirects(res, self.reply.get_absolute_url())
+        self.assertFalse(ReviewReply.objects.exists())
+
+    def test_should_not_delete_own_reply_when_not_maintainer(self):
+        # given
+        self.client.force_login(self.reply_author)
+        # when
+        res = self.client.post(self.url)
+        # then
+        self.assertTrue(ReviewReply.objects.exists())
+        self.assertEqual(res.status_code, 404)
+
+    def test_should_not_delete_reply_as_maintainer_of_other_app(self):
+        # given
+        self.client.force_login(self.other_maintainer)
+        # when
+        res = self.client.post(self.url)
+        # then
+        self.assertTrue(ReviewReply.objects.exists())
+        self.assertEqual(res.status_code, 404)
+
+    def test_should_show_title_on_confirmation_page(self):
+        # given
+        self.client.force_login(self.maintainer)
+        # when
+        res = self.client.get(self.url)
+        # then
+        self.assertContains(res, "<h2>Delete reply</h2>", html=True)
+
+
+class TestAppConfirmVerificationView(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+        cls.moderator = create_fake_user(
+            1002, "Peter Parker", permissions=["catalog.can_confirm_ownership"]
+        )
+
+    def setUp(self):
+        self.my_app = AppFactory(pypi_name="app-1", is_verified=False)
+        self.url = reverse("app-confirm", args=[self.my_app.pk])
+
+    def assert_is_verified(self, expected: bool):
+        self.my_app.refresh_from_db()
+        self.assertIs(self.my_app.is_verified, expected)
+
+    def test_should_not_verify_on_get_without_permission(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        res = self.client.get(self.url)
+        # then
+        self.assert_is_verified(False)
+        self.assertEqual(res.status_code, 403)
+
+    def test_should_not_verify_on_get_with_permission(self):
+        # given
+        self.client.force_login(self.moderator)
+        # when
+        res = self.client.get(self.url)
+        # then
+        self.assert_is_verified(False)
+        self.assertEqual(res.status_code, 405)
+
+    def test_should_not_verify_on_post_without_permission(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        res = self.client.post(self.url)
+        # then
+        self.assert_is_verified(False)
+        self.assertEqual(res.status_code, 403)
+
+    def test_should_verify_on_post_with_permission(self):
+        # given
+        self.client.force_login(self.moderator)
+        # when
+        res = self.client.post(self.url)
+        # then
+        self.assertRedirects(res, reverse("app-detail", args=["app-1"]))
+        self.assert_is_verified(True)
+
+    def test_should_not_verify_without_csrf_token(self):
+        # given
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.moderator)
+        # when
+        res = client.post(self.url)
+        # then
+        self.assert_is_verified(False)
+        self.assertEqual(res.status_code, 403)
+
+    def test_should_redirect_when_not_logged_in(self):
+        for method in ("get", "post"):
+            with self.subTest(method=method):
+                # when
+                res = getattr(self.client, method)(self.url)
+                # then
+                self.assertRedirects(res, f"{reverse('index')}?next={self.url}")
+                self.assert_is_verified(False)
 
 
 class TestExportDataView(TestCase):

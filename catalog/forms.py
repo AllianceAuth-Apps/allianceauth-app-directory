@@ -1,7 +1,5 @@
 """Forms for catalog."""
 
-from django_starfield import Stars
-
 from django import forms
 
 from .models import App, Category, Review, ReviewReply
@@ -42,16 +40,20 @@ class AppUpdateForm(AppForm):
 
 
 class ReviewForm(forms.ModelForm):
-    rating = forms.IntegerField(widget=Stars)
+    rating = forms.TypedChoiceField(
+        coerce=int,
+        choices=[
+            ("", "(Select a rating)"),
+            *((n, "★" * n + "☆" * (5 - n)) for n in range(5, 0, -1)),
+        ],
+    )
 
     class Meta:
         model = Review
-        fields = ("summary", "details", "rating", "app")
-        widgets = {"app": forms.HiddenInput()}
+        fields = ("summary", "details", "rating")
 
 
 class ReviewReplyForm(forms.ModelForm):
     class Meta:
         model = ReviewReply
-        fields = ("details", "review")
-        widgets = {"review": forms.HiddenInput()}
+        fields = ("details",)

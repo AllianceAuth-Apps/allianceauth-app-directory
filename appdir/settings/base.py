@@ -36,7 +36,6 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     "django_bootstrap5",
     "esi",
-    "django_starfield",
     "eve_auth",
     "catalog",
 ]

@@ -2,7 +2,6 @@ bleach>=6.4
 Django>=5.2,<6
 django-bootstrap5>=26.1
 django-eve-auth>=2.0.0a1
-django-starfield>=1.0.post2
 lxml>=6.1
 Markdown>=3.10
 Pillow>=12
