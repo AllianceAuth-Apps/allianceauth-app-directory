@@ -1,5 +1,6 @@
 """Views for catalog."""
 
+import contextlib
 import csv
 import logging
 from typing import Any
@@ -40,7 +41,7 @@ class SpecialCategory(TextChoices):
     def subtitle(self) -> str:
         """Return category as subtitle."""
         my_map = {self.TOP_RATED: "Top 10 rated apps"}
-        return my_map[self] if self in my_map else ""
+        return my_map.get(self, "")
 
 
 class AppConfirmVerificationView(LoginRequiredMixin, SingleObjectMixin, View):
@@ -49,6 +50,7 @@ class AppConfirmVerificationView(LoginRequiredMixin, SingleObjectMixin, View):
     model = App
 
     def __init__(self, **kwargs: Any) -> None:
+        """Initialize the view without an object."""
         super().__init__(**kwargs)
         self.object = None
 
@@ -66,10 +68,8 @@ class AddPageTitleMixin:
     def get_context_data(self, **kwargs):
         """Add data to the context."""
         context = super().get_context_data(**kwargs)
-        try:
+        with contextlib.suppress(AttributeError):
             context["page_title"] = self.page_title
-        except AttributeError:
-            pass
         return context
 
 
@@ -100,6 +100,7 @@ class DependenciesView(AddPageTitleMixin, TemplateView):
     page_title = "Dependencies"
 
     def get_context_data(self, **kwargs):
+        """Add nodes and edges of the dependency graph to the context."""
         context = super().get_context_data(**kwargs)
         apps = (
             App.objects.filter(Q(used_by__isnull=False) | Q(requires__isnull=False))
@@ -119,8 +120,9 @@ class DependenciesView(AddPageTitleMixin, TemplateView):
         ]
         edges = []
         for app in apps:
-            for other_app in app.requires.all():
-                edges.append({"from": app.pk, "to": other_app.pk})
+            edges.extend(
+                {"from": app.pk, "to": other_app.pk} for other_app in app.requires.all()
+            )
 
         context["nodes"] = nodes
         context["edges"] = edges
@@ -152,6 +154,7 @@ class AppListView(ListView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
+        """Return apps matching the requested search or filter."""
         apps_qs = (
             super()
             .get_queryset()
@@ -216,6 +219,7 @@ class AppListView(ListView):
         return apps_qs
 
     def get_context_data(self, **kwargs):
+        """Add titles, app counts and filter options to the context."""
         context = super().get_context_data(**kwargs)
 
         title, subtitle = self._calc_titles()
@@ -316,6 +320,7 @@ class AppDetailView(DetailView):
     slug_field = "pypi_name"
 
     def get_queryset(self):
+        """Return only apps that the current user can access."""
         qs = (
             super()
             .get_queryset()
@@ -327,6 +332,7 @@ class AppDetailView(DetailView):
         return qs
 
     def get_context_data(self, **kwargs):
+        """Add reviews, requirements and related apps to the context."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = self.object.name
         context["reviews"] = self.object.reviews.select_related(
@@ -357,10 +363,12 @@ class AppCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
     page_title = "Add new app"
 
     def get_initial(self):
+        """Preselect the default category."""
         default_category = Category.objects.get_default()
         return {"category": default_category}
 
     def form_valid(self, form):
+        """Save the app and add the current user as maintainer."""
         res = super().form_valid(form)
         form.instance.maintainers.add(self.request.user)
         return res
@@ -406,14 +414,17 @@ class ReviewCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
     page_view = "Add review"
 
     def get_initial(self):
+        """Preselect the app given in the URL."""
         app = get_object_or_404(App, pypi_name=self.kwargs.get("slug"))
         return {"app": app}
 
     def form_valid(self, form):
+        """Save the review with the current user as author."""
         form.instance.author = self.request.user
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
+        """Add the reviewed app to the context."""
         context = super().get_context_data(**kwargs)
         context["app"] = get_object_or_404(App, pypi_name=self.kwargs.get("slug"))
         return context
@@ -426,6 +437,7 @@ class ReviewDeleteView(AddPageTitleMixin, LoginRequiredMixin, DeleteView):
     page_title = "Delete review"
 
     def get_success_url(self) -> str:
+        """Return URL to the reviews tab of the app."""
         url = reverse("app-detail", args=[self.object.app.pypi_name])
         return f"{url}?tab=reviews"
 
@@ -443,14 +455,17 @@ class ReviewReplyCreateView(AddPageTitleMixin, LoginRequiredMixin, CreateView):
     page_title = "Reply to review"
 
     def get_initial(self):
+        """Preselect the review given in the URL."""
         review = get_object_or_404(Review, pk=self.kwargs.get("pk"))
         return {"review": review}
 
     def form_valid(self, form):
+        """Save the reply with the current user as author."""
         form.instance.author = self.request.user
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
+        """Add the related review to the context."""
         context = super().get_context_data(**kwargs)
         context["review"] = get_object_or_404(Review, pk=self.kwargs.get("pk"))
         return context
@@ -463,6 +478,7 @@ class ReviewReviewDeleteView(AddPageTitleMixin, LoginRequiredMixin, DeleteView):
     page_title = "Delete reply"
 
     def get_success_url(self) -> str:
+        """Return URL to the reviews tab of the app."""
         url = reverse("app-detail", args=[self.object.review.app.pypi_name])
         return f"{url}?tab=reviews"
 

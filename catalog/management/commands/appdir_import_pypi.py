@@ -15,6 +15,7 @@ class Command(BaseCommand):
     help = "Import apps from PyPI."
 
     def add_arguments(self, parser):
+        """Define the command line arguments."""
         default_category = Category.objects.filter(is_default=True).first()
         parser.add_argument(
             "pypi_name",
@@ -29,6 +30,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        """Import the given apps and skip those that already exist."""
         try:
             category = Category.objects.get(name=options["category"])
         except Category.DoesNotExist:

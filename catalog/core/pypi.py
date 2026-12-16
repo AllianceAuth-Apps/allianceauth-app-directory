@@ -3,7 +3,7 @@
 import datetime as dt
 import logging
 import re
-from typing import List, NamedTuple, Optional, Set, Tuple
+from typing import NamedTuple
 
 import bleach
 import lxml.html
@@ -38,7 +38,7 @@ BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS | {
 
 BLEACH_ALLOWED_ATTRIBUTES = {
     **bleach.ALLOWED_ATTRIBUTES,
-    **{"*": ["src", "alt", "class"]},
+    "*": ["src", "alt", "class"],
 }
 PYPI_ALL_REPOS = "https://pypi.org/simple/"
 
@@ -50,7 +50,7 @@ class PyPiProjectAuthor(NamedTuple):
     email: str
 
     @classmethod
-    def create_list_from_info(cls, info: dict) -> List["PyPiProjectAuthor"]:
+    def create_list_from_info(cls, info: dict) -> list["PyPiProjectAuthor"]:
         """Create list of new objects from info dict as received from the PyPI API."""
 
         if info["author"]:
@@ -61,13 +61,13 @@ class PyPiProjectAuthor(NamedTuple):
         return cls._map_author_names(authors)
 
     @classmethod
-    def _extract_author_old_variant(cls, info: dict) -> List["PyPiProjectAuthor"]:
+    def _extract_author_old_variant(cls, info: dict) -> list["PyPiProjectAuthor"]:
         author_name = info["author"]
         author = cls(name=author_name, email=info.get("author_email") or "")
         return [author]
 
     @classmethod
-    def _extract_author_new_variant(cls, info: dict) -> List["PyPiProjectAuthor"]:
+    def _extract_author_new_variant(cls, info: dict) -> list["PyPiProjectAuthor"]:
         authors_raw = []
         author_email = info["author_email"]
         for part in author_email.split(","):
@@ -99,8 +99,8 @@ class PyPiProjectAuthor(NamedTuple):
 
     @classmethod
     def _map_author_names(
-        cls, authors_raw: List["PyPiProjectAuthor"]
-    ) -> List["PyPiProjectAuthor"]:
+        cls, authors_raw: list["PyPiProjectAuthor"]
+    ) -> list["PyPiProjectAuthor"]:
         authors_clean = []
         inverted_author_mapping = cls._create_inverted_author_mapping()
         for author in authors_raw:
@@ -121,16 +121,16 @@ class PyPiProjectAuthor(NamedTuple):
 class PypiProjectInfo(NamedTuple):
     """Information about a project on PyPI."""
 
-    authors: List[PyPiProjectAuthor]
-    classifiers: List[str]
+    authors: list[PyPiProjectAuthor]
+    classifiers: list[str]
     description: str
     description_content_type: str
-    first_published: Optional[dt.datetime]
+    first_published: dt.datetime | None
     homepage_url: str
-    last_published: Optional[dt.datetime]
+    last_published: dt.datetime | None
     license: str
     name: str
-    requirements: Optional[List[str]]
+    requirements: list[str] | None
     summary: str
     version: str
 
@@ -138,8 +138,8 @@ class PypiProjectInfo(NamedTuple):
     def create_from_pypi_info(
         cls,
         info: dict,
-        first_published: Optional[dt.datetime],
-        last_published: Optional[dt.datetime],
+        first_published: dt.datetime | None,
+        last_published: dt.datetime | None,
     ) -> "PypiProjectInfo":
         """Create new object from info dict as received from the PyPI API."""
         obj = cls(
@@ -185,7 +185,7 @@ class PypiProjectInfo(NamedTuple):
         return ""
 
 
-def project_info(name: str) -> Optional[PypiProjectInfo]:
+def project_info(name: str) -> PypiProjectInfo | None:
     """Fetch project info from PyPI and return in."""
     data = _fetch_from_pypi(name)
     if not data:
@@ -216,7 +216,7 @@ def _fetch_from_pypi(name: str) -> dict:
 
 def _calc_publish_dates(
     data: dict,
-) -> Tuple[Optional[dt.datetime], Optional[dt.datetime]]:
+) -> tuple[dt.datetime | None, dt.datetime | None]:
     releases = list(data["releases"].values())
     upload_times = [
         parse_datetime(release[0]["upload_time"]) for release in releases if release
@@ -239,7 +239,7 @@ def markdown_to_html(markdown_text: str) -> str:
     html = html.replace("<img ", '<img class="img-fluid" ')
     html = html.replace("<table>", '<table class="table">')
     html = html.replace("<a href=", '<a target="_blank" href=')
-    return mark_safe(html)
+    return mark_safe(html)  # noqa: S308 - sanitized by bleach above
 
 
 def unknown_to_html(text: str) -> str:
@@ -248,7 +248,7 @@ def unknown_to_html(text: str) -> str:
     return html
 
 
-def projects() -> Set[str]:
+def projects() -> set[str]:
     """All current PyPI project names"""
     response = requests.get(PYPI_ALL_REPOS, timeout=10)
     response.raise_for_status()
