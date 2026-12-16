@@ -36,7 +36,7 @@
     <script>
         /** Store current full path for potentail use on app details page. */
         document.addEventListener("DOMContentLoaded", function() {
-            sessionStorage.appListLastPage = '{{ request.get_full_path }}';
+            sessionStorage.appListLastPage = '{{ request.get_full_path|escapejs }}';
         });
     </script>
 {% endblock %}

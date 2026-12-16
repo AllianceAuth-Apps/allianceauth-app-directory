@@ -1,3 +1,5 @@
+import json
+import re
 from unittest.mock import patch
 from urllib.parse import quote
 
@@ -315,6 +317,34 @@ class TestReviews(TestCase):
         # then
         self.assertEqual(res.status_code, 404)
         self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+
+
+class TestAppListLastPage(TestCase):
+    """Test the address stored for the "Browse apps" link on app pages."""
+
+    def fetch_stored_address(self, url: str) -> str:
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, 200)
+        match = re.search(r"appListLastPage = '(.*)';", res.content.decode())
+        self.assertIsNotNone(match)
+        return json.loads(f'"{match[1]}"')  # decodes escapes like JavaScript
+
+    def test_should_store_address_with_multiple_parameters(self):
+        # given
+        AppFactory.create_batch(26, summary="alpha", category=CategoryFactory())
+        url = f"{reverse('app-list')}?search=alpha&page=2"
+        # when
+        result = self.fetch_stored_address(url)
+        # then
+        self.assertEqual(result, url)
+
+    def test_should_store_address_of_category(self):
+        # given
+        url = reverse("app-list", args=[SpecialCategory.ALL_APPS])
+        # when
+        result = self.fetch_stored_address(url)
+        # then
+        self.assertEqual(result, url)
 
 
 class TestAppConfirmVerificationView(TestCase):

@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Confirming app ownership did not work as intended
 - Requirements were not always shown correctly on the admin site
+- "Browse apps" link on app pages did not return to the right page of a search
 
 ## [2.0.0] - 2026-06-22
 
