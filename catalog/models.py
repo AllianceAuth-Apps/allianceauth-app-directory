@@ -1,7 +1,6 @@
 """Models for catalog."""
 
 import string
-from typing import List, Optional
 
 from packaging.requirements import Requirement
 
@@ -91,7 +90,7 @@ class App(models.Model):
     requirements = models.JSONField(default=None, null=True)
     requires = models.ManyToManyField("self", symmetrical=False, related_name="used_by")
     summary = models.TextField()
-    version = models.CharField(
+    version = models.CharField(  # noqa: DJ001 - None until fetched from PyPI
         max_length=MAX_LENGTH_CHAR_FIELDS, default=None, null=True
     )
 
@@ -122,15 +121,14 @@ class App(models.Model):
                         ]
                     }
                 )
-        if self.icon:
-            if self.icon.size > 200 * 1024:
-                raise ValidationError(
-                    {
-                        "icon": [
-                            _("File is too large. Max allowed size is 200 KB."),
-                        ]
-                    }
-                )
+        if self.icon and self.icon.size > 200 * 1024:
+            raise ValidationError(
+                {
+                    "icon": [
+                        _("File is too large. Max allowed size is 200 KB."),
+                    ]
+                }
+            )
         if self.pypi_name:
             b = blacklist()
             if self.pypi_name in b:
@@ -155,7 +153,7 @@ class App(models.Model):
         return f"https://pypi.org/project/{self.pypi_name}/"
 
     @property
-    def requirements_count(self) -> Optional[int]:
+    def requirements_count(self) -> int | None:
         """Return count of requirements or None if no requirements defined."""
         return len(self.requirements) if self.requirements is not None else None
 
@@ -212,7 +210,7 @@ class App(models.Model):
 
         return True
 
-    def _author_objs_from_info(self, info: pypi.PypiProjectInfo) -> List["Author"]:
+    def _author_objs_from_info(self, info: pypi.PypiProjectInfo) -> list["Author"]:
         author_objs = []
         for author in info.authors:
             author_name = author.name[:MAX_LENGTH_CHAR_FIELDS]
@@ -234,7 +232,7 @@ class App(models.Model):
                     if req.name in apps:
                         self.requires.add(apps[req.name])
 
-    def requirement_list(self) -> List[dict]:
+    def requirement_list(self) -> list[dict]:
         """List of this app's requirements"""
         app_names = set(App.objects.values_list("pypi_name", flat=True))
         if not self.requirements:
@@ -301,6 +299,7 @@ class Category(models.Model):
         return self.verbose_name
 
     def save(self, *args, **kwargs) -> None:
+        """Save the category and derive its name from the verbose name."""
         self.name = slugify(self.verbose_name)
         return super().save(*args, **kwargs)
 

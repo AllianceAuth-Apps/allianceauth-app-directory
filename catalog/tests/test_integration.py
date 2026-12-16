@@ -346,7 +346,7 @@ class TestReviewReplies(WebTest):
         self.assertEqual(res.url, "/apps/detail/app-1?tab=reviews")
         self.review.refresh_from_db()
         with self.assertRaises(Review.reply.RelatedObjectDoesNotExist):
-            self.review.reply
+            self.review.reply  # noqa: B018 - access raises the exception
 
     def test_should_not_delete_review(self):
         # given

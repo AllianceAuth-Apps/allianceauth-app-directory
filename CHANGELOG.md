@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Tagline on the homepage and in the site description
 - Notice in footer and FAQ that the site is independent of the Alliance Auth project
 
+### Changed
+
+- Replaced black, isort, flake8 and pylint with ruff
+
 ## [2.0.0] - 2026-06-22
 
 This release updates the site for Alliance Auth V5 and contains some fixes.

@@ -14,7 +14,7 @@ from .testdata.load_pypi import pypi_info
 
 class TemplateViewStub:
     def get_context_data(self, **kwargs):
-        return dict()
+        return {}
 
 
 class MixinDummy1(AddPageTitleMixin, TemplateViewStub):

@@ -73,13 +73,13 @@ class AppFactory(factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[Ap
     description = factory.Faker("paragraph")
     description_content_type = App.ContentType.PLAIN
     first_published = factory.fuzzy.FuzzyDateTime(
-        start_dt=dt.datetime(2020, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
-        end_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
+        start_dt=dt.datetime(2020, 12, 24, 15, 30, tzinfo=dt.UTC),
+        end_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.UTC),
     )
     homepage_url = factory.Faker("url")
     last_published = factory.fuzzy.FuzzyDateTime(
-        start_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
-        end_dt=dt.datetime(2023, 11, 15, 15, 30, tzinfo=dt.timezone.utc),
+        start_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.UTC),
+        end_dt=dt.datetime(2023, 11, 15, 15, 30, tzinfo=dt.UTC),
     )
     license = "MIT License"
     requirements = ["allianceauth>3"]
@@ -129,13 +129,13 @@ class PypiProjectInfoFactory(
     description = factory.Faker("paragraph")
     description_content_type = "text/plain"
     first_published = factory.fuzzy.FuzzyDateTime(
-        start_dt=dt.datetime(2020, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
-        end_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
+        start_dt=dt.datetime(2020, 12, 24, 15, 30, tzinfo=dt.UTC),
+        end_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.UTC),
     )
     homepage_url = factory.Faker("url")
     last_published = factory.fuzzy.FuzzyDateTime(
-        start_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.timezone.utc),
-        end_dt=dt.datetime(2023, 11, 15, 15, 30, tzinfo=dt.timezone.utc),
+        start_dt=dt.datetime(2022, 12, 24, 15, 30, tzinfo=dt.UTC),
+        end_dt=dt.datetime(2023, 11, 15, 15, 30, tzinfo=dt.UTC),
     )
     license = "MIT License"
     name = factory.LazyAttribute(lambda o: slugify(o._name))

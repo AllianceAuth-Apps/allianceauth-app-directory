@@ -1,4 +1,4 @@
-# flake8: noqa
+# ruff: noqa: E402 - Django must be set up before importing models
 
 import os
 import sys
@@ -8,7 +8,6 @@ myauth_dir = Path(__file__).parent.parent.parent.parent.parent / "appdir"
 sys.path.insert(0, str(myauth_dir))
 
 import django
-from django.apps import apps
 
 # init and setup django project
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "appdir.settings.local")
@@ -23,7 +22,7 @@ from eve_auth.tools.test_tools import create_fake_user
 
 from catalog.models import App, Category, Review, ReviewReply
 
-LOREM_IPSUM = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+LOREM_IPSUM = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."  # noqa: E501
 
 user_1 = User.objects.filter(eve_character__character_id=93135668).first()
 if not user_1:

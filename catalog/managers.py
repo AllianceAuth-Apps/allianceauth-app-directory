@@ -1,11 +1,9 @@
 """Managers for catalog."""
 
-# pylint: disable=missing-class-docstring
-
 import datetime as dt
 import logging
+from collections.abc import Iterable
 from concurrent import futures
-from typing import Iterable, Optional
 
 from django.contrib.auth.models import User
 from django.db import models
@@ -72,7 +70,7 @@ AppManager = AppManagerBase.from_queryset(AppQuerySet)
 
 
 class CategoryQuerySet(models.QuerySet):
-    def get_default(self) -> Optional[models.Model]:
+    def get_default(self) -> models.Model | None:
         """Returns the default category or None."""
         return self.filter(is_default=True).first()
 

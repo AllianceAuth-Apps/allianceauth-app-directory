@@ -14,7 +14,8 @@ def _load_pypi_projects() -> dict:
 
 
 def gen_pypi_info(
-    first_published: dt = None, last_published: dt = None
+    first_published: dt.datetime | None = None,
+    last_published: dt.datetime | None = None,
 ) -> PypiProjectInfo:
     obj = PypiProjectInfo.create_from_pypi_info(
         info=pypi_projects["variant_a"]["info"],

@@ -16,6 +16,7 @@ class Command(BaseCommand):
     help = "Run appdir batch."
 
     def add_arguments(self, parser):
+        """Define the command line arguments."""
         parser.add_argument(
             "--silent", action="store_true", help="Disable console output"
         )
@@ -63,6 +64,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS("App update completed."))
 
     def handle(self, *args, **options):
+        """Run all update steps, or only the PyPI update when requested."""
         if not Category.objects.exists():
             raise CommandError("You need to create at least one category.")
 

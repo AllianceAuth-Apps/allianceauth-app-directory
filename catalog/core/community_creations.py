@@ -6,7 +6,6 @@ https://gitlab.com/allianceauth/community-creations
 import logging
 from dataclasses import dataclass
 from pathlib import PurePosixPath
-from typing import List
 from urllib.parse import urlparse
 
 import lxml.html
@@ -47,7 +46,7 @@ class _Repo:
         return cls(hostname=url_parts.hostname, path=path, name=name)
 
     @classmethod
-    def create_from_urls(cls, urls) -> List["_Repo"]:
+    def create_from_urls(cls, urls) -> list["_Repo"]:
         """Create new obj from URLs."""
         repos = []
         for url in urls:
@@ -57,7 +56,7 @@ class _Repo:
         return repos
 
 
-def repositories() -> List[_Repo]:
+def repositories() -> list[_Repo]:
     """Return all identified repositories mentioned in the README."""
     response = requests.get(README_URL, timeout=10)
     response.raise_for_status()
