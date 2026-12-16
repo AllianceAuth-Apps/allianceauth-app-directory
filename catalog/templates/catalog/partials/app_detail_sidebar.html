@@ -35,16 +35,19 @@
 
 <div class="row">
     <div class="col-6">
-        <h4>Last updated</h4><p>{{ object.last_published|naturaltime|default:"?" }}</p>
+        <h4>Last updated</h4>
+        <p>{{ object.last_published|naturaltime|default:"?" }}</p>
     </div>
     <div class="col-6">
-        <h4>First published</h4><p>{{ object.first_published|naturaltime|default:"?" }}</p>
+        <h4>First published</h4>
+        <p>{{ object.first_published|naturaltime|default:"?" }}</p>
     </div>
 </div>
 
 <div class="row">
     <div class="col-6">
-        <h4>Category</h4><p>{{ object.category }}</p>
+        <h4>Category</h4>
+        <p>{{ object.category }}</p>
     </div>
     <div class="col-6">
         <h4>Rating</h4>
@@ -97,7 +100,10 @@
             <a id="btnDeleteApp" class="btn btn-outline-danger" href="{% url 'app-delete' object.pypi_name %}" role="button">Delete</a>
         {% endif %}
         {% if not object.is_verified and perms.catalog.can_confirm_ownership %}
-            <a id="btnConfirmApp" class="btn btn-outline-success" href="{% url 'app-confirm' object.pk %}" role="button">Confirm app ownership</a>
+            <form id="formConfirmApp" method="post" action="{% url 'app-confirm' object.pk %}">
+                {% csrf_token %}
+                <button id="btnConfirmApp" type="submit" class="btn btn-outline-success w-100">Confirm app ownership</button>
+            </form>
         {% endif %}
     </div>
 {% else %}

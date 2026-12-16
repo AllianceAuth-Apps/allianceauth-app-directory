@@ -74,6 +74,15 @@ class AppAdmin(admin.ModelAdmin):
     filter_horizontal = ("authors", "maintainers")
     actions = ["update_from_pypi", "bulk_confirm_apps"]
 
+    def has_confirm_ownership_permission(self, request: HttpRequest) -> bool:
+        return request.user.has_perm("catalog.can_confirm_ownership")
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if self.has_confirm_ownership_permission(request):
+            return fields
+        return (*fields, "is_verified")
+
     def formfield_for_manytomany(self, db_field, request, **kwargs):
         if db_field.name == "authors":
             kwargs["queryset"] = Author.objects.order_by(Lower("name"))
@@ -108,7 +117,9 @@ class AppAdmin(admin.ModelAdmin):
         queryset.bulk_update_from_pypi()
         self.message_user(request, f"Updated {queryset.count()} apps from PyPI.")
 
-    @admin.action(description="Confirm selected apps")
+    @admin.action(
+        description="Confirm selected apps", permissions=["confirm_ownership"]
+    )
     def bulk_confirm_apps(self, request, queryset):
         queryset.update(is_verified=True)
         self.message_user(request, f"Confirmed {queryset.count()} apps.")

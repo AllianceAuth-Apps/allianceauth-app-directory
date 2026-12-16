@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Replaced black, isort, flake8 and pylint with ruff
 
+### Fixed
+
+- Confirming app ownership did not work as intended
+
 ## [2.0.0] - 2026-06-22
 
 This release updates the site for Alliance Auth V5 and contains some fixes.

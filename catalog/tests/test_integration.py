@@ -120,7 +120,7 @@ class TestApps(WebTest):
         self.app.set_user(self.user_1002)
         res = self.app.get(reverse("app-detail", args=[pypi_name]))
         # when
-        res = res.click(linkid="btnConfirmApp")
+        res = res.forms["formConfirmApp"].submit()
         # then
         self.assertEqual(res.status_code, 302)
         self.assertEqual(res.url, reverse("app-detail", kwargs={"slug": pypi_name}))

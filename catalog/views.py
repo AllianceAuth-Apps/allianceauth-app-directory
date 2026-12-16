@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Count, F, Q, TextChoices
 from django.db.models.functions import Lower
 from django.http import HttpResponse, HttpResponseRedirect
@@ -44,17 +44,18 @@ class SpecialCategory(TextChoices):
         return my_map.get(self, "")
 
 
-class AppConfirmVerificationView(LoginRequiredMixin, SingleObjectMixin, View):
+class AppConfirmVerificationView(PermissionRequiredMixin, SingleObjectMixin, View):
     """Confirm app ownership is verified."""
 
     model = App
+    permission_required = "catalog.can_confirm_ownership"
 
     def __init__(self, **kwargs: Any) -> None:
         """Initialize the view without an object."""
         super().__init__(**kwargs)
         self.object = None
 
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         """::private::"""
         self.object = self.get_object()
         self.object.is_verified = True

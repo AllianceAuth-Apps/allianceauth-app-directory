@@ -1,7 +1,7 @@
 from unittest.mock import patch
 from urllib.parse import quote
 
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
@@ -315,6 +315,78 @@ class TestReviews(TestCase):
         # then
         self.assertEqual(res.status_code, 404)
         self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+
+
+class TestAppConfirmVerificationView(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+        cls.moderator = create_fake_user(
+            1002, "Peter Parker", permissions=["catalog.can_confirm_ownership"]
+        )
+
+    def setUp(self):
+        self.my_app = AppFactory(pypi_name="app-1", is_verified=False)
+        self.url = reverse("app-confirm", args=[self.my_app.pk])
+
+    def assert_is_verified(self, expected: bool):
+        self.my_app.refresh_from_db()
+        self.assertIs(self.my_app.is_verified, expected)
+
+    def test_should_not_verify_on_get_without_permission(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        res = self.client.get(self.url)
+        # then
+        self.assert_is_verified(False)
+        self.assertEqual(res.status_code, 403)
+
+    def test_should_not_verify_on_get_with_permission(self):
+        # given
+        self.client.force_login(self.moderator)
+        # when
+        res = self.client.get(self.url)
+        # then
+        self.assert_is_verified(False)
+        self.assertEqual(res.status_code, 405)
+
+    def test_should_not_verify_on_post_without_permission(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        res = self.client.post(self.url)
+        # then
+        self.assert_is_verified(False)
+        self.assertEqual(res.status_code, 403)
+
+    def test_should_verify_on_post_with_permission(self):
+        # given
+        self.client.force_login(self.moderator)
+        # when
+        res = self.client.post(self.url)
+        # then
+        self.assertRedirects(res, reverse("app-detail", args=["app-1"]))
+        self.assert_is_verified(True)
+
+    def test_should_not_verify_without_csrf_token(self):
+        # given
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.moderator)
+        # when
+        res = client.post(self.url)
+        # then
+        self.assert_is_verified(False)
+        self.assertEqual(res.status_code, 403)
+
+    def test_should_redirect_when_not_logged_in(self):
+        for method in ("get", "post"):
+            with self.subTest(method=method):
+                # when
+                res = getattr(self.client, method)(self.url)
+                # then
+                self.assertRedirects(res, f"{reverse('index')}?next={self.url}")
+                self.assert_is_verified(False)
 
 
 class TestExportDataView(TestCase):
