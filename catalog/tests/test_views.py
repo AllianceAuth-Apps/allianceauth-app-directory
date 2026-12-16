@@ -3,11 +3,12 @@ import re
 from unittest.mock import patch
 from urllib.parse import quote
 
-from django.test import Client, TestCase
+from django.conf import settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
-from catalog.models import App, Review
+from catalog.models import App, Category, Review
 from catalog.views import AddPageTitleMixin, SpecialCategory
 
 from .testdata.factories import AppFactory, AuthorFactory, CategoryFactory
@@ -317,6 +318,101 @@ class TestReviews(TestCase):
         # then
         self.assertEqual(res.status_code, 404)
         self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+
+
+class TestDependenciesView(TestCase):
+    def fetch_context(self):
+        res = self.client.get(reverse("dependencies"))
+        self.assertEqual(res.status_code, 200)
+        return res.context
+
+    def test_should_return_nodes_and_edge_for_required_app(self):
+        # given
+        category = CategoryFactory(context_style=Category.ContextStyle.SUCCESS)
+        app_1 = AppFactory(name="App 1", summary="alpha", category=category)
+        app_2 = AppFactory(name="App 2", summary="bravo", category=category)
+        app_1.requires.add(app_2)
+        # when
+        context = self.fetch_context()
+        # then
+        self.assertCountEqual(
+            context["nodes"],
+            [
+                {
+                    "id": app_1.pk,
+                    "label": "App 1",
+                    "title": "alpha",
+                    "group": "success",
+                },
+                {
+                    "id": app_2.pk,
+                    "label": "App 2",
+                    "title": "bravo",
+                    "group": "success",
+                },
+            ],
+        )
+        self.assertEqual(context["edges"], [{"from": app_1.pk, "to": app_2.pk}])
+
+    def test_should_return_all_edges_without_duplicate_nodes(self):
+        # given
+        app_1, app_2, app_3 = AppFactory.create_batch(3)
+        app_1.requires.add(app_2, app_3)
+        app_2.requires.add(app_3)
+        # when
+        context = self.fetch_context()
+        # then
+        self.assertCountEqual(
+            [node["id"] for node in context["nodes"]], [app_1.pk, app_2.pk, app_3.pk]
+        )
+        self.assertCountEqual(
+            context["edges"],
+            [
+                {"from": app_1.pk, "to": app_2.pk},
+                {"from": app_1.pk, "to": app_3.pk},
+                {"from": app_2.pk, "to": app_3.pk},
+            ],
+        )
+
+    def test_should_not_include_unrelated_and_unverified_apps(self):
+        # given
+        app_1, app_2 = AppFactory.create_batch(2)
+        app_1.requires.add(app_2)
+        AppFactory()  # has no dependencies
+        unverified_app = AppFactory(is_verified=False)
+        unverified_app.requires.add(app_2)
+        # when
+        context = self.fetch_context()
+        # then
+        self.assertCountEqual(
+            [node["id"] for node in context["nodes"]], [app_1.pk, app_2.pk]
+        )
+        self.assertEqual(context["edges"], [{"from": app_1.pk, "to": app_2.pk}])
+
+    def test_should_return_urls_of_apps(self):
+        # given
+        app_1 = AppFactory(pypi_name="app-1")
+        app_2 = AppFactory(pypi_name="app-2")
+        app_1.requires.add(app_2)
+        # when
+        context = self.fetch_context()
+        # then
+        self.assertEqual(
+            context["urls"],
+            {
+                app_1.pk: reverse("app-detail", args=["app-1"]),
+                app_2.pk: reverse("app-detail", args=["app-2"]),
+            },
+        )
+
+    @override_settings(DEPENDENCIES_HIGHLIGHT_STYLE="danger")
+    def test_should_use_highlight_style_from_settings(self):
+        self.assertEqual(self.fetch_context()["highlight_style"], "danger")
+
+    @override_settings()
+    def test_should_use_default_highlight_style_when_not_set(self):
+        del settings.DEPENDENCIES_HIGHLIGHT_STYLE
+        self.assertEqual(self.fetch_context()["highlight_style"], "warning")
 
 
 class TestAppListLastPage(TestCase):

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - Replaced black, isort, flake8 and pylint with ruff
+- Dependencies page now uses a fixed version of vis-network from the vendor folder
 
 ### Fixed
 

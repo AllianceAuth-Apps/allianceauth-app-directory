@@ -1,4 +1,5 @@
 {% extends "catalog/base.html" %}
+{% load static %}
 
 {% block content %}
     <h2>{{ page_title }}</h2>
@@ -20,7 +21,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <script src="{% static 'vendor/vis-network/10.1.7/vis-network.min.js' %}"></script>
 
     {{ nodes|json_script:"nodes-data" }}
     {{ edges|json_script:"edges-data" }}
