@@ -340,6 +340,25 @@ class Classifier(models.Model):
         return self.name
 
 
+class DeletedApp(models.Model):
+    """An app that was deleted and must not be added again by the batch."""
+
+    deleted_on = models.DateTimeField(auto_now_add=True)
+    pypi_name = models.CharField(
+        max_length=MAX_LENGTH_CHAR_FIELDS,
+        unique=True,
+        help_text="Normalized name of the related distribution package on PyPI.",
+    )
+
+    def __str__(self) -> str:
+        return self.pypi_name
+
+    def save(self, *args, **kwargs) -> None:
+        """Save the deleted app with its PyPI name in normalized form."""
+        self.pypi_name = canonicalize_name(self.pypi_name)
+        return super().save(*args, **kwargs)
+
+
 class Review(models.Model):
     """Review for an app"""
 

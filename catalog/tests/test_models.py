@@ -4,10 +4,11 @@ from unittest.mock import patch
 from pytz import utc
 
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from eve_auth.tools.test_tools import create_fake_user
 
-from catalog.models import App, Review, ReviewReply
+from catalog.models import App, DeletedApp, Review, ReviewReply
 
 from .testdata.factories import AppFactory, CategoryFactory
 from .testdata.load_pypi import gen_pypi_info
@@ -411,3 +412,31 @@ class TestReviewReply(TestCase):
         result = str(reply)
         # then
         self.assertEqual(result, str(review))
+
+
+class TestDeletedApp(TestCase):
+    def test_should_return_pypi_name(self):
+        # given
+        obj = DeletedApp.objects.create(pypi_name="aa-dummy")
+        # when/then
+        self.assertEqual(str(obj), "aa-dummy")
+
+    def test_should_save_name_in_normalized_form(self):
+        # when
+        obj = DeletedApp.objects.create(pypi_name="AA_Dummy.App")
+        # then
+        obj.refresh_from_db()
+        self.assertEqual(obj.pypi_name, "aa-dummy-app")
+
+    def test_should_set_deletion_date(self):
+        # when
+        obj = DeletedApp.objects.create(pypi_name="aa-dummy")
+        # then
+        self.assertIsNotNone(obj.deleted_on)
+
+    def test_should_not_allow_same_name_twice_in_different_spelling(self):
+        # given
+        DeletedApp.objects.create(pypi_name="aa-dummy")
+        # when/then
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            DeletedApp.objects.create(pypi_name="AA_Dummy")
