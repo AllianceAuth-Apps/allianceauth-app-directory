@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Batch reports repositories from the community list that have no PyPI project
 - Batch now also adds apps hosted on Codeberg, in addition to GitHub, GitLab and Bitbucket
+- Admins can see deleted apps on the admin site and allow the batch to add them again
+- Batch reports how many apps from the community list were skipped
 
 ### Changed
 
@@ -18,6 +20,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+- Batch added deleted apps again when they were on the community list
+- Deleted apps could come back when they were deleted during an update from PyPI
 - Batch skipped apps from the community list when the name of the repository differs from the name on PyPI
 - Apps could be added twice or miss links to other apps when their PyPI name was spelled differently
 - Batch and import stopped with an error when the name of a new app was already used as display name by another app

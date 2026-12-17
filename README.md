@@ -304,11 +304,21 @@ Switch back to your normal user with `exit` and restart the site:
 sudo supervisorctl restart appdir
 ```
 
+## Deleted apps
+
+When an app is deleted, `appdir_run_batch` does not add it again. Users can still add it again with the "Add new app" form, and admins with `appdir_import_pypi`.
+
+Admins can see all deleted apps on the admin site under "Deleted apps". To let the batch add an app again, delete its entry there.
+
+To also prevent users from adding an app with the form, add it to the `BLACKLIST` [setting](#settings).
+
 ## Permissions
 
 Name | Purpose | Code
 -- | -- | --
 Can confirm app ownership | See unverified apps and confirm their ownership | `catalog.can_confirm_ownership`
+Can view deleted app | See the deleted apps on the admin site | `catalog.view_deletedapp`
+Can delete deleted app | Remove entries from the deleted apps, so that the batch can add these apps again | `catalog.delete_deletedapp`
 
 ## Settings
 
@@ -325,7 +335,7 @@ Name | Description | Default
 Name | Description
 -- | --
 `appdir_import_pypi` | Add one or more apps by their PyPI name. These apps are verified automatically.
-`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI. New apps are marked as verified if their repository declares the PyPI name.
+`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI. New apps are marked as verified if their repository declares the PyPI name. [Deleted apps](#deleted-apps) are not added again.
 
 > [!TIP]
 > Run any command with `-h` to see all options.
