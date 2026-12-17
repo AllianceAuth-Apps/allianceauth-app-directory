@@ -9,7 +9,7 @@ from django.db import transaction
 
 from catalog.app_settings import blacklist
 from catalog.core import community_creations, pypi
-from catalog.models import App, Category
+from catalog.models import App, Category, DeletedApp
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +38,8 @@ class Command(BaseCommand):
         pypi_names = {canonicalize_name(name) for name in pypi.projects()}
         known_names: set[str] = App.objects.normalized_pypi_names()
         blacklisted_names = {canonicalize_name(name) for name in blacklist()}
+        deleted_names = set(DeletedApp.objects.values_list("pypi_name", flat=True))
+        skipped_names = blacklisted_names | deleted_names
         default_category = Category.objects.get_default()
         created_count = 0
         unmatched_urls = []
@@ -45,7 +47,7 @@ class Command(BaseCommand):
         limited_hosts = set()
         for repo in community_creations.repositories():
             name = canonicalize_name(repo.name)
-            if name in known_names or name in blacklisted_names:
+            if name in known_names or name in skipped_names:
                 continue
 
             if repo.hostname in limited_hosts:
@@ -69,7 +71,7 @@ class Command(BaseCommand):
                 continue
 
             name = canonicalize_name(declared_name or repo.name)
-            if name in known_names or name in blacklisted_names:
+            if name in known_names or name in skipped_names:
                 continue
 
             if name not in pypi_names:

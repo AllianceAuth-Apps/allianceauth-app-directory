@@ -7,7 +7,7 @@ from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
 from catalog.core import community_creations
-from catalog.models import App
+from catalog.models import App, DeletedApp
 
 from .testdata.factories import AppFactory, CategoryFactory, PypiProjectInfoFactory
 
@@ -311,6 +311,7 @@ class TestVerifyAppsFromCommunityCreationList(CommunityListTestCase):
         for name, alpha_result in cases:
             with self.subTest(name):
                 App.objects.all().delete()
+                DeletedApp.objects.all().delete()
                 alpha_info = Mock(side_effect=alpha_result)
                 project_info.side_effect = lambda name, alpha_info=alpha_info: (
                     alpha_info(name) if name == "aa-alpha" else PypiProjectInfoFactory()
@@ -369,6 +370,7 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
         for name, repo_name, declared_name, project in cases:
             with self.subTest(name):
                 App.objects.all().delete()
+                DeletedApp.objects.all().delete()
                 self.run_batch(mocks, {repo_name: declared_name}, {project})
                 self.assert_app_names({"aa-bb"})
 
@@ -418,6 +420,7 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
         for pypi_name in ("aa-alpha", "aa_alpha"):
             with self.subTest(pypi_name):
                 App.objects.all().delete()
+                DeletedApp.objects.all().delete()
                 AppFactory(pypi_name=pypi_name)
                 self.run_batch(mocks, {"alpha-repo": "aa-alpha"}, {"aa-alpha"})
                 self.assert_app_names({pypi_name})
@@ -427,6 +430,43 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
         self.run_batch(
             mocks, {"alpha-repo": "aa-alpha", "aa_alpha": None}, {"aa-alpha"}
         )
+
+        self.assert_app_names(set())
+
+    def test_should_skip_deleted_app(self, *mocks):
+        cases = [
+            ("repo name", "aa-alpha", None),
+            ("repo name in different spelling", "AA_Alpha", None),
+            ("declared name", "alpha-repo", "aa-alpha"),
+            ("declared name in different spelling", "alpha-repo", "AA_Alpha"),
+        ]
+        DeletedApp.objects.create(pypi_name="aa-alpha")
+        for name, repo_name, declared_name in cases:
+            with self.subTest(name):
+                output = self.run_batch(
+                    mocks,
+                    {repo_name: declared_name, "aa-bravo": None},
+                    {"aa-alpha", "aa-bravo"},
+                )
+                self.assert_app_names({"aa-bravo"})
+                self.assertNotIn("No PyPI project found", output)
+
+    def test_should_not_report_deleted_app_that_is_not_on_pypi(self, *mocks):
+        DeletedApp.objects.create(pypi_name="aa-alpha")
+
+        output = self.run_batch(
+            mocks, {"alpha-repo": "aa-alpha", "aa-alpha": None}, {"aa-other"}
+        )
+
+        self.assert_app_names(set())
+        self.assertNotIn("No PyPI project found", output)
+
+    def test_should_not_add_app_again_after_it_was_deleted(self, *mocks):
+        repos, projects = {"alpha-repo": "aa-alpha"}, {"aa-alpha"}
+        self.run_batch(mocks, repos, projects)
+        App.objects.get().delete()
+
+        self.run_batch(mocks, repos, projects)
 
         self.assert_app_names(set())
 
