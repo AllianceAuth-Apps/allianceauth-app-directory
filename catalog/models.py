@@ -341,7 +341,7 @@ class Classifier(models.Model):
 
 
 class DeletedApp(models.Model):
-    """An app that was deleted and must not be added again by the batch."""
+    """An app that was deleted from the directory."""
 
     deleted_on = models.DateTimeField(auto_now_add=True)
     pypi_name = models.CharField(

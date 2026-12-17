@@ -1,5 +1,7 @@
 """App configuration for catalog."""
 
+from typing_extensions import override
+
 from django.apps import AppConfig
 
 
@@ -8,3 +10,7 @@ class CatalogConfig(AppConfig):
 
     default_auto_field = "django.db.models.BigAutoField"
     name = "catalog"
+
+    @override
+    def ready(self) -> None:
+        from . import signals  # noqa: F401
