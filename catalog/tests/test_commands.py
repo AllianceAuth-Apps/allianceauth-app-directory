@@ -519,6 +519,27 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
         self.assertEqual(project_info.call_count, 1)
         self.assertIn("Created 1 new apps", out.getvalue())
 
+    def test_should_not_add_app_that_was_deleted_while_batch_is_running(self, *mocks):
+        # given
+        declared_name, repositories, pypi_projects, *_ = mocks
+
+        def add_and_delete_app(_):
+            AppFactory(pypi_name="aa-alpha").delete()
+            return "aa-alpha"
+
+        declared_name.side_effect = add_and_delete_app
+        repositories.return_value = [
+            community_creations._Repo("github.com", "/alice/aa-alpha", "aa-alpha")
+        ]
+        pypi_projects.return_value = {"aa-alpha"}
+
+        # when
+        call_command("appdir_run_batch", stdout=StringIO())
+
+        # then
+        self.assert_app_names(set())
+        self.assertTrue(DeletedApp.objects.filter(pypi_name="aa-alpha").exists())
+
     def test_should_report_unmatched_repos_and_continue(self, *mocks):
         with self.assertLogs(
             "catalog.management.commands.appdir_run_batch", "INFO"
@@ -639,20 +660,6 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
         self.assertEqual(output, "")
         self.assertIn("https://github.com/alice/no-name", logs.output[0])
 
-    @override_settings(BLACKLIST=["aa-blocked"])
-    def test_should_not_report_existing_or_blacklisted_apps(self, *mocks):
-        AppFactory(pypi_name="aa-known")
-
-        with self.assertNoLogs("catalog.management.commands.appdir_run_batch", "INFO"):
-            output = self.run_batch(
-                mocks,
-                {"known-repo": "aa-known", "blocked-repo": "aa-blocked"},
-                {"aa-known"},
-            )
-
-        self.assertNotIn("known-repo", output)
-        self.assertNotIn("blocked-repo", output)
-
 
 @patch(
     "catalog.models.pypi.project_info",
@@ -720,6 +727,20 @@ class TestReportSkippedAppsFromCommunityCreationList(CommunityListTestCase):
         self.assertIn(
             "Skipped apps: 0 already in the directory, 0 deleted, 0 blacklisted", output
         )
+
+    @override_settings(BLACKLIST=["aa-blocked"])
+    def test_should_not_report_existing_or_blacklisted_apps(self, *mocks):
+        AppFactory(pypi_name="aa-known")
+
+        with self.assertNoLogs("catalog.management.commands.appdir_run_batch", "INFO"):
+            output = self.run_batch(
+                mocks,
+                {"known-repo": "aa-known", "blocked-repo": "aa-blocked"},
+                {"aa-known"},
+            )
+
+        self.assertNotIn("known-repo", output)
+        self.assertNotIn("blocked-repo", output)
 
     def test_should_not_report_skipped_apps_when_silent(self, *mocks):
         DeletedApp.objects.create(pypi_name="aa-deleted")

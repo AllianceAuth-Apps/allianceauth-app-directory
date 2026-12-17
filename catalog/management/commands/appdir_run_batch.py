@@ -113,7 +113,11 @@ class Command(BaseCommand):
             )
             return False
 
-        if App.objects.filter(pypi_name=name).exists():  # added since the batch started
+        # The app might have been added or deleted since the batch started
+        if (
+            App.objects.filter(pypi_name=name).exists()
+            or DeletedApp.objects.filter(pypi_name=name).exists()
+        ):
             return False
 
         app = App(name=name, pypi_name=name, category=category, is_verified=is_verified)
