@@ -9,3 +9,4 @@ requests>=2.32
 packaging>=26
 pymdown-extensions>=9
 pytz>=2026
+typing_extensions>=4.4
