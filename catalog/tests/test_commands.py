@@ -649,3 +649,68 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
 
         self.assertNotIn("known-repo", output)
         self.assertNotIn("blocked-repo", output)
+
+
+@patch(
+    "catalog.models.pypi.project_info",
+    side_effect=lambda _: PypiProjectInfoFactory(),
+)
+@patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.pypi.projects")
+@patch("catalog.management.commands.appdir_run_batch.community_creations.repositories")
+@patch(
+    "catalog.core.community_creations._Repo.declared_name",
+    autospec=True,
+)
+class TestReportSkippedAppsFromCommunityCreationList(CommunityListTestCase):
+    @override_settings(BLACKLIST=["aa-blocked"])
+    def test_should_report_number_of_skipped_apps_by_reason(self, *mocks):
+        AppFactory(pypi_name="aa-known-1")
+        AppFactory(pypi_name="aa-known-2")
+        AppFactory(pypi_name="aa-known-3")
+        DeletedApp.objects.create(pypi_name="aa-deleted-1")
+        DeletedApp.objects.create(pypi_name="aa-deleted-2")
+
+        output = self.run_batch(
+            mocks,
+            {
+                "aa-known-1": None,
+                "aa-known-2": None,
+                "known-repo": "aa-known-3",
+                "aa-deleted-1": None,
+                "deleted-repo": "aa-deleted-2",
+                "aa-blocked": None,
+                "aa-new": None,
+            },
+            {"aa-new"},
+        )
+
+        self.assertIn(
+            "Skipped apps: 3 already in the directory, 2 deleted, 1 blacklisted", output
+        )
+
+    @override_settings(BLACKLIST=["aa-deleted"])
+    def test_should_count_apps_once_and_ignore_new_apps(self, *mocks):
+        DeletedApp.objects.create(pypi_name="aa-deleted")
+
+        output = self.run_batch(
+            mocks,
+            {
+                "aa-deleted": None,
+                "deleted-fork": "aa-deleted",
+                "aa-new": None,
+                "new-fork": "aa-new",
+            },
+            {"aa-new"},
+        )
+
+        self.assertIn(
+            "Skipped apps: 0 already in the directory, 1 deleted, 0 blacklisted", output
+        )
+
+    def test_should_not_report_skipped_apps_when_silent(self, *mocks):
+        DeletedApp.objects.create(pypi_name="aa-deleted")
+
+        output = self.run_batch(mocks, {"aa-deleted": None}, set(), "--silent")
+
+        self.assertEqual(output, "")

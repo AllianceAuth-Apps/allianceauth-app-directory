@@ -36,10 +36,13 @@ class Command(BaseCommand):
 
         # Names are compared in normalized form, as PyPI does, e.g. aa_bb = aa-bb
         pypi_names = {canonicalize_name(name) for name in pypi.projects()}
-        known_names: set[str] = App.objects.normalized_pypi_names()
-        blacklisted_names = {canonicalize_name(name) for name in blacklist()}
-        deleted_names = set(DeletedApp.objects.values_list("pypi_name", flat=True))
-        skipped_names = blacklisted_names | deleted_names
+        names_to_skip: dict[str, set[str]] = {
+            "already in the directory": App.objects.normalized_pypi_names(),
+            "deleted": set(DeletedApp.objects.values_list("pypi_name", flat=True)),
+            "blacklisted": {canonicalize_name(name) for name in blacklist()},
+        }
+        known_names = set().union(*names_to_skip.values())
+        found_names = set()
         default_category = Category.objects.get_default()
         created_count = 0
         unmatched_urls = []
@@ -47,7 +50,8 @@ class Command(BaseCommand):
         limited_hosts = set()
         for repo in community_creations.repositories():
             name = canonicalize_name(repo.name)
-            if name in known_names or name in skipped_names:
+            found_names.add(name)
+            if name in known_names:
                 continue
 
             if repo.hostname in limited_hosts:
@@ -71,7 +75,8 @@ class Command(BaseCommand):
                 continue
 
             name = canonicalize_name(declared_name or repo.name)
-            if name in known_names or name in skipped_names:
+            found_names.add(name)
+            if name in known_names:
                 continue
 
             if name not in pypi_names:
@@ -86,13 +91,12 @@ class Command(BaseCommand):
                 created_count += 1
 
         if not options["silent"]:
-            if created_count:
-                self.stdout.write(
-                    f"Created {created_count} new apps from the community list."
-                )
-            else:
-                self.stdout.write("No new apps found.")
-
+            self.stdout.write(
+                f"Created {created_count} new apps from the community list."
+                if created_count
+                else "No new apps found."
+            )
+            self._write_skipped(found_names, names_to_skip)
             self._write_urls("No PyPI project found for", unmatched_urls)
             self._write_urls("Could not check", unchecked_urls)
 
@@ -120,6 +124,14 @@ class Command(BaseCommand):
             return False
 
         return True
+
+    def _write_skipped(self, found_names: set[str], names_to_skip: dict[str, set[str]]):
+        """Write how many apps were skipped, counting each app only once."""
+        counts = []
+        for reason, names in names_to_skip.items():
+            counts.append(f"{len(found_names & names)} {reason}")
+            found_names = found_names - names
+        self.stdout.write(f"Skipped apps: {', '.join(counts)}")
 
     def _write_urls(self, message: str, urls: list[str]):
         if urls:
