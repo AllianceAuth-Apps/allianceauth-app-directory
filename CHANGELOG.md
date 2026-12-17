@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Batch reports repositories from the community list that have no PyPI project
+- Batch now also adds apps hosted on Codeberg, in addition to GitHub, GitLab and Bitbucket
+
+### Fixed
+
+- Batch skipped apps from the community list when the name of the repository differs from the name on PyPI
+- Apps could be added twice or miss links to other apps when their PyPI name was spelled differently
+- Batch and import stopped with an error when the name of a new app was already used as display name by another app
+- Batch stopped with an error when the community list had a link to the start page of a repository host
+
 ## [2.1.0] - 2026-12-16
 
 ### Added

@@ -3,6 +3,7 @@
 import string
 
 from packaging.requirements import Requirement
+from packaging.utils import InvalidName, canonicalize_name
 
 from django.conf import settings
 from django.contrib.staticfiles.storage import staticfiles_storage
@@ -109,7 +110,24 @@ class App(models.Model):
     def clean(self):
         """Clean form data for this app."""
         if not self.id:
-            self.pypi_name = slugify(self.pypi_name)
+            try:
+                self.pypi_name = canonicalize_name(self.pypi_name, validate=True)
+            except InvalidName:
+                raise ValidationError(
+                    {"pypi_name": [_("This is not a valid name for a PyPI project.")]}
+                ) from None
+            if self.pypi_name in App.objects.normalized_pypi_names():
+                raise ValidationError(
+                    {
+                        "pypi_name": [
+                            _(
+                                "This app already exists in the directory. "
+                                "If you are its maintainer, "
+                                "please contact an admin to get access."
+                            ),
+                        ]
+                    }
+                )
             if not self.update_from_pypi(save_model=False):
                 raise ValidationError(
                     {
@@ -130,8 +148,8 @@ class App(models.Model):
                 }
             )
         if self.pypi_name:
-            b = blacklist()
-            if self.pypi_name in b:
+            b = {canonicalize_name(name) for name in blacklist()}
+            if canonicalize_name(self.pypi_name) in b:
                 raise ValidationError(
                     {
                         "pypi_name": [
@@ -226,25 +244,32 @@ class App(models.Model):
         if self.pk:
             self.requires.clear()
             if self.requirements:
-                apps = {app.pypi_name: app for app in App.objects.exclude(pk=self.pk)}
+                apps = {
+                    canonicalize_name(app.pypi_name): app
+                    for app in App.objects.exclude(pk=self.pk)
+                }
                 for req_str in self.requirements:
-                    req = Requirement(req_str)
-                    if req.name in apps:
-                        self.requires.add(apps[req.name])
+                    name = canonicalize_name(Requirement(req_str).name)
+                    if name in apps:
+                        self.requires.add(apps[name])
 
     def requirement_list(self) -> list[dict]:
         """List of this app's requirements"""
-        app_names = set(App.objects.values_list("pypi_name", flat=True))
         if not self.requirements:
             return []
+        pypi_names = {
+            canonicalize_name(name): name
+            for name in App.objects.values_list("pypi_name", flat=True)
+        }
         requirements = []
         for req_str in self.requirements:
             req = Requirement(req_str)
+            pypi_name = pypi_names.get(canonicalize_name(req.name))
             requirements.append(
                 {
-                    "name": req.name,
+                    "name": pypi_name or req.name,
                     "full": str(req),
-                    "is_known": req.name in app_names,
+                    "is_known": pypi_name is not None,
                 }
             )
         return requirements

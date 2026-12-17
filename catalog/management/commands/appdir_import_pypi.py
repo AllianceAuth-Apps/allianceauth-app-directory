@@ -2,6 +2,8 @@
 
 import logging
 
+from packaging.utils import InvalidName, canonicalize_name
+
 from django.core.management.base import BaseCommand, CommandError
 
 from catalog.models import App, Category
@@ -40,7 +42,15 @@ class Command(BaseCommand):
         )
         added_count = 0
         for pypi_name in options["pypi_name"]:
-            if App.objects.filter(pypi_name=pypi_name).exists():
+            try:
+                name = canonicalize_name(pypi_name, validate=True)
+            except InvalidName:
+                self.stdout.write(
+                    self.style.ERROR(f"{pypi_name}: ERROR: This is not a valid name")
+                )
+                continue
+
+            if name in App.objects.normalized_pypi_names():
                 self.stdout.write(
                     self.style.WARNING(
                         f"{pypi_name}: WARNING: This app already exists. Skipped"
@@ -48,9 +58,16 @@ class Command(BaseCommand):
                 )
                 continue
 
-            app = App(
-                category=category, name=pypi_name, pypi_name=pypi_name, is_verified=True
-            )
+            if App.objects.filter(name=name).exists():
+                self.stdout.write(
+                    self.style.ERROR(
+                        f"{pypi_name}: ERROR: "
+                        "Another app already uses this display name"
+                    )
+                )
+                continue
+
+            app = App(category=category, name=name, pypi_name=name, is_verified=True)
             if app.update_from_pypi():
                 added_count += 1
                 self.stdout.write(self.style.SUCCESS(f"{pypi_name}: ADDED"))

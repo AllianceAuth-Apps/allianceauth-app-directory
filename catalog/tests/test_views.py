@@ -467,6 +467,22 @@ class TestAppDetailViewReviewButton(TestCase):
         self.assertContains(res, "btnAddReview")
 
 
+class TestAppDetailRequirements(TestCase):
+    def test_should_link_to_required_app_when_spelled_differently(self):
+        for requirement in ["AA_Foo>=1.0", "aa.foo>=1.0"]:
+            with self.subTest(requirement=requirement):
+                App.objects.all().delete()
+                AppFactory(pypi_name="aa-foo")
+                AppFactory(pypi_name="app-1", requirements=[requirement])
+
+                res = self.client.get(reverse("app-detail", args=["app-1"]))
+
+                url = reverse("app-detail", args=["aa-foo"])
+                self.assertContains(
+                    res, f'<a href="{url}">{requirement}</a>', html=True
+                )
+
+
 class TestReviewCreateView(TestCase):
     @classmethod
     def setUpTestData(cls):

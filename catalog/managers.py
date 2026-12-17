@@ -5,6 +5,8 @@ import logging
 from collections.abc import Iterable
 from concurrent import futures
 
+from packaging.utils import canonicalize_name
+
 from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import Avg
@@ -28,6 +30,12 @@ class AppQuerySet(models.QuerySet):
         else:
             apps_qs = self.filter(is_verified=True)
         return apps_qs
+
+    def normalized_pypi_names(self) -> set[str]:
+        """Return the PyPI names of all apps in normalized form, e.g. aa-foo for aa_Foo."""
+        return {
+            canonicalize_name(name) for name in self.values_list("pypi_name", flat=True)
+        }
 
     def annotate_rating_avg(self):
         """Annotate the rating average."""
