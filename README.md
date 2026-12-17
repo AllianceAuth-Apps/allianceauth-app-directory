@@ -268,7 +268,7 @@ Then switch to the `appdir` user and load the apps:
 /home/appdir/venv/bin/python /home/appdir/appdir/manage.py appdir_run_batch
 ```
 
-New apps stay hidden until you confirm them. To do that, select them on the admin site and run the action "Confirm selected apps".
+Most new apps are shown right away. Apps whose PyPI name could not be read from their repository stay hidden until you confirm them. To do that, select them on the admin site and run the action "Confirm selected apps".
 
 To keep the apps up to date, add the batch to the crontab of the `appdir` user. This example updates all apps from PyPI every hour and looks for new apps every 6 hours:
 
