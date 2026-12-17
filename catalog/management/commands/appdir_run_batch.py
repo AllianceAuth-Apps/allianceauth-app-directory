@@ -101,13 +101,14 @@ class Command(BaseCommand):
             )
             return False
 
-        app, created = App.objects.get_or_create(
-            pypi_name=name,
-            defaults={"name": name, "category": category, "is_verified": is_verified},
-        )
-        if created:
-            app.update_from_pypi()
-        return created
+        if App.objects.filter(pypi_name=name).exists():  # added since the batch started
+            return False
+
+        app = App(name=name, pypi_name=name, category=category, is_verified=is_verified)
+        if not app.update_from_pypi():
+            logger.warning("Can not add %s: Failed to fetch its data from PyPI", name)
+            return False
+        return True
 
     def _write_urls(self, message: str, urls: list[str]):
         if urls:

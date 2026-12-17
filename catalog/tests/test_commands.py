@@ -151,7 +151,10 @@ class TestImportPypi(TestCase):
         self.assertEqual(App.objects.count(), 0)
 
 
-@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
+@patch(
+    "catalog.models.pypi.project_info",
+    side_effect=lambda _: PypiProjectInfoFactory(),
+)
 @patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
 @patch("catalog.management.commands.appdir_run_batch.pypi")
 @patch("catalog.management.commands.appdir_run_batch.community_creations")
@@ -162,7 +165,7 @@ class TestCreateFromCommunityCreationList(TestCase):
         mock_community_creations,
         mock_pypi,
         mock_update_apps_from_pypi,
-        mock_update_from_pypi,
+        mock_project_info,
     ):
         # given
         mock_community_creations.repositories.return_value = [
@@ -172,7 +175,6 @@ class TestCreateFromCommunityCreationList(TestCase):
         ]
         mock_pypi.projects.return_value = {"aa-freight"}
         mock_update_apps_from_pypi.return_value = None
-        mock_update_from_pypi.return_value = None
         CategoryFactory(is_default=True)
         # when
         out = StringIO()
@@ -186,7 +188,7 @@ class TestCreateFromCommunityCreationList(TestCase):
         mock_community_creations,
         mock_pypi,
         mock_update_apps_from_pypi,
-        mock_update_from_pypi,
+        mock_project_info,
     ):
         # given
         mock_community_creations.repositories.return_value = [
@@ -199,7 +201,6 @@ class TestCreateFromCommunityCreationList(TestCase):
         ]
         mock_pypi.projects.return_value = {"aa-freight", "aa-moonmining"}
         mock_update_apps_from_pypi.return_value = None
-        mock_update_from_pypi.return_value = None
         category = CategoryFactory(is_default=True)
         existing_app = AppFactory(
             name="Dummy", pypi_name="aa-moonmining", category=category
@@ -263,7 +264,10 @@ class CommunityListTestCase(TestCase):
         self.assertSetEqual(set(names), expected)
 
 
-@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
+@patch(
+    "catalog.models.pypi.project_info",
+    side_effect=lambda _: PypiProjectInfoFactory(),
+)
 @patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
 @patch("catalog.management.commands.appdir_run_batch.pypi.projects")
 @patch("catalog.management.commands.appdir_run_batch.community_creations.repositories")
@@ -282,6 +286,17 @@ class TestVerifyAppsFromCommunityCreationList(CommunityListTestCase):
 
         self.assertFalse(App.objects.get().is_verified)
 
+    def test_should_not_create_app_when_pypi_data_is_not_available(self, *mocks):
+        project_info = mocks[-1]
+        project_info.side_effect = None
+        project_info.return_value = None
+
+        with self.assertLogs("catalog.management.commands.appdir_run_batch", "WARNING"):
+            output = self.run_batch(mocks, {"alpha-repo": "aa-alpha"}, {"aa-alpha"})
+
+        self.assert_app_names(set())
+        self.assertIn("No new apps found", output)
+
     def test_should_not_verify_app_that_already_exists(self, *mocks):
         AppFactory(pypi_name="aa-alpha", is_verified=False)
 
@@ -290,7 +305,10 @@ class TestVerifyAppsFromCommunityCreationList(CommunityListTestCase):
         self.assertFalse(App.objects.get().is_verified)
 
 
-@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
+@patch(
+    "catalog.models.pypi.project_info",
+    side_effect=lambda _: PypiProjectInfoFactory(),
+)
 @patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
 @patch("catalog.management.commands.appdir_run_batch.pypi.projects")
 @patch("catalog.management.commands.appdir_run_batch.community_creations.repositories")
@@ -392,12 +410,12 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
         )
 
         self.assert_app_names({"aa-alpha"})
-        update_from_pypi = mocks[-1]
-        self.assertEqual(update_from_pypi.call_count, 1)
+        project_info = mocks[-1]
+        self.assertEqual(project_info.call_count, 1)
 
     def test_should_keep_app_that_was_added_while_batch_is_running(self, *mocks):
         # given
-        declared_name, repositories, pypi_projects, *_, update_from_pypi = mocks
+        declared_name, repositories, pypi_projects, *_, project_info = mocks
 
         def add_app_and_return_name(repo):
             if repo.name != "alpha-repo":
@@ -419,7 +437,7 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
         # then
         self.assert_app_names({"aa-alpha", "aa-bravo"})
         self.assertEqual(App.objects.get(pypi_name="aa-alpha").name, "Added by user")
-        self.assertEqual(update_from_pypi.call_count, 1)
+        self.assertEqual(project_info.call_count, 1)
         self.assertIn("Created 1 new apps", out.getvalue())
 
     def test_should_report_unmatched_repos_and_continue(self, *mocks):
