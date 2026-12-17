@@ -213,7 +213,8 @@ class App(models.Model):
         self.requirements = info.requirements
 
         if save_model:
-            self.save()
+            # Never insert an existing app again, it might have been deleted meanwhile
+            self.save(force_update=bool(self.pk))
 
         if self.pk:
             self.update_requires()

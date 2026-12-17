@@ -4,7 +4,7 @@ from unittest.mock import patch
 from pytz import utc
 
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.test import TestCase, override_settings
 from eve_auth.tools.test_tools import create_fake_user
 
@@ -175,6 +175,18 @@ class TestApp(TestCase):
         # when
         with self.assertRaises(ValidationError):
             app.clean()
+
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_not_add_deleted_app_again_on_update(self, pypi_project_info):
+        # given
+        pypi_project_info.return_value = gen_pypi_info()
+        app = AppFactory(category=self.category)
+        App.objects.filter(pk=app.pk).delete()  # app object still has its ID
+        # when
+        with self.assertRaises(DatabaseError), transaction.atomic():
+            app.update_from_pypi()
+        # then
+        self.assertFalse(App.objects.filter(pk=app.pk).exists())
 
     @patch(MODULE_PATH + ".pypi.project_info")
     def test_should_normalize_pypi_name_of_new_app(self, pypi_project_info):
