@@ -2,8 +2,11 @@
 
 import logging
 
+from packaging.utils import canonicalize_name
+
 from django.core.management.base import BaseCommand, CommandError
 
+from catalog.app_settings import blacklist
 from catalog.core import community_creations, pypi
 from catalog.models import App, Category
 
@@ -30,17 +33,51 @@ class Command(BaseCommand):
         if not options["silent"]:
             self.stdout.write("Checking community creations list for new apps...")
 
-        pypi_projects = pypi.projects()
-        known_app_projects = set(App.objects.values_list("pypi_name", flat=True))
+        # Names are compared in normalized form, as PyPI does, e.g. aa_bb = aa-bb
+        pypi_names = {canonicalize_name(name) for name in pypi.projects()}
+        known_names = App.objects.normalized_pypi_names()
+        blacklisted_names = {canonicalize_name(name) for name in blacklist()}
         default_category = Category.objects.get_default()
         created_count = 0
+        unmatched_urls = []
+        unchecked_urls = []
+        limited_hosts = set()
         for repo in community_creations.repositories():
-            if repo.name not in known_app_projects and repo.name in pypi_projects:
-                app, _ = App.objects.get_or_create(
-                    pypi_name=repo.name,
-                    defaults={"name": repo.name, "category": default_category},
+            name = canonicalize_name(repo.name)
+            if name in known_names or name in blacklisted_names:
+                continue
+
+            if repo.hostname in limited_hosts:
+                unchecked_urls.append(repo.url)
+                continue
+
+            try:
+                declared_name = repo.declared_name()
+            except community_creations.RateLimitError as ex:
+                logger.warning(
+                    "Rate limit reached for %s. Skipping its other repositories: %s",
+                    repo.hostname,
+                    ex,
                 )
-                app.update_from_pypi()
+                limited_hosts.add(repo.hostname)
+                unchecked_urls.append(repo.url)
+                continue
+            except community_creations.DownloadError as ex:
+                logger.warning("Could not check %s: %s", repo.url, ex)
+                unchecked_urls.append(repo.url)
+                continue
+
+            name = canonicalize_name(declared_name or repo.name)
+            if name in known_names or name in blacklisted_names:
+                continue
+
+            if name not in pypi_names:
+                logger.info("No PyPI project found for %s", repo.url)
+                unmatched_urls.append(repo.url)
+                continue
+
+            known_names.add(name)
+            if self._create_app(name, default_category):
                 created_count += 1
 
         if not options["silent"]:
@@ -50,6 +87,30 @@ class Command(BaseCommand):
                 )
             else:
                 self.stdout.write("No new apps found.")
+
+            self._write_urls("No PyPI project found for", unmatched_urls)
+            self._write_urls("Could not check", unchecked_urls)
+
+    def _create_app(self, name: str, category: Category) -> bool:
+        """Create a new app and return True, or return False if not possible."""
+        if App.objects.filter(name=name).exclude(pypi_name=name).exists():
+            logger.warning(
+                "Can not add %s: Another app already uses this display name", name
+            )
+            return False
+
+        app, created = App.objects.get_or_create(
+            pypi_name=name, defaults={"name": name, "category": category}
+        )
+        if created:
+            app.update_from_pypi()
+        return created
+
+    def _write_urls(self, message: str, urls: list[str]):
+        if urls:
+            self.stdout.write(f"{message} {len(urls)} repositories:")
+            for url in urls:
+                self.stdout.write(f"- {url}")
 
     def update_apps_from_pypi(self, **options):
         """Update existing apps with new infos from PyPI."""

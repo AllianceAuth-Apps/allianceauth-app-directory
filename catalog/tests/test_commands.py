@@ -2,7 +2,8 @@ from io import StringIO
 from unittest.mock import patch
 
 from django.core.management import CommandError, call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
 from catalog.core import community_creations
@@ -154,6 +155,7 @@ class TestImportPypi(TestCase):
 @patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
 @patch("catalog.management.commands.appdir_run_batch.pypi")
 @patch("catalog.management.commands.appdir_run_batch.community_creations")
+@patch("catalog.core.community_creations._Repo.declared_name", lambda _: None)
 class TestCreateFromCommunityCreationList(TestCase):
     def test_should_create_new_app_from_community_list(
         self,
@@ -210,3 +212,317 @@ class TestCreateFromCommunityCreationList(TestCase):
         self.assertSetEqual(app_names, {"aa-freight", "aa-moonmining"})
         existing_app.refresh_from_db()
         self.assertEqual(existing_app.name, "Dummy")
+
+    def test_should_skip_app_when_display_name_is_taken(
+        self, mock_community_creations, mock_pypi, *_
+    ):
+        mock_community_creations.repositories.return_value = [
+            community_creations._Repo("github.com", f"/alice/{name}", name)
+            for name in ["aa-foo", "aa-bar"]
+        ]
+        mock_pypi.projects.return_value = {"aa-foo", "aa-bar"}
+        AppFactory(name="aa-foo", pypi_name="other", category__is_default=True)
+
+        with self.assertLogs(
+            "catalog.management.commands.appdir_run_batch", "WARNING"
+        ) as logs:
+            call_command("appdir_run_batch", stdout=StringIO())
+
+        app_names = set(App.objects.values_list("pypi_name", flat=True))
+        self.assertSetEqual(app_names, {"other", "aa-bar"})
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("aa-foo", logs.output[0])
+
+
+@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.pypi.projects")
+@patch("catalog.management.commands.appdir_run_batch.community_creations.repositories")
+@patch(
+    "catalog.core.community_creations._Repo.declared_name",
+    autospec=True,
+)
+class TestCreateFromCommunityCreationListByDeclaredName(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        CategoryFactory(is_default=True)
+
+    def run_batch(
+        self, mocks, repos: dict[str, str | None], projects: set[str], *args
+    ) -> str:
+        """Run batch for repos, given as repo name and declared name.
+
+        Returns the console output.
+        """
+        declared_name, repositories, pypi_projects, *_ = mocks
+        declared_name.side_effect = lambda repo: repos[repo.name]
+        repositories.return_value = [
+            community_creations._Repo("github.com", f"/alice/{name}", name)
+            for name in repos
+        ]
+        pypi_projects.return_value = projects
+        out = StringIO()
+        call_command("appdir_run_batch", *args, stdout=out)
+        return out.getvalue()
+
+    def assert_app_names(self, expected: set[str]):
+        names = App.objects.values_list("pypi_name", flat=True)
+        self.assertSetEqual(set(names), expected)
+
+    def test_should_create_app_under_declared_name(self, *mocks):
+        self.run_batch(
+            mocks,
+            repos={"allianceauth-secure-groups": "allianceauth-securegroups"},
+            projects={"allianceauth-securegroups"},
+        )
+
+        self.assert_app_names({"allianceauth-securegroups"})
+        self.assertEqual(App.objects.get().name, "allianceauth-securegroups")
+
+    def test_should_match_different_spellings(self, *mocks):
+        cases = [
+            ("repo name differs", "aa_bb", None, "aa-bb"),
+            ("declared name differs", "other", "AA_BB", "aa-bb"),
+            ("pypi name differs", "aa-bb", None, "AA.BB"),
+        ]
+        for name, repo_name, declared_name, project in cases:
+            with self.subTest(name):
+                App.objects.all().delete()
+                self.run_batch(mocks, {repo_name: declared_name}, {project})
+                self.assert_app_names({"aa-bb"})
+
+    def test_should_create_app_with_working_page_when_pypi_name_has_a_dot(self, *mocks):
+        self.run_batch(mocks, {"aa.alpha": None}, {"aa.alpha"})
+
+        app = App.objects.get()
+        self.assertEqual(
+            app.get_absolute_url(), reverse("app-detail", args=["aa-alpha"])
+        )
+
+    def test_should_prefer_declared_name_over_repo_name(self, *mocks):
+        self.run_batch(
+            mocks,
+            {"discord-tools": "allianceauth-discord-tools"},
+            {"discord-tools", "allianceauth-discord-tools"},
+        )
+
+        self.assert_app_names({"allianceauth-discord-tools"})
+
+    def test_should_not_use_repo_name_when_declared_name_is_not_on_pypi(self, *mocks):
+        output = self.run_batch(
+            mocks,
+            {"discord-tools": "allianceauth-discord-tools"},
+            {"discord-tools"},
+        )
+
+        self.assert_app_names(set())
+        self.assertIn("https://github.com/alice/discord-tools", output)
+
+    @override_settings(BLACKLIST=["aa-blocked"])
+    def test_should_read_declared_name_for_new_repos_only(self, *mocks):
+        declared_name = mocks[0]
+        AppFactory(pypi_name="aa-known")
+
+        self.run_batch(
+            mocks,
+            {"aa-known": None, "aa_blocked": None, "aa-new": None},
+            {"aa-known", "aa-blocked", "aa-new"},
+        )
+
+        names = [call.args[0].name for call in declared_name.call_args_list]
+        self.assertEqual(names, ["aa-new"])
+        self.assert_app_names({"aa-known", "aa-new"})
+
+    def test_should_skip_app_that_already_exists(self, *mocks):
+        for pypi_name in ("aa-alpha", "aa_alpha"):
+            with self.subTest(pypi_name):
+                App.objects.all().delete()
+                AppFactory(pypi_name=pypi_name)
+                self.run_batch(mocks, {"alpha-repo": "aa-alpha"}, {"aa-alpha"})
+                self.assert_app_names({pypi_name})
+
+    @override_settings(BLACKLIST=["aa-alpha"])
+    def test_should_skip_blacklisted_app(self, *mocks):
+        self.run_batch(
+            mocks, {"alpha-repo": "aa-alpha", "aa_alpha": None}, {"aa-alpha"}
+        )
+
+        self.assert_app_names(set())
+
+    def test_should_skip_app_that_is_not_on_pypi(self, *mocks):
+        self.run_batch(
+            mocks, {"alpha-repo": "aa-alpha", "bravo-repo": None}, {"aa-other"}
+        )
+
+        self.assert_app_names(set())
+
+    def test_should_create_app_once_when_repos_have_same_package(self, *mocks):
+        self.run_batch(
+            mocks, {"alpha-repo": "aa-alpha", "alpha-fork": "aa-alpha"}, {"aa-alpha"}
+        )
+
+        self.assert_app_names({"aa-alpha"})
+        update_from_pypi = mocks[-1]
+        self.assertEqual(update_from_pypi.call_count, 1)
+
+    def test_should_keep_app_that_was_added_while_batch_is_running(self, *mocks):
+        # given
+        declared_name, repositories, pypi_projects, *_, update_from_pypi = mocks
+
+        def add_app_and_return_name(repo):
+            if repo.name != "alpha-repo":
+                return None
+            AppFactory(name="Added by user", pypi_name="aa-alpha")
+            return "aa-alpha"
+
+        declared_name.side_effect = add_app_and_return_name
+        repositories.return_value = [
+            community_creations._Repo("github.com", "/alice/alpha-repo", "alpha-repo"),
+            community_creations._Repo("github.com", "/alice/aa-bravo", "aa-bravo"),
+        ]
+        pypi_projects.return_value = {"aa-alpha", "aa-bravo"}
+
+        # when
+        out = StringIO()
+        call_command("appdir_run_batch", stdout=out)
+
+        # then
+        self.assert_app_names({"aa-alpha", "aa-bravo"})
+        self.assertEqual(App.objects.get(pypi_name="aa-alpha").name, "Added by user")
+        self.assertEqual(update_from_pypi.call_count, 1)
+        self.assertIn("Created 1 new apps", out.getvalue())
+
+    def test_should_report_unmatched_repos_and_continue(self, *mocks):
+        with self.assertLogs(
+            "catalog.management.commands.appdir_run_batch", "INFO"
+        ) as logs:
+            output = self.run_batch(
+                mocks,
+                {"no-name": None, "not-on-pypi": "aa-missing", "aa-alpha": None},
+                {"aa-alpha"},
+            )
+
+        self.assert_app_names({"aa-alpha"})
+        for text in (output, "\n".join(logs.output)):
+            self.assertIn("https://github.com/alice/no-name", text)
+            self.assertIn("https://github.com/alice/not-on-pypi", text)
+            self.assertNotIn("https://github.com/alice/aa-alpha", text)
+
+    def test_should_skip_and_report_repos_that_can_not_be_checked(self, *mocks):
+        # given
+        declared_name, repositories, pypi_projects, *_ = mocks
+
+        def fail_for_alpha(repo):
+            if repo.name == "aa-alpha":
+                raise community_creations.DownloadError("429 Too Many Requests")
+
+        declared_name.side_effect = fail_for_alpha
+        repositories.return_value = [
+            community_creations._Repo("github.com", "/alice/aa-alpha", "aa-alpha"),
+            community_creations._Repo("github.com", "/alice/aa-bravo", "aa-bravo"),
+        ]
+        pypi_projects.return_value = {"aa-alpha", "aa-bravo"}
+
+        # when
+        out = StringIO()
+        with self.assertLogs(
+            "catalog.management.commands.appdir_run_batch", "WARNING"
+        ) as logs:
+            call_command("appdir_run_batch", stdout=out)
+
+        # then
+        self.assert_app_names({"aa-bravo"})
+        self.assertIn("Could not check 1 repositories", out.getvalue())
+        self.assertIn("https://github.com/alice/aa-alpha", out.getvalue())
+        self.assertNotIn("No PyPI project found", out.getvalue())
+        self.assertEqual(len(logs.records), 1)
+        message = logs.records[0].getMessage()
+        self.assertIn("https://github.com/alice/aa-alpha", message)
+        self.assertIn("429 Too Many Requests", message)
+        self.assertIsNone(logs.records[0].exc_info)
+
+    @override_settings(BLACKLIST=["aa-blocked"])
+    def test_should_stop_asking_host_when_rate_limit_is_reached(self, *mocks):
+        # given
+        declared_name, repositories, pypi_projects, *_ = mocks
+
+        def fail_for_gitlab(repo):
+            if repo.hostname == "gitlab.com":
+                raise community_creations.RateLimitError("429 Too Many Requests")
+
+        declared_name.side_effect = fail_for_gitlab
+        AppFactory(pypi_name="aa-known")
+        repositories.return_value = [
+            community_creations._Repo(hostname, f"/alice/{name}", name)
+            for hostname, name in (
+                ("gitlab.com", "aa-alpha"),
+                ("github.com", "aa-bravo"),
+                ("gitlab.com", "aa-charlie"),
+                ("gitlab.com", "aa-known"),
+                ("gitlab.com", "aa-blocked"),
+            )
+        ]
+        pypi_projects.return_value = {"aa-alpha", "aa-bravo", "aa-charlie"}
+
+        # when
+        out = StringIO()
+        with self.assertLogs(
+            "catalog.management.commands.appdir_run_batch", "WARNING"
+        ) as logs:
+            call_command("appdir_run_batch", stdout=out)
+
+        # then
+        names = [call.args[0].name for call in declared_name.call_args_list]
+        self.assertEqual(names, ["aa-alpha", "aa-bravo"])
+        self.assert_app_names({"aa-bravo", "aa-known"})
+        output = out.getvalue()
+        self.assertIn("Could not check 2 repositories", output)
+        self.assertIn("https://gitlab.com/alice/aa-alpha", output)
+        self.assertIn("https://gitlab.com/alice/aa-charlie", output)
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn("gitlab.com", logs.records[0].getMessage())
+
+    def test_should_keep_asking_host_after_other_errors(self, *mocks):
+        # given
+        declared_name, repositories, pypi_projects, *_ = mocks
+
+        def fail_for_alpha(repo):
+            if repo.name == "aa-alpha":
+                raise community_creations.DownloadError("403 Forbidden")
+
+        declared_name.side_effect = fail_for_alpha
+        repositories.return_value = [
+            community_creations._Repo("gitlab.com", "/alice/aa-alpha", "aa-alpha"),
+            community_creations._Repo("gitlab.com", "/alice/aa-bravo", "aa-bravo"),
+        ]
+        pypi_projects.return_value = {"aa-alpha", "aa-bravo"}
+
+        # when
+        call_command("appdir_run_batch", stdout=StringIO())
+
+        # then
+        self.assert_app_names({"aa-bravo"})
+
+    def test_should_only_log_unmatched_repos_when_silent(self, *mocks):
+        with self.assertLogs(
+            "catalog.management.commands.appdir_run_batch", "INFO"
+        ) as logs:
+            output = self.run_batch(mocks, {"no-name": None}, set(), "--silent")
+
+        self.assertEqual(output, "")
+        self.assertIn("https://github.com/alice/no-name", logs.output[0])
+
+    @override_settings(BLACKLIST=["aa-blocked"])
+    def test_should_not_report_existing_or_blacklisted_apps(self, *mocks):
+        AppFactory(pypi_name="aa-known")
+
+        with self.assertNoLogs("catalog.management.commands.appdir_run_batch", "INFO"):
+            output = self.run_batch(
+                mocks,
+                {"known-repo": "aa-known", "blocked-repo": "aa-blocked"},
+                {"aa-known"},
+            )
+
+        self.assertNotIn("known-repo", output)
+        self.assertNotIn("blocked-repo", output)
