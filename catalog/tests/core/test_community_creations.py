@@ -4,8 +4,6 @@ from unittest.mock import patch
 import pook
 import requests
 
-from django.test import override_settings
-
 from catalog.core import community_creations
 from catalog.tests.helpers import NoSocketsTestCase
 
@@ -41,23 +39,6 @@ class TestCommunityCreations(NoSocketsTestCase):
         self.assertSetEqual(
             set(repos.keys()), {"fittings", "aa-freight", "aa-moonmining"}
         )
-
-    @override_settings(BLACKLIST=["aa-freight"])
-    @pook.on
-    def test_should_ignore_repos_from_blacklist(self):
-        # given
-        pook.get(
-            "https://gitlab.com/allianceauth/community-creations/-/raw/master/README.md",
-            reply=HTTPStatus.OK,
-            response_body=md_text,
-        )
-
-        # when
-        result = community_creations.repositories()
-
-        # then
-        repos = {obj.name: obj for obj in result}
-        self.assertSetEqual(set(repos.keys()), {"fittings", "aa-moonmining"})
 
     @pook.on
     def test_should_identify_repos_from_supported_hosts_only(self):

@@ -1,5 +1,8 @@
+from http import HTTPStatus
 from io import StringIO
 from unittest.mock import Mock, patch
+
+import pook
 
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
@@ -724,3 +727,34 @@ class TestReportSkippedAppsFromCommunityCreationList(CommunityListTestCase):
         output = self.run_batch(mocks, {"aa-deleted": None}, set(), "--silent")
 
         self.assertEqual(output, "")
+
+
+@patch(
+    "catalog.models.pypi.project_info",
+    side_effect=lambda _: PypiProjectInfoFactory(),
+)
+@patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.pypi.projects")
+@patch("catalog.core.community_creations._Repo.declared_name", lambda _: None)
+class TestReportBlacklistedAppsFromReadme(CommunityListTestCase):
+    @override_settings(BLACKLIST=["aa-blocked"])
+    @pook.on
+    def test_should_skip_and_count_blacklisted_app(self, pypi_projects, *_):
+        # given
+        pook.get(
+            community_creations.README_URL,
+            reply=HTTPStatus.OK,
+            response_body="""
+- [a](https://gitlab.com/alice/aa-blocked)
+- [b](https://gitlab.com/alice/aa-new)
+""",
+        )
+        pypi_projects.return_value = {"aa-blocked", "aa-new"}
+
+        # when
+        out = StringIO()
+        call_command("appdir_run_batch", stdout=out)
+
+        # then
+        self.assert_app_names({"aa-new"})
+        self.assertIn("1 blacklisted", out.getvalue())

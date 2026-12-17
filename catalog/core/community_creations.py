@@ -15,8 +15,6 @@ import lxml.html
 import markdown
 import requests
 
-from catalog.app_settings import blacklist
-
 README_URL = (
     "https://gitlab.com/allianceauth/community-creations/-/raw/master/README.md"
 )
@@ -180,5 +178,4 @@ def repositories() -> list[_Repo]:
     urls = [
         element.attrib["href"] for element in root.iter() if "href" in element.attrib
     ]
-    b = blacklist()
-    return [o for o in _Repo.create_from_urls(urls) if o.name not in b]
+    return _Repo.create_from_urls(urls)
