@@ -106,10 +106,11 @@ class App(models.Model):
     def save(self, *args, **kwargs) -> None:
         """Save the app and remove its record as deleted app when it is new."""
         is_new = self._state.adding
-        super().save(*args, **kwargs)
-        if is_new:
-            name = canonicalize_name(self.pypi_name)
-            DeletedApp.objects.filter(pypi_name=name).delete()
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if is_new:
+                name = canonicalize_name(self.pypi_name)
+                DeletedApp.objects.filter(pypi_name=name).delete()
 
     def get_absolute_url(self):
         """Return absolute URL for this app."""

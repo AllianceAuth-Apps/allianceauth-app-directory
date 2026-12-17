@@ -511,6 +511,21 @@ class TestForgetDeletedApps(TestCase):
         self.assertTrue(App.objects.filter(pypi_name="aa-dummy").exists())
         self.assertDeletedApps("aa-other")
 
+    def test_should_not_add_app_when_entry_can_not_be_removed(self, mock_project_info):
+        # given
+        mock_project_info.return_value = PypiProjectInfoFactory()
+        # when
+        with (
+            patch(
+                MODULE_PATH + ".DeletedApp.objects.filter", side_effect=DatabaseError
+            ),
+            self.assertRaises(DatabaseError),
+        ):
+            self.submit_form("aa-dummy")
+        # then
+        self.assertFalse(App.objects.exists())
+        self.assertDeletedApps("aa-dummy", "aa-other")
+
     def test_should_keep_entry_when_existing_app_is_saved(self, mock_project_info):
         # given
         app = AppFactory(pypi_name="aa-duplicate")
