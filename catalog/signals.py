@@ -8,6 +8,8 @@ from django.dispatch import receiver
 from .models import App, DeletedApp
 
 
+# A signal is needed here, because Django does not call App.delete()
+# for bulk deletions and when a category is deleted with its apps.
 @receiver(post_delete, sender=App)
 def remember_deleted_app(instance: App, **kwargs) -> None:
     """Keep a record of every deleted app."""

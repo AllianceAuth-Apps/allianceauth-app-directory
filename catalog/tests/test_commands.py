@@ -461,14 +461,17 @@ class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
         self.assert_app_names(set())
         self.assertNotIn("No PyPI project found", output)
 
-    def test_should_not_add_app_again_after_it_was_deleted(self, *mocks):
+    def test_should_not_add_deleted_app_until_its_entry_is_removed(self, *mocks):
         repos, projects = {"alpha-repo": "aa-alpha"}, {"aa-alpha"}
         self.run_batch(mocks, repos, projects)
         App.objects.get().delete()
 
         self.run_batch(mocks, repos, projects)
-
         self.assert_app_names(set())
+
+        DeletedApp.objects.get().delete()
+        self.run_batch(mocks, repos, projects)
+        self.assert_app_names({"aa-alpha"})
 
     def test_should_skip_app_that_is_not_on_pypi(self, *mocks):
         self.run_batch(

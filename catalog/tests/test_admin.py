@@ -6,6 +6,8 @@ from django.test import TestCase
 from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
+from catalog.models import DeletedApp
+
 from .testdata.factories import AppFactory, AuthorFactory, CategoryFactory
 
 
@@ -216,3 +218,74 @@ class TestAppAdminUpdateFromPypi(StaffUserMixin, TestCase):
         self.submit_update_action()
         # then
         mock_update.assert_called_once_with()
+
+
+class TestDeletedAppAdmin(StaffUserMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.alpha = DeletedApp.objects.create(pypi_name="aa-alpha")
+        cls.bravo = DeletedApp.objects.create(pypi_name="aa-bravo")
+        cls.changelist_url = reverse("admin:catalog_deletedapp_changelist")
+
+    def setUp(self) -> None:
+        self.login_staff_user("view_deletedapp", "delete_deletedapp")
+
+    def assertDeletedApps(self, *pypi_names):
+        self.assertCountEqual(
+            DeletedApp.objects.values_list("pypi_name", flat=True), pypi_names
+        )
+
+    def test_should_list_deleted_apps(self):
+        # when
+        response = self.client.get(self.changelist_url)
+        # then
+        self.assertContains(response, "aa-alpha")
+        self.assertContains(response, "aa-bravo")
+        self.assertContains(response, "column-deleted_on")
+
+    def test_should_find_deleted_app_by_name(self):
+        # when
+        response = self.client.get(self.changelist_url, {"q": "alpha"})
+        # then
+        self.assertContains(response, "aa-alpha")
+        self.assertNotContains(response, "aa-bravo")
+
+    def test_should_remove_single_entry(self):
+        # when
+        self.client.post(
+            reverse("admin:catalog_deletedapp_delete", args=[self.alpha.pk]),
+            {"post": "yes"},
+        )
+        # then
+        self.assertDeletedApps("aa-bravo")
+
+    def test_should_remove_entries_in_bulk(self):
+        # when
+        self.client.post(
+            self.changelist_url,
+            {
+                "action": "delete_selected",
+                ACTION_CHECKBOX_NAME: [self.alpha.pk, self.bravo.pk],
+                "post": "yes",
+            },
+        )
+        # then
+        self.assertDeletedApps()
+
+    def test_should_not_add_or_change_entries(self):
+        # given
+        user = User.objects.create(
+            username="Superman", is_staff=True, is_superuser=True
+        )
+        self.client.force_login(user)
+        urls = [
+            reverse("admin:catalog_deletedapp_add"),
+            reverse("admin:catalog_deletedapp_change", args=[self.alpha.pk]),
+        ]
+        for url in urls:
+            with self.subTest(url):
+                # when
+                response = self.client.post(url, {"pypi_name": "aa-new"})
+                # then
+                self.assertEqual(response.status_code, 403)
+                self.assertDeletedApps("aa-alpha", "aa-bravo")

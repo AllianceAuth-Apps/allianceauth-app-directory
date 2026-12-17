@@ -11,7 +11,7 @@ from django.http.request import HttpRequest
 from django.utils.html import format_html_join
 from django.utils.safestring import mark_safe
 
-from .models import App, Author, Category, Classifier, Review
+from .models import App, Author, Category, Classifier, DeletedApp, Review
 
 
 class RequiresInline(admin.TabularInline):
@@ -174,6 +174,19 @@ class CategoryAdmin(admin.ModelAdmin):
 class ClassifierAdmin(admin.ModelAdmin):
     ordering = ("name",)
     list_display_links = None
+
+    def has_add_permission(self, *args, **kwargs) -> bool:
+        return False
+
+    def has_change_permission(self, *args, **kwargs) -> bool:
+        return False
+
+
+@admin.register(DeletedApp)
+class DeletedAppAdmin(admin.ModelAdmin):
+    list_display = ("pypi_name", "deleted_on")
+    ordering = ("pypi_name",)
+    search_fields = ("pypi_name",)
 
     def has_add_permission(self, *args, **kwargs) -> bool:
         return False
