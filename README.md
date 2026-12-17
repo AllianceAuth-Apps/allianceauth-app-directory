@@ -23,7 +23,7 @@ The independent directory of community apps for Alliance Auth.
 - **Dependencies**: See how apps depend on each other
 - **Reviews**: Rate apps and give feedback to maintainers
 - **Add your own app**: List your app in the directory
-- **Verified ownership**: Admins confirm the owner of an app before it goes public
+- **Verified ownership**: Admins confirm the owner of an app added by a user before it goes public
 
 ## Installation
 
@@ -268,7 +268,7 @@ Then switch to the `appdir` user and load the apps:
 /home/appdir/venv/bin/python /home/appdir/appdir/manage.py appdir_run_batch
 ```
 
-New apps stay hidden until you confirm them. To do that, select them on the admin site and run the action "Confirm selected apps".
+Most new apps are shown right away. Apps whose PyPI name could not be read from their repository stay hidden until you confirm them. To do that, select them on the admin site and run the action "Confirm selected apps".
 
 To keep the apps up to date, add the batch to the crontab of the `appdir` user. This example updates all apps from PyPI every hour and looks for new apps every 6 hours:
 
@@ -325,7 +325,7 @@ Name | Description | Default
 Name | Description
 -- | --
 `appdir_import_pypi` | Add one or more apps by their PyPI name. These apps are verified automatically.
-`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI.
+`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI. New apps are marked as verified if their repository declares the PyPI name.
 
 > [!TIP]
 > Run any command with `-h` to see all options.

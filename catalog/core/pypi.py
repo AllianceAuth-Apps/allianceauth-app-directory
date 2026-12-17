@@ -69,7 +69,7 @@ class PyPiProjectAuthor(NamedTuple):
     @classmethod
     def _extract_author_new_variant(cls, info: dict) -> list["PyPiProjectAuthor"]:
         authors_raw = []
-        author_email = info["author_email"]
+        author_email = info["author_email"] or ""
         for part in author_email.split(","):
             match = re.match(r"([^<>]+)(<.+>)?", part)
             if match:
@@ -164,7 +164,7 @@ class PypiProjectInfo(NamedTuple):
         if homepage := info["home_page"]:
             return homepage
 
-        for name, url in info["project_urls"].items():
+        for name, url in (info["project_urls"] or {}).items():
             if name.lower() == "homepage":
                 return url
 
