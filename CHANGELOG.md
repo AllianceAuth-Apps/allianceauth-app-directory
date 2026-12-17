@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- New apps from the community list are now verified automatically if their repository declares the PyPI name
+- New apps from the community list are now marked as verified if their repository declares the PyPI name
 
 ### Fixed
 

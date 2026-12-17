@@ -325,7 +325,7 @@ Name | Description | Default
 Name | Description
 -- | --
 `appdir_import_pypi` | Add one or more apps by their PyPI name. These apps are verified automatically.
-`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI. New apps are verified automatically if their repository declares the PyPI name.
+`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI. New apps are marked as verified if their repository declares the PyPI name.
 
 > [!TIP]
 > Run any command with `-h` to see all options.
