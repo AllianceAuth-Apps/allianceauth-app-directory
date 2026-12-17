@@ -101,6 +101,45 @@ class TestImportPypi(TestCase):
         app = App.objects.get(pypi_name="dummy")
         self.assertEqual(app.description, "do-not-update")
 
+    def test_should_import_app_under_normalized_name(self, pypi_project_info):
+        pypi_project_info.return_value = PypiProjectInfoFactory()
+        CategoryFactory(is_default=True)
+
+        call_command("appdir_import_pypi", "AA_Foo", stdout=StringIO())
+
+        self.assertEqual(App.objects.get().pypi_name, "aa-foo")
+
+    def test_should_skip_existing_apps_with_different_spelling(self, pypi_project_info):
+        pypi_project_info.return_value = PypiProjectInfoFactory()
+        CategoryFactory(is_default=True)
+        AppFactory(pypi_name="aa-foo")
+        AppFactory(pypi_name="aa_bar")
+
+        call_command("appdir_import_pypi", "aa_foo", "aa-bar", stdout=StringIO())
+
+        self.assertEqual(App.objects.count(), 2)
+
+    def test_should_skip_app_when_display_name_is_taken(self, pypi_project_info):
+        pypi_project_info.return_value = PypiProjectInfoFactory()
+        AppFactory(name="aa-foo", pypi_name="other", category__is_default=True)
+
+        out = StringIO()
+        call_command("appdir_import_pypi", "aa-foo", "aa-bar", stdout=out)
+
+        apps = App.objects.values_list("pypi_name", flat=True)
+        self.assertSetEqual(set(apps), {"other", "aa-bar"})
+        self.assertIn("aa-foo: ERROR", out.getvalue())
+
+    def test_should_not_import_invalid_names(self, pypi_project_info):
+        pypi_project_info.return_value = PypiProjectInfoFactory()
+        CategoryFactory(is_default=True)
+
+        out = StringIO()
+        call_command("appdir_import_pypi", "aa-foo/1.0", "aa-bar", stdout=out)
+
+        self.assertEqual(App.objects.get().pypi_name, "aa-bar")
+        self.assertIn("aa-foo/1.0: ERROR", out.getvalue())
+
     def test_should_skip_apps_that_pypi_does_not_know(self, pypi_project_info):
         # given
         pypi_project_info.return_value = None

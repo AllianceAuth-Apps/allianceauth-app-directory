@@ -175,6 +175,50 @@ class TestApp(TestCase):
         with self.assertRaises(ValidationError):
             app.clean()
 
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_normalize_pypi_name_of_new_app(self, pypi_project_info):
+        pypi_project_info.return_value = gen_pypi_info()
+        for pypi_name in ("aa-foo", "aa_foo", "AA.Foo"):
+            with self.subTest(pypi_name):
+                app = App(name="Dummy", pypi_name=pypi_name, category=self.category)
+                app.clean()
+                self.assertEqual(app.pypi_name, "aa-foo")
+
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_raise_error_when_pypi_name_is_invalid(self, pypi_project_info):
+        pypi_project_info.return_value = gen_pypi_info()
+        for pypi_name in ("", "aa foo", "aa-foo/1.0", "../aa-foo"):
+            with self.subTest(pypi_name):
+                app = App(name="Dummy", pypi_name=pypi_name, category=self.category)
+                with self.assertRaises(ValidationError) as context:
+                    app.clean()
+                self.assertIn("pypi_name", context.exception.message_dict)
+
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_raise_error_when_app_already_exists(self, pypi_project_info):
+        pypi_project_info.return_value = gen_pypi_info()
+        for existing, new in (("aa-foo", "aa_foo"), ("aa_bar", "aa-bar")):
+            with self.subTest(existing=existing, new=new):
+                AppFactory(category=self.category, pypi_name=existing)
+                app = App(name="Dummy", pypi_name=new, category=self.category)
+                with self.assertRaises(ValidationError) as context:
+                    app.full_clean()
+                self.assertEqual(len(context.exception.message_dict["pypi_name"]), 1)
+                self.assertIn(
+                    "contact an admin", context.exception.message_dict["pypi_name"][0]
+                )
+                self.assertIn(
+                    "already exists", context.exception.message_dict["pypi_name"][0]
+                )
+
+    @override_settings(BLACKLIST=["aa_Blocked"])
+    @patch(MODULE_PATH + ".pypi.project_info")
+    def test_should_compare_normalized_names_with_blacklist(self, pypi_project_info):
+        pypi_project_info.return_value = gen_pypi_info()
+        app = App(name="Dummy", pypi_name="aa-blocked", category=self.category)
+        with self.assertRaises(ValidationError):
+            app.clean()
+
     def test_should_return_description_in_html_from_markdown(self):
         # given
         app = AppFactory(
@@ -241,6 +285,26 @@ class TestApp(TestCase):
         self.assertEqual(first["full"], "allianceauth>=2.15.1")
         self.assertFalse(first["is_known"])
 
+    def test_should_find_known_requirements_by_normalized_name(self):
+        AppFactory(category=self.category, pypi_name="aa-foo")
+        AppFactory(category=self.category, pypi_name="aa_bar")
+        app = AppFactory(
+            category=self.category,
+            requirements=["AA_Foo>=1.0", "aa.foo", "aa-bar", "aa-other"],
+        )
+
+        result = app.requirement_list()
+
+        self.assertEqual(
+            [(obj["name"], obj["is_known"]) for obj in result],
+            [
+                ("aa-foo", True),
+                ("aa-foo", True),
+                ("aa_bar", True),
+                ("aa-other", False),
+            ],
+        )
+
 
 class TestAppUpdateRequires(TestCase):
     @classmethod
@@ -268,6 +332,15 @@ class TestAppUpdateRequires(TestCase):
         # then
         self.assertNotIn(bravo, alpha.requires.all())
         self.assertNotIn(alpha, bravo.used_by.all())
+
+    def test_should_find_required_apps_by_normalized_name(self):
+        foo = AppFactory(category=self.category, pypi_name="aa-foo")
+        bar = AppFactory(category=self.category, pypi_name="aa_bar")
+        app = AppFactory(category=self.category, requirements=["AA_Foo>=1.0", "aa-bar"])
+
+        app.update_requires()
+
+        self.assertSetEqual(set(app.requires.all()), {foo, bar})
 
 
 class TestCategory(TestCase):
