@@ -23,7 +23,7 @@ The independent directory of community apps for Alliance Auth.
 - **Dependencies**: See how apps depend on each other
 - **Reviews**: Rate apps and give feedback to maintainers
 - **Add your own app**: List your app in the directory
-- **Verified ownership**: Admins confirm the owner of an app before it goes public
+- **Verified ownership**: Admins confirm the owner of an app added by a user before it goes public
 
 ## Installation
 
@@ -325,7 +325,7 @@ Name | Description | Default
 Name | Description
 -- | --
 `appdir_import_pypi` | Add one or more apps by their PyPI name. These apps are verified automatically.
-`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI.
+`appdir_run_batch` | Add new apps from the [community creations](https://gitlab.com/allianceauth/community-creations) list and update all apps from PyPI. New apps are verified automatically if their repository declares the PyPI name.
 
 > [!TIP]
 > Run any command with `-h` to see all options.

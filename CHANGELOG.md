@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Batch reports repositories from the community list that have no PyPI project
 - Batch now also adds apps hosted on Codeberg, in addition to GitHub, GitLab and Bitbucket
 
+### Changed
+
+- New apps from the community list are now verified automatically if their repository declares the PyPI name
+
 ### Fixed
 
 - Batch skipped apps from the community list when the name of the repository differs from the name on PyPI
