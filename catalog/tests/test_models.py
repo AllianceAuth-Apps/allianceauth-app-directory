@@ -1,16 +1,19 @@
 import datetime as dt
+from io import StringIO
 from unittest.mock import patch
 
 from pytz import utc
 
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.db import DatabaseError, IntegrityError, transaction
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from eve_auth.tools.test_tools import create_fake_user
 
 from catalog.models import App, DeletedApp, Review, ReviewReply
 
-from .testdata.factories import AppFactory, CategoryFactory
+from .testdata.factories import AppFactory, CategoryFactory, PypiProjectInfoFactory
 from .testdata.load_pypi import gen_pypi_info
 
 MODULE_PATH = "catalog.models"
@@ -452,3 +455,67 @@ class TestDeletedApp(TestCase):
         # when/then
         with self.assertRaises(IntegrityError), transaction.atomic():
             DeletedApp.objects.create(pypi_name="AA_Dummy")
+
+
+@patch(MODULE_PATH + ".pypi.project_info")
+class TestForgetDeletedApps(TestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.category = CategoryFactory(is_default=True)
+        cls.user = create_fake_user(1001, "Bruce Wayne")
+        DeletedApp.objects.create(pypi_name="aa-dummy")
+        DeletedApp.objects.create(pypi_name="aa-other")
+
+    def submit_form(self, pypi_name):
+        self.client.force_login(self.user)
+        return self.client.post(
+            reverse("app-create"),
+            {
+                "name": "Dummy",
+                "pypi_name": pypi_name,
+                "category": self.category.pk,
+                "confirmation": "on",
+            },
+        )
+
+    def assertDeletedApps(self, *pypi_names):
+        self.assertCountEqual(
+            DeletedApp.objects.values_list("pypi_name", flat=True), pypi_names
+        )
+
+    def test_should_forget_app_added_again_with_form(self, mock_project_info):
+        # given
+        mock_project_info.return_value = PypiProjectInfoFactory()
+        # when
+        self.submit_form("AA_Dummy")
+        # then
+        self.assertTrue(App.objects.filter(pypi_name="aa-dummy").exists())
+        self.assertDeletedApps("aa-other")
+
+    def test_should_keep_entry_when_form_is_rejected(self, mock_project_info):
+        # given
+        mock_project_info.return_value = None
+        # when
+        response = self.submit_form("aa-dummy")
+        # then
+        self.assertContains(response, "Failed to fetch data from PyPI")
+        self.assertFalse(App.objects.exists())
+        self.assertDeletedApps("aa-dummy", "aa-other")
+
+    def test_should_forget_app_added_again_with_import(self, mock_project_info):
+        # given
+        mock_project_info.return_value = PypiProjectInfoFactory()
+        # when
+        call_command("appdir_import_pypi", "aa-dummy", stdout=StringIO())
+        # then
+        self.assertTrue(App.objects.filter(pypi_name="aa-dummy").exists())
+        self.assertDeletedApps("aa-other")
+
+    def test_should_keep_entry_when_existing_app_is_saved(self, mock_project_info):
+        # given
+        app = AppFactory(pypi_name="aa-duplicate")
+        DeletedApp.objects.create(pypi_name="aa-duplicate")
+        # when
+        app.save()
+        # then
+        self.assertDeletedApps("aa-dummy", "aa-other", "aa-duplicate")
