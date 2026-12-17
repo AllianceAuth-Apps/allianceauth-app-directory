@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## [2.2.0] - 2026-12-17
 
 ### Added
 
@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Batch and import stopped with an error when the name of a new app was already used as display name by another app
 - Batch stopped with an error when the community list had a link to the start page of a repository host
 - Adding an app failed with an error when its PyPI project had no URLs or no author
+- Batch could add an empty app when its PyPI data was not available
 
 ## [2.1.0] - 2026-12-16
 
