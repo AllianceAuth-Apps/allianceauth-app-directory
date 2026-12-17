@@ -113,6 +113,13 @@ class TestPyPiAuthor_CreateListFromInfo(TestCase):
         self.assertEqual(obj.name, "Erik Kalkoken")
         self.assertEqual(obj.email, "")
 
+    def test_should_handle_missing_author_and_email(self):
+        info = {"author": None, "author_email": None}
+
+        result = pypi.PyPiProjectAuthor.create_list_from_info(info)
+
+        self.assertListEqual(result, [])
+
 
 class TestPyPiProjectInfo_CreateFromPypiInfo(TestCase):
     def test_should_create_from_variant_a_info(self):
@@ -210,6 +217,15 @@ class TestPyPiProjectInfo_CreateFromPypiInfo(TestCase):
         result = pypi.PypiProjectInfo.create_from_pypi_info(info, None, None)
         # then
         self.assertEqual(result.summary, "")
+
+    def test_can_handle_missing_urls(self):
+        info = deepcopy(pypi_projects["variant_a"]["info"])
+        info["home_page"] = None
+        info["project_urls"] = None
+
+        result = pypi.PypiProjectInfo.create_from_pypi_info(info, None, None)
+
+        self.assertEqual(result.homepage_url, "")
 
 
 class TestPyPiProjectInfo_ExtractLicenseFromPypiInfo(TestCase):

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Apps could be added twice or miss links to other apps when their PyPI name was spelled differently
 - Batch and import stopped with an error when the name of a new app was already used as display name by another app
 - Batch stopped with an error when the community list had a link to the start page of a repository host
+- Adding an app failed with an error when its PyPI project had no URLs or no author
 
 ## [2.1.0] - 2026-12-16
 
