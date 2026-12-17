@@ -41,7 +41,10 @@ class Command(BaseCommand):
             "deleted": set(DeletedApp.objects.values_list("pypi_name", flat=True)),
             "blacklisted": {canonicalize_name(name) for name in blacklist()},
         }
-        known_names = set().union(*names_to_skip.values())
+        known_names = (
+            names_to_skip["already in the directory"] | names_to_skip["blacklisted"]
+        )
+        deleted_names = names_to_skip["deleted"]
         found_names = set()
         default_category = Category.objects.get_default()
         created_count = 0
@@ -49,9 +52,11 @@ class Command(BaseCommand):
         unchecked_urls = []
         limited_hosts = set()
         for repo in community_creations.repositories():
+            # Deleted names are not checked yet, because the repo of a deleted app
+            # might declare a different name
             name = canonicalize_name(repo.name)
-            found_names.add(name)
             if name in known_names:
+                found_names.add(name)
                 continue
 
             if repo.hostname in limited_hosts:
@@ -76,7 +81,7 @@ class Command(BaseCommand):
 
             name = canonicalize_name(declared_name or repo.name)
             found_names.add(name)
-            if name in known_names:
+            if name in known_names or name in deleted_names:
                 continue
 
             if name not in pypi_names:

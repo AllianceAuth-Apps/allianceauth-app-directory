@@ -708,6 +708,16 @@ class TestReportSkippedAppsFromCommunityCreationList(CommunityListTestCase):
             "Skipped apps: 0 already in the directory, 1 deleted, 0 blacklisted", output
         )
 
+    def test_should_add_app_when_only_its_repo_has_name_of_deleted_app(self, *mocks):
+        DeletedApp.objects.create(pypi_name="foo")
+
+        output = self.run_batch(mocks, {"foo": "aa-foo"}, {"foo", "aa-foo"})
+
+        self.assert_app_names({"aa-foo"})
+        self.assertIn(
+            "Skipped apps: 0 already in the directory, 0 deleted, 0 blacklisted", output
+        )
+
     def test_should_not_report_skipped_apps_when_silent(self, *mocks):
         DeletedApp.objects.create(pypi_name="aa-deleted")
 
