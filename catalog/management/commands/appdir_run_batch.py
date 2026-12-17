@@ -5,6 +5,7 @@ import logging
 from packaging.utils import canonicalize_name
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
 from catalog.app_settings import blacklist
 from catalog.core import community_creations, pypi
@@ -105,9 +106,17 @@ class Command(BaseCommand):
             return False
 
         app = App(name=name, pypi_name=name, category=category, is_verified=is_verified)
-        if not app.update_from_pypi():
+        try:
+            with transaction.atomic():
+                is_created = app.update_from_pypi()
+        except Exception:  # one bad app must not stop the batch
+            logger.exception("Can not add %s", name)
+            return False
+
+        if not is_created:
             logger.warning("Can not add %s: Failed to fetch its data from PyPI", name)
             return False
+
         return True
 
     def _write_urls(self, message: str, urls: list[str]):

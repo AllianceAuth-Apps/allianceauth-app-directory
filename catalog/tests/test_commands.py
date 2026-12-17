@@ -1,5 +1,5 @@
 from io import StringIO
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
@@ -296,6 +296,39 @@ class TestVerifyAppsFromCommunityCreationList(CommunityListTestCase):
 
         self.assert_app_names(set())
         self.assertIn("No new apps found", output)
+
+    def test_should_continue_when_an_app_can_not_be_created(self, *mocks):
+        def add_same_app(_):
+            AppFactory(pypi_name="aa-alpha")
+            return PypiProjectInfoFactory()
+
+        cases = [
+            ("unexpected data", AttributeError),
+            ("invalid requirement", [PypiProjectInfoFactory(requirements=["(bad"])]),
+            ("app added by a user during the request", add_same_app),
+        ]
+        project_info = mocks[-1]
+        for name, alpha_result in cases:
+            with self.subTest(name):
+                App.objects.all().delete()
+                alpha_info = Mock(side_effect=alpha_result)
+                project_info.side_effect = lambda name, alpha_info=alpha_info: (
+                    alpha_info(name) if name == "aa-alpha" else PypiProjectInfoFactory()
+                )
+
+                with self.assertLogs(
+                    "catalog.management.commands.appdir_run_batch", "ERROR"
+                ) as logs:
+                    output = self.run_batch(
+                        mocks,
+                        {"alpha-repo": "aa-alpha", "bravo-repo": "aa-bravo"},
+                        {"aa-alpha", "aa-bravo"},
+                    )
+
+                # the user's app is rolled back too, as tests share one connection
+                self.assert_app_names({"aa-bravo"})
+                self.assertIn("aa-alpha", logs.output[0])
+                self.assertIn("Created 1 new apps", output)
 
     def test_should_not_verify_app_that_already_exists(self, *mocks):
         AppFactory(pypi_name="aa-alpha", is_verified=False)
