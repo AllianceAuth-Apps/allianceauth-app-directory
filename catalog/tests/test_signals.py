@@ -90,3 +90,22 @@ class TestRememberDeletedApps(TestCase):
         # then
         self.assertFalse(App.objects.exists())
         self.assertDeletedApps("aa-dummy")
+
+    def test_should_remember_duplicate_app_only_when_last_copy_is_deleted(self):
+        # given
+        app_1 = AppFactory(pypi_name="aa_foo")
+        app_2 = AppFactory(pypi_name="aa-foo")
+        # when/then
+        app_1.delete()
+        self.assertDeletedApps()
+        app_2.delete()
+        self.assertDeletedApps("aa-foo")
+
+    def test_should_remember_duplicate_apps_deleted_together(self):
+        # given
+        AppFactory(pypi_name="aa_foo")
+        AppFactory(pypi_name="aa-foo")
+        # when
+        App.objects.all().delete()
+        # then
+        self.assertDeletedApps("aa-foo")
