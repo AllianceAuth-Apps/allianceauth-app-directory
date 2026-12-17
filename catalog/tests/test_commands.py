@@ -234,15 +234,7 @@ class TestCreateFromCommunityCreationList(TestCase):
         self.assertIn("aa-foo", logs.output[0])
 
 
-@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
-@patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
-@patch("catalog.management.commands.appdir_run_batch.pypi.projects")
-@patch("catalog.management.commands.appdir_run_batch.community_creations.repositories")
-@patch(
-    "catalog.core.community_creations._Repo.declared_name",
-    autospec=True,
-)
-class TestCreateFromCommunityCreationListByDeclaredName(TestCase):
+class CommunityListTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
@@ -270,6 +262,43 @@ class TestCreateFromCommunityCreationListByDeclaredName(TestCase):
         names = App.objects.values_list("pypi_name", flat=True)
         self.assertSetEqual(set(names), expected)
 
+
+@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.pypi.projects")
+@patch("catalog.management.commands.appdir_run_batch.community_creations.repositories")
+@patch(
+    "catalog.core.community_creations._Repo.declared_name",
+    autospec=True,
+)
+class TestVerifyAppsFromCommunityCreationList(CommunityListTestCase):
+    def test_should_verify_app_when_name_was_declared(self, *mocks):
+        self.run_batch(mocks, {"alpha-repo": "aa-alpha"}, {"aa-alpha"})
+
+        self.assertTrue(App.objects.get().is_verified)
+
+    def test_should_not_verify_app_when_name_was_guessed(self, *mocks):
+        self.run_batch(mocks, {"aa-alpha": None}, {"aa-alpha"})
+
+        self.assertFalse(App.objects.get().is_verified)
+
+    def test_should_not_verify_app_that_already_exists(self, *mocks):
+        AppFactory(pypi_name="aa-alpha", is_verified=False)
+
+        self.run_batch(mocks, {"alpha-repo": "aa-alpha"}, {"aa-alpha"})
+
+        self.assertFalse(App.objects.get().is_verified)
+
+
+@patch("catalog.management.commands.appdir_run_batch.App.update_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.Command.update_apps_from_pypi")
+@patch("catalog.management.commands.appdir_run_batch.pypi.projects")
+@patch("catalog.management.commands.appdir_run_batch.community_creations.repositories")
+@patch(
+    "catalog.core.community_creations._Repo.declared_name",
+    autospec=True,
+)
+class TestCreateFromCommunityCreationListByDeclaredName(CommunityListTestCase):
     def test_should_create_app_under_declared_name(self, *mocks):
         self.run_batch(
             mocks,

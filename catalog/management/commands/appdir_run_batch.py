@@ -35,7 +35,7 @@ class Command(BaseCommand):
 
         # Names are compared in normalized form, as PyPI does, e.g. aa_bb = aa-bb
         pypi_names = {canonicalize_name(name) for name in pypi.projects()}
-        known_names = App.objects.normalized_pypi_names()
+        known_names: set[str] = App.objects.normalized_pypi_names()
         blacklisted_names = {canonicalize_name(name) for name in blacklist()}
         default_category = Category.objects.get_default()
         created_count = 0
@@ -77,7 +77,9 @@ class Command(BaseCommand):
                 continue
 
             known_names.add(name)
-            if self._create_app(name, default_category):
+            # A guessed name might belong to an unrelated project
+            is_verified = bool(declared_name)
+            if self._create_app(name, default_category, is_verified=is_verified):
                 created_count += 1
 
         if not options["silent"]:
@@ -91,7 +93,7 @@ class Command(BaseCommand):
             self._write_urls("No PyPI project found for", unmatched_urls)
             self._write_urls("Could not check", unchecked_urls)
 
-    def _create_app(self, name: str, category: Category) -> bool:
+    def _create_app(self, name: str, category: Category, *, is_verified: bool) -> bool:
         """Create a new app and return True, or return False if not possible."""
         if App.objects.filter(name=name).exclude(pypi_name=name).exists():
             logger.warning(
@@ -100,7 +102,8 @@ class Command(BaseCommand):
             return False
 
         app, created = App.objects.get_or_create(
-            pypi_name=name, defaults={"name": name, "category": category}
+            pypi_name=name,
+            defaults={"name": name, "category": category, "is_verified": is_verified},
         )
         if created:
             app.update_from_pypi()
