@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The home page explains that apps from the Alliance Auth project's list of community apps are added automatically
+
 ## [2.2.1] - 2026-12-18
 
 ### Update notes

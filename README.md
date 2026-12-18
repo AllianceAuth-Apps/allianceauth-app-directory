@@ -22,8 +22,10 @@ The independent directory of community apps for Alliance Auth.
 - **App details**: See description, version, license and requirements at a glance
 - **Dependencies**: See how apps depend on each other
 - **Reviews**: Rate apps and give feedback to maintainers
+- **Automatic import**: Apps from the Alliance Auth project's [list of community apps](https://gitlab.com/allianceauth/community-creations) are added automatically
 - **Add your own app**: List your app in the directory
 - **Verified ownership**: Admins confirm the owner of an app added by a user before it goes public
+- **Up to date**: All apps are updated from PyPI regularly
 
 ## Installation
 
