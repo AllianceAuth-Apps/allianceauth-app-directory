@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## [2.2.1] - 2026-12-18
+
+### Update notes
+
+- Python requirements changed: descriptions are now rendered with `readme_renderer[md]`, and `bleach` and `pymdown-extensions` are no longer needed. Run `pip install -r requirements.txt` before restarting the services
 
 ### Fixed
 
