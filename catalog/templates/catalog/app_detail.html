@@ -105,6 +105,7 @@
 {% endblock %}
 
 {% block extra_css %}
+    <link href="{% static 'catalog/css/app_detail.css' %}" rel="stylesheet">
     <link rel="stylesheet" media="screen and (prefers-color-scheme: light)" href="{% static 'vendor/highlight-js/11.5.1/styles/stackoverflow-light.min.css' %}">
     <link rel="stylesheet" media="screen and (prefers-color-scheme: dark)" href="{% static 'vendor/highlight-js/11.5.1/styles/stackoverflow-dark.min.css' %}">
 {% endblock %}
@@ -118,6 +119,32 @@
         }
         const tab = new bootstrap.Tab(someTabTriggerEl);
         tab.show();
+    </script>
+
+    <script>
+        /** Style the rendered description and prepare its code blocks for highlight.js */
+        const description = document.getElementById("tab-description");
+        description.querySelectorAll("table").forEach((table) => table.classList.add("table"));
+        description.querySelectorAll("a[href]").forEach((link) => {
+            if (!link.getAttribute("href").startsWith("#")) {
+                link.target = "_blank";
+            }
+        });
+        // Code blocks with a language come as <pre lang="x"> with Pygments spans,
+        // but highlight.js only highlights <pre><code>
+        description.querySelectorAll("pre[lang]").forEach((pre) => {
+            if (pre.querySelector(":scope > :not(span)")) {
+                return; // not Pygments output
+            }
+            const language = pre.getAttribute("lang");
+            const code = document.createElement("code");
+            if (/^[\w+-]+$/.test(language)) {
+                code.className = `language-${language}`;
+            }
+            code.textContent = pre.textContent;
+            pre.replaceChildren(code);
+            pre.removeAttribute("lang");
+        });
     </script>
 
     <script src="{% static 'vendor/highlight-js/11.5.1/highlight.min.js' %}"></script>

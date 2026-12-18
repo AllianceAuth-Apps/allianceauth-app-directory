@@ -2,6 +2,7 @@ import datetime as dt
 from copy import deepcopy
 from http import HTTPStatus
 
+import lxml.html
 import pook
 from pytz import utc
 
@@ -323,19 +324,138 @@ class TestPyPi_ProjectInfo(NoSocketsTestCase):
             "# Structures\n![picture](https://www.example.com/dog.jpg)"
         )
         # then
-        self.assertEqual(
-            result,
-            (
-                '<h1>Structures</h1>\n<p><img class="img-fluid" alt="picture" '
-                'src="https://www.example.com/dog.jpg"></p>'
-            ),
-        )
+        root = lxml.html.fragment_fromstring(result, create_parent="div")
+        self.assertEqual(root.findtext("h1").strip(), "Structures")
+        img = root.find("p/img")
+        self.assertEqual(img.get("src"), "https://www.example.com/dog.jpg")
+        self.assertEqual(img.get("alt"), "picture")
 
-    def test_should_convert_markdown_to_html_with_xss_protection(self):
+    def test_should_return_empty_html_for_empty_markdown(self):
+        for markdown_text in ["", "\n", "   "]:
+            with self.subTest(markdown_text=markdown_text):
+                # when
+                result = pypi.markdown_to_html(markdown_text)
+                # then
+                self.assertEqual(result, "")
+
+    def test_should_keep_language_of_code_blocks(self):
+        # app_detail.html converts these blocks for highlight.js
         # when
-        result = pypi.markdown_to_html("<script>evil()</script>")
+        result = pypi.markdown_to_html(
+            "```python\nif a < b:\n    pass\n```\n\n```\nplain\n```\n"
+        )
         # then
-        self.assertEqual(result, "&lt;script&gt;evil()&lt;/script&gt;")
+        root = lxml.html.fragment_fromstring(result, create_parent="div")
+        blocks = root.findall("pre")
+        self.assertEqual(len(blocks), 2)
+        self.assertEqual(blocks[0].get("lang"), "python")
+        self.assertEqual(blocks[0].text_content(), "if a < b:\n    pass\n")
+        self.assertEqual(blocks[1].findtext("code"), "plain\n")
+
+    def test_should_keep_markup_in_raw_pre_blocks(self):
+        # when
+        result = pypi.markdown_to_html(
+            '<pre><b>Note</b> see <a href="https://x.org">docs</a></pre>\n'
+        )
+        # then
+        root = lxml.html.fragment_fromstring(result, create_parent="div")
+        pre = root.find("pre")
+        self.assertEqual(pre.findtext("b"), "Note")
+        self.assertEqual(pre.find("a").get("href"), "https://x.org")
+        self.assertIsNone(pre.find("code"))
+
+    def test_should_keep_escaped_markup_escaped(self):
+        cases = {
+            "after comment": "<!-- c -->&lt;img src=x onerror=alert(1)&gt;\n",
+            "inside removed tag": "<foo>\n&lt;img src=x onerror=alert(1)&gt;\n</foo>\n",
+        }
+        for name, markdown_text in cases.items():
+            with self.subTest(name):
+                # when
+                result = pypi.markdown_to_html(markdown_text)
+                # then
+                root = lxml.html.fragment_fromstring(result, create_parent="div")
+                self.assertEqual(list(root.iter("img")), [])
+                self.assertIn("<img src=x onerror=alert(1)>", root.text_content())
+
+    def test_should_convert_unknown_text_to_escaped_html(self):
+        # when
+        result = pypi.unknown_to_html("first <b>line</b>\nsecond line")
+        # then
+        self.assertEqual(result, "first &lt;b&gt;line&lt;/b&gt;<br>second line")
+
+    def test_should_remove_script_tags(self):
+        # when
+        result = pypi.markdown_to_html("Hello\n\n<script>evil()</script>\n")
+        # then
+        root = lxml.html.fragment_fromstring(result, create_parent="div")
+        self.assertEqual(list(root.iter("script")), [])
+        self.assertNotIn("<script", result)
+
+    def test_should_remove_event_handler_attributes(self):
+        # when
+        result = pypi.markdown_to_html(
+            '<div onclick="evil()">\n\n'
+            '<img src="https://www.example.com/dog.jpg" onerror="evil()">\n\n'
+            "</div>\n"
+        )
+        # then
+        root = lxml.html.fragment_fromstring(result, create_parent="div")
+        for element in root.iter():
+            for name in element.attrib:
+                self.assertFalse(
+                    name.lower().startswith("on"),
+                    f"<{element.tag}> has attribute {name}",
+                )
+
+    def test_should_remove_javascript_links(self):
+        # when
+        result = pypi.markdown_to_html(
+            '[markdown](javascript:evil())\n\n<a href="javascript:evil()">html</a>\n'
+        )
+        # then
+        root = lxml.html.fragment_fromstring(result, create_parent="div")
+        for element in root.iter("a"):
+            href = element.get("href") or ""
+            self.assertFalse(
+                href.strip().lower().startswith("javascript:"),
+                f"link has href {href}",
+            )
+
+    def test_should_render_html_blocks_with_markdown_inside(self):
+        # given a header like in the README of aa-structures
+        markdown_text = (
+            '<div align="center">\n'
+            "\n"
+            "# Structures\n"
+            "\n"
+            "[![release](https://img.shields.io/pypi/v/aa-structures)]"
+            "(https://pypi.org/project/aa-structures/)\n"
+            "[![python](https://img.shields.io/pypi/pyversions/aa-structures)]"
+            "(https://pypi.org/project/aa-structures/)\n"
+            "\n"
+            "</div>\n"
+            "\n"
+            "First line<br>second line\n"
+        )
+        # when
+        result = pypi.markdown_to_html(markdown_text)
+        # then
+        self.assertNotIn("&lt;", result)
+        root = lxml.html.fragment_fromstring(result, create_parent="div")
+        div = root.find("div")
+        self.assertIsNotNone(div)
+        self.assertEqual(div.get("align"), "center")
+        self.assertEqual(div.findtext("h1").strip(), "Structures")
+        badges = [img.get("src") for img in div.iter("img")]
+        self.assertEqual(
+            badges,
+            [
+                "https://img.shields.io/pypi/v/aa-structures",
+                "https://img.shields.io/pypi/pyversions/aa-structures",
+            ],
+        )
+        self.assertEqual(len(list(root.iter("br"))), 1)
 
     @pook.on
     def test_should_return_all_projects(self):

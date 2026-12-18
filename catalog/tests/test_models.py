@@ -232,7 +232,7 @@ class TestApp(TestCase):
         # when
         result = app.description_html
         # then
-        self.assertEqual(result, "<h1>Structures</h1>")
+        self.assertRegex(result, r"^<h1[^>]*>Structures<")
 
     def test_should_return_description_in_plan_from_plain(self):
         # given
