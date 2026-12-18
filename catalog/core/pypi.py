@@ -5,9 +5,9 @@ import logging
 import re
 from typing import NamedTuple
 
-import bleach
 import lxml.html
-import markdown
+import readme_renderer.markdown
+import readme_renderer.txt
 import requests
 from pytz import utc
 
@@ -19,27 +19,6 @@ from django.utils.safestring import mark_safe
 
 logger = logging.getLogger(__name__)
 
-BLEACH_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS | {
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "img",
-    "p",
-    "pre",
-    "table",
-    "tbody",
-    "thead",
-    "td",
-    "th",
-    "tr",
-}
-
-BLEACH_ALLOWED_ATTRIBUTES = {
-    **bleach.ALLOWED_ATTRIBUTES,
-    "*": ["src", "alt", "class"],
-}
 PYPI_ALL_REPOS = "https://pypi.org/simple/"
 
 
@@ -229,23 +208,15 @@ def _calc_publish_dates(
 
 
 def markdown_to_html(markdown_text: str) -> str:
-    """Convert markdown into HTML and return it."""
-    html = markdown.markdown(
-        markdown_text, extensions=["extra", "pymdownx.superfences"]
-    )
-    html = bleach.clean(
-        html, tags=BLEACH_ALLOWED_TAGS, attributes=BLEACH_ALLOWED_ATTRIBUTES
-    )
-    html = html.replace("<img ", '<img class="img-fluid" ')
-    html = html.replace("<table>", '<table class="table">')
-    html = html.replace("<a href=", '<a target="_blank" href=')
-    return mark_safe(html)  # noqa: S308 - sanitized by bleach above
+    """Convert markdown into sanitized HTML like on PyPI and return it."""
+    html = readme_renderer.markdown.render(markdown_text) or ""
+    return mark_safe(html)  # noqa: S308 - sanitized by renderer
 
 
 def unknown_to_html(text: str) -> str:
-    """Bleach HTML and return it."""
-    html = bleach.clean(text, tags=BLEACH_ALLOWED_TAGS)
-    return html
+    """Convert text of unknown type into escaped HTML and return it."""
+    html = readme_renderer.txt.render(text) or ""
+    return mark_safe(html)  # noqa: S308 - escaped by renderer
 
 
 def projects() -> set[str]:

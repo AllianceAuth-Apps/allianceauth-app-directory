@@ -1,0 +1,9 @@
+/* Images in descriptions must not be wider than the column */
+#tab-description img {
+    max-width: 100%;
+}
+
+/* Keep the aspect ratio when the width is reduced, but not for images with a set height */
+#tab-description img:not([height]) {
+    height: auto;
+}
