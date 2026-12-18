@@ -20,14 +20,6 @@ main > .container {
     width: 36px;
 }
 
-.app-item {
-    height: 47px;
-}
-
-.nowrap {
-    white-space: nowrap;
-}
-
 .sidemenu-section {
     margin-bottom: 1rem;
 }
