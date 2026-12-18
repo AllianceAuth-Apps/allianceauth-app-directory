@@ -22,7 +22,7 @@ SITE_DESCRIPTION = (
 )
 SITE_NAME = "Alliance Auth Apps"
 SITE_URL = "https://apps.allianceauth.org"
-SITE_VERSION = "2.2.1"
+SITE_VERSION = "2.2.2"
 
 # Application definition
 
