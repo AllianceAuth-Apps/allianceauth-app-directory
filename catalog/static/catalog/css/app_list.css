@@ -1,3 +1,17 @@
 .ul-apps {
     padding-left: 0;
 }
+
+/* Fixed width sidebar on large screens, content takes the rest */
+@media (min-width: 992px) {
+    .col-lg-sidebar {
+        flex: 0 0 15rem;
+        width: 15rem;
+    }
+
+    .col-lg-main {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+}
