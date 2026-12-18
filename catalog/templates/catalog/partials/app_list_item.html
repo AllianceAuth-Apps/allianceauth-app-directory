@@ -2,20 +2,18 @@
 
 <div class="list-group">
     <a href="{% url 'app-detail' app.pypi_name %}" class="list-group-item list-group-item-action">
-        <div class="row align-items-center app-item">
-            <div class="col-9">
-                <img class="rounded app-icon-small" src="{{ app.valid_icon_url }}">
-                &nbsp;&nbsp;<strong>{{ app.name }}</strong>
+        <div class="d-flex flex-wrap flex-lg-nowrap align-items-center app-item">
+            <div class="d-flex align-items-center app-item-name">
+                <img class="rounded app-icon-small flex-shrink-0" src="{{ app.valid_icon_url }}">
+                <strong class="text-truncate ms-2" title="{{ app.name }}">{{ app.name }}</strong>
                 {% if not app.is_verified %}
-                    <i class="fas fa-exclamation-triangle text-warning" title="App ownership not yet verified"></i>
+                    <i class="fas fa-exclamation-triangle text-warning flex-shrink-0 ms-1" title="App ownership not yet verified"></i>
                 {% endif %}
-                &nbsp;&nbsp;&nbsp;&nbsp;
-                <span title="{{ app.summary }}">{{ app.summary|truncatechars:70 }}</span>
             </div>
-            <div class="col-3 text-end">
-                <span class="nowrap">{% rating_stars app.rating_avg %}</span>
-                &nbsp;&nbsp;
-                <i class="fas fa-chevron-right"></i>
+            <div class="app-item-summary" title="{{ app.summary }}">{{ app.summary }}</div>
+            <div class="text-nowrap ms-auto ps-3">
+                {% rating_stars app.rating_avg %}
+                <i class="fas fa-chevron-right ms-2"></i>
             </div>
         </div>
     </a>

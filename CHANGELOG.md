@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Labels in the sidebar of the app list wrapped onto several lines and badges could break onto a new line
+- Summaries in the app list wrapped onto a new line under the app icon
+- The title of the app list wrapped too early
+
 ## [2.2.0] - 2026-12-17
 
 ### Added

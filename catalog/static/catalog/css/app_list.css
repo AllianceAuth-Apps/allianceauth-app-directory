@@ -1,3 +1,53 @@
 .ul-apps {
     padding-left: 0;
 }
+
+.app-item {
+    min-height: 47px;
+}
+
+/* Small screens: name and rating on the first line, summary below */
+.app-item-name {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.app-item-summary {
+    flex: 0 0 100%;
+    order: 1;
+    margin-top: 0.25rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+/* Large screens: name, summary and rating as three columns */
+@media (min-width: 992px) {
+    .app-item-name {
+        flex: 0 0 16rem;
+    }
+
+    .app-item-summary {
+        flex: 1 1 0;
+        order: 0;
+        min-width: 0;
+        margin-top: 0;
+        padding-left: 1rem;
+    }
+}
+
+/* Fixed width sidebar on large screens, content takes the rest */
+@media (min-width: 992px) {
+    .col-lg-sidebar {
+        flex: 0 0 15rem;
+        width: 15rem;
+    }
+
+    .col-lg-main {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+}
